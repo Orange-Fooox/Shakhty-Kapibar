@@ -209,6 +209,10 @@ var event_panel: PanelContainer
 var event_title_label: Label
 var event_detail_label: Label
 var event_claim_button: Button
+var incident_panel: PanelContainer
+var incident_title_label: Label
+var incident_detail_label: Label
+var incident_action_button: Button
 var site_economy_sell_button: Button
 var site_contract_label: Label
 var site_contract_button: Button
@@ -240,6 +244,7 @@ var coin_combo_count := 0
 var coin_combo_timer := 0.0
 var economy_tick_timer := 0.0
 var mine_event_tick_timer := 0.0
+var mine_incident_tick_timer := 0.0
 var pickup_effect_count := 0
 var floaters: Array[Dictionary] = []
 var bolts: Array[Dictionary] = []
@@ -1117,7 +1122,9 @@ func _site_economy_rates(site: Dictionary) -> Dictionary:
 	shared_coin_mult *= 1.0 + 0.08 * float(_base_level("warehouse"))
 	if _is_fever():
 		shared_coin_mult *= 3.0
-	var ore_rate := float(levels.get("extractor", 0)) * (2.0 + depth * 0.035) * richness * float(geology.get("ore_mult", 1.0))
+	var incident_id := str(site.get("incident_id", ""))
+	var incident_ore_mult := 0.62 if incident_id == "flood" else 1.0
+	var ore_rate := float(levels.get("extractor", 0)) * (2.0 + depth * 0.035) * richness * float(geology.get("ore_mult", 1.0)) * incident_ore_mult
 	var smelt_rate := float(levels.get("smelter", 0)) * (1.6 + depth * 0.020)
 	var sell_rate := float(levels.get("trade_route", 0)) * (1.4 + depth * 0.014)
 	var capacity := 80 + int(levels.get("warehouse", 0)) * 180
@@ -1213,6 +1220,13 @@ func _apply_offline_site_economy() -> void:
 		var site: Dictionary = sites[index]
 		var last_tick := float(site.get("economy_last_unix", now))
 		var elapsed := clampf(now - last_tick, 0.0, 4.0 * 60.0 * 60.0)
+		if not str(site.get("incident_id", "")).is_empty():
+			site["incident_time_left"] = maxf(0.0, float(site.get("incident_time_left", 0.0)) - elapsed)
+			if float(site["incident_time_left"]) <= 0.0:
+				_clear_site_incident_data(site)
+				site["incident_cooldown"] = rng.randf_range(115.0, 175.0)
+		else:
+			site["incident_cooldown"] = maxf(0.0, float(site.get("incident_cooldown", 130.0)) - elapsed)
 		if elapsed > 1.0:
 			earned_total += _tick_site_economy(site, elapsed)
 		site["economy_last_unix"] = now
@@ -1470,6 +1484,254 @@ func _refresh_mine_event_ui() -> void:
 	event_claim_button.disabled = false
 
 
+func _site_incident_spec(incident_id: String) -> Dictionary:
+	var specs := {
+		"gold_vein": {"title": "Золотая жила", "description": "В породе обнаружен богатый золотой пласт. Пробури блоки, пока жила не истощилась.", "icon": "✨"},
+		"cave_in": {"title": "Обвал штрека", "description": "Камни завалили проход. Работа замедлена: расчисти завал или дождись, пока он осыплется.", "icon": "🪨"},
+		"flood": {"title": "Подземный паводок", "description": "Вода затопила нижние выработки. Экстрактор работает медленнее, пока насосы не откачают воду.", "icon": "💧"},
+		"ancient_cache": {"title": "Древний тайник", "description": "За осыпавшейся стеной найден запечатанный тайник старых геологов. Забери содержимое, пока след не исчез.", "icon": "🏺"}
+	}
+	return (specs.get(incident_id, {}) as Dictionary).duplicate(true)
+
+
+func _clear_site_incident_data(site: Dictionary) -> void:
+	site["incident_id"] = ""
+	site["incident_time_left"] = 0.0
+	site["incident_progress"] = 0.0
+	site["incident_target"] = 0.0
+	site["incident_reward_coins"] = 0
+	site["incident_reward_gems"] = 0
+	site["incident_reward_blueprints"] = 0
+	site["incident_clear_cost"] = 0
+
+
+func _ensure_site_incident(site: Dictionary) -> void:
+	var incident_id := str(site.get("incident_id", ""))
+	var valid_ids := ["gold_vein", "cave_in", "flood", "ancient_cache"]
+	if not incident_id.is_empty() and not valid_ids.has(incident_id):
+		_clear_site_incident_data(site)
+		incident_id = ""
+	site["incident_id"] = incident_id
+	site["incident_time_left"] = clampf(float(site.get("incident_time_left", 0.0)), 0.0, 120.0)
+	site["incident_cooldown"] = clampf(float(site.get("incident_cooldown", 130.0)), 0.0, 3600.0)
+	site["incident_progress"] = maxf(0.0, float(site.get("incident_progress", 0.0)))
+	site["incident_target"] = clampf(float(site.get("incident_target", 0.0)), 0.0, 100.0)
+	site["incident_reward_coins"] = maxi(0, int(site.get("incident_reward_coins", 0)))
+	site["incident_reward_gems"] = clampi(int(site.get("incident_reward_gems", 0)), 0, 20)
+	site["incident_reward_blueprints"] = clampi(int(site.get("incident_reward_blueprints", 0)), 0, 5)
+	site["incident_clear_cost"] = maxi(0, int(site.get("incident_clear_cost", 0)))
+	if incident_id.is_empty():
+		_clear_site_incident_data(site)
+
+
+func _setup_site_incident(site: Dictionary, incident_id: String) -> void:
+	var depth := maxi(0, int(site.get("max_depth", 0)))
+	_clear_site_incident_data(site)
+	site["incident_id"] = incident_id
+	match incident_id:
+		"gold_vein":
+			site["incident_time_left"] = 58.0
+			site["incident_target"] = float(6 + mini(6, int(depth / 100)))
+			site["incident_reward_coins"] = 1400 + depth * 95
+			site["incident_reward_gems"] = 1 if depth >= 100 else 0
+		"cave_in":
+			site["incident_time_left"] = 48.0
+			site["incident_clear_cost"] = 900 + depth * 36
+		"flood":
+			site["incident_time_left"] = 58.0
+			site["incident_clear_cost"] = 750 + depth * 29
+		"ancient_cache":
+			site["incident_time_left"] = 68.0
+			site["incident_reward_coins"] = 1900 + depth * 115
+			site["incident_reward_gems"] = 1 + int(depth / 180)
+			site["incident_reward_blueprints"] = 1 if depth >= 140 else 0
+	site["incident_cooldown"] = 0.0
+
+
+func _trigger_mine_incident(site_id: String = "", forced_id: String = "") -> bool:
+	var target_id := site_id if not site_id.is_empty() else str(state.get("active_mine_id", "mine_1"))
+	var index := _find_mine_site_index(target_id)
+	if index < 0:
+		return false
+	var sites: Array = state.get("mine_sites", [])
+	var site: Dictionary = sites[index]
+	if not str(site.get("incident_id", "")).is_empty() or int(site.get("max_depth", 0)) < 20:
+		return false
+	var incident_id := forced_id
+	var valid_ids := ["gold_vein", "cave_in", "flood", "ancient_cache"]
+	if not valid_ids.has(incident_id):
+		var roll := rng.randf()
+		incident_id = "gold_vein" if roll < 0.34 else ("cave_in" if roll < 0.62 else ("flood" if roll < 0.84 else "ancient_cache"))
+	_setup_site_incident(site, incident_id)
+	sites[index] = site
+	state["mine_sites"] = sites
+	if target_id == str(state.get("active_mine_id", "")):
+		var spec := _site_incident_spec(incident_id)
+		status_label.text = "%s %s!" % [str(spec.get("icon", "⚠️")), str(spec.get("title", "Происшествие"))]
+		status_timer = 3.0
+		_play_sfx("event_sting")
+		_trigger_camera_shake(0.05, 0.24)
+		_refresh_mine_incident_ui()
+	_save_game()
+	return true
+
+
+func _update_mine_incidents(delta: float) -> void:
+	mine_incident_tick_timer += delta
+	if mine_incident_tick_timer < 0.5:
+		return
+	var elapsed := minf(mine_incident_tick_timer, 2.0)
+	mine_incident_tick_timer = maxf(0.0, mine_incident_tick_timer - elapsed)
+	var sites: Array = state.get("mine_sites", [])
+	var active_changed := false
+	var active_started := false
+	for index in range(sites.size()):
+		if not sites[index] is Dictionary:
+			continue
+		var site: Dictionary = sites[index]
+		var incident_id := str(site.get("incident_id", ""))
+		if not incident_id.is_empty():
+			site["incident_time_left"] = maxf(0.0, float(site.get("incident_time_left", 0.0)) - elapsed)
+			if float(site["incident_time_left"]) <= 0.0:
+				_clear_site_incident_data(site)
+				site["incident_cooldown"] = rng.randf_range(115.0, 175.0)
+				if str(site.get("id", "")) == str(state.get("active_mine_id", "")):
+					active_changed = true
+		else:
+			site["incident_cooldown"] = maxf(0.0, float(site.get("incident_cooldown", 130.0)) - elapsed)
+			if float(site["incident_cooldown"]) <= 0.0 and int(site.get("max_depth", 0)) >= 20:
+				var roll := rng.randf()
+				var next_id := "gold_vein" if roll < 0.34 else ("cave_in" if roll < 0.62 else ("flood" if roll < 0.84 else "ancient_cache"))
+				_setup_site_incident(site, next_id)
+				if str(site.get("id", "")) == str(state.get("active_mine_id", "")):
+					active_changed = true
+					active_started = true
+		sites[index] = site
+	state["mine_sites"] = sites
+	if active_changed:
+		if active_started:
+			var active_site := _get_active_mine()
+			var spec := _site_incident_spec(str(active_site.get("incident_id", "")))
+			status_label.text = "%s %s!" % [str(spec.get("icon", "⚠️")), str(spec.get("title", "Происшествие"))]
+			status_timer = 3.0
+			_play_sfx("event_sting")
+			_trigger_camera_shake(0.05, 0.24)
+			_spawn_floater(player.position + Vector3(0.0, 2.3, 0.0), str(spec.get("title", "Происшествие")), Color("#ffe1a2"))
+		_refresh_mine_incident_ui()
+		_refresh_ui()
+		_save_game()
+	elif is_instance_valid(incident_panel) and incident_panel.visible:
+		_refresh_mine_incident_ui()
+
+
+func _progress_mine_incident_from_block() -> void:
+	var index := _find_mine_site_index(str(state.get("active_mine_id", "mine_1")))
+	if index < 0:
+		return
+	var sites: Array = state.get("mine_sites", [])
+	var site: Dictionary = sites[index]
+	if str(site.get("incident_id", "")) != "gold_vein":
+		return
+	var before := float(site.get("incident_progress", 0.0))
+	var target := maxf(1.0, float(site.get("incident_target", 1.0)))
+	var after := minf(target, before + 1.0)
+	site["incident_progress"] = after
+	sites[index] = site
+	state["mine_sites"] = sites
+	if before < target and after >= target:
+		status_label.text = "✨ Золотая жила вскрыта! Забери добычу в панели происшествия."
+		status_timer = 3.5
+		_play_sfx("coin_combo")
+		_spawn_floater(player.position + Vector3(0.0, 2.4, 0.0), "ЖИЛА ОБНАРУЖЕНА!", Color("#ffe08a"))
+		_trigger_camera_shake(0.065, 0.2)
+	_refresh_mine_incident_ui()
+
+
+func _refresh_mine_incident_ui() -> void:
+	if not is_instance_valid(incident_panel):
+		return
+	var site := _get_active_mine()
+	var incident_id := str(site.get("incident_id", ""))
+	if incident_id.is_empty():
+		incident_panel.visible = false
+		return
+	var spec := _site_incident_spec(incident_id)
+	incident_panel.visible = true
+	incident_title_label.text = "%s %s" % [str(spec.get("icon", "⚠️")), str(spec.get("title", "Происшествие"))]
+	var time_left := float(site.get("incident_time_left", 0.0))
+	match incident_id:
+		"gold_vein":
+			incident_detail_label.text = "%s\nБлоки: %.0f / %.0f · Осталось %.0f сек.\nБлоки дают +75%% монет." % [
+				str(spec.get("description", "")), float(site.get("incident_progress", 0.0)),
+				float(site.get("incident_target", 0.0)), time_left
+			]
+			var ready := float(site.get("incident_progress", 0.0)) >= float(site.get("incident_target", 1.0))
+			incident_action_button.text = "СОБРАТЬ ЖИЛУ" if ready else "ДОБЫЧА НЕ ЗАВЕРШЕНА"
+			incident_action_button.disabled = not ready
+		"cave_in":
+			var cost := int(site.get("incident_clear_cost", 0))
+			incident_detail_label.text = "%s\nРабочая скорость −28%% · Осталось %.0f сек.\nРасчистка: %s монет." % [str(spec.get("description", "")), time_left, _format_number(cost)]
+			incident_action_button.text = "РАСЧИСТИТЬ · %s 💰" % _format_number(cost)
+			incident_action_button.disabled = int(state.get("coins", 0)) < cost
+		"flood":
+			var cost := int(site.get("incident_clear_cost", 0))
+			incident_detail_label.text = "%s\nДобыча экстрактора −38%% · Осталось %.0f сек.\nОткачка: %s монет." % [str(spec.get("description", "")), time_left, _format_number(cost)]
+			incident_action_button.text = "ОТКАЧАТЬ · %s 💰" % _format_number(cost)
+			incident_action_button.disabled = int(state.get("coins", 0)) < cost
+		"ancient_cache":
+			incident_detail_label.text = "%s\nНаграда: %s 💰 · %d 💎 · %d 📜\nТайник исчезнет через %.0f сек." % [
+				str(spec.get("description", "")), _format_number(int(site.get("incident_reward_coins", 0))),
+				int(site.get("incident_reward_gems", 0)), int(site.get("incident_reward_blueprints", 0)), time_left
+			]
+			incident_action_button.text = "ОТКРЫТЬ ТАЙНИК"
+			incident_action_button.disabled = false
+
+
+func _resolve_mine_incident() -> void:
+	var index := _find_mine_site_index(str(state.get("active_mine_id", "mine_1")))
+	if index < 0:
+		return
+	var sites: Array = state.get("mine_sites", [])
+	var site: Dictionary = sites[index]
+	var incident_id := str(site.get("incident_id", ""))
+	if incident_id.is_empty() or float(site.get("incident_time_left", 0.0)) <= 0.0:
+		return
+	var coins := maxi(0, int(site.get("incident_reward_coins", 0)))
+	var gems := maxi(0, int(site.get("incident_reward_gems", 0)))
+	var blueprints := maxi(0, int(site.get("incident_reward_blueprints", 0)))
+	match incident_id:
+		"gold_vein":
+			if float(site.get("incident_progress", 0.0)) + 0.001 < float(site.get("incident_target", 1.0)):
+				return
+			state["coins"] = int(state.get("coins", 0)) + coins
+			state["gems"] = int(state.get("gems", 0)) + gems
+			status_label.text = "✨ Жила исчерпана: +%s монет, +%d 💎" % [_format_number(coins), gems]
+		"ancient_cache":
+			state["coins"] = int(state.get("coins", 0)) + coins
+			state["gems"] = int(state.get("gems", 0)) + gems
+			state["forge_blueprints"] = int(state.get("forge_blueprints", 0)) + blueprints
+			status_label.text = "🏺 Тайник открыт: +%s монет, +%d 💎, +%d 📜" % [_format_number(coins), gems, blueprints]
+		"cave_in", "flood":
+			var clear_cost := maxi(0, int(site.get("incident_clear_cost", 0)))
+			if int(state.get("coins", 0)) < clear_cost:
+				return
+			state["coins"] = int(state.get("coins", 0)) - clear_cost
+			status_label.text = "🛠 Проход восстановлен. Бригада снова работает в полную силу."
+	_clear_site_incident_data(site)
+	site["incident_cooldown"] = rng.randf_range(115.0, 175.0)
+	sites[index] = site
+	state["mine_sites"] = sites
+	status_timer = 4.0
+	_play_sfx("event_sting")
+	_trigger_camera_shake(0.075, 0.24)
+	if is_instance_valid(player) and (incident_id == "gold_vein" or incident_id == "ancient_cache"):
+		_spawn_coin_pickup_burst(player.position + Vector3(0.0, 1.0, 0.0), gems > 0, 4)
+		_spawn_floater(player.position + Vector3(0.0, 2.2, 0.0), "+%s 💰" % _format_number(coins), Color("#ffe08a"))
+	_refresh_mine_incident_ui()
+	_refresh_ui()
+	_save_game()
+
+
 func _site_contract_description(kind: String, target: int) -> String:
 	match kind:
 		"excavate":
@@ -1662,8 +1924,17 @@ func _make_mine_site(site_id: String, site_name: String, world_x: float, world_z
 		"market_boost_time_left": 0.0,
 		"market_boost_mult": 1.0,
 		"gem_boost_time_left": 0.0,
-		"event_enemy_boost_time_left": 0.0,
-		"column_depths": safe_columns.slice(0, GRID_SIZE * GRID_SIZE),
+	"event_enemy_boost_time_left": 0.0,
+	"incident_id": "",
+	"incident_time_left": 0.0,
+	"incident_cooldown": rng.randf_range(115.0, 175.0),
+	"incident_progress": 0.0,
+	"incident_target": 0.0,
+	"incident_reward_coins": 0,
+	"incident_reward_gems": 0,
+	"incident_reward_blueprints": 0,
+	"incident_clear_cost": 0,
+	"column_depths": safe_columns.slice(0, GRID_SIZE * GRID_SIZE),
 		"max_depth": clampi(depth, 0, MAX_DEPTH),
 		"goal_index": 0,
 		"secret_room_next_depth": 30,
@@ -2236,6 +2507,12 @@ func _speed_multiplier() -> float:
 	var multiplier := 1.0 + 0.10 * float(_skill_level("spd"))
 	multiplier *= 1.0 + 0.08 * float(_skill_level("team"))
 	multiplier *= 1.0 + 0.05 * float(_site_building_level("lift"))
+	var active_site := _get_active_mine()
+	match str(active_site.get("incident_id", "")):
+		"cave_in":
+			multiplier *= 0.72
+		"flood":
+			multiplier *= 0.82
 	return multiplier * _relic_bonus("speed")
 
 
@@ -2862,6 +3139,34 @@ func _create_ui() -> void:
 	event_column.add_child(event_claim_button)
 	event_panel.visible = false
 
+	incident_panel = PanelContainer.new()
+	incident_panel.name = "MineIncidentPanel"
+	incident_panel.position = Vector2(500.0, 246.0)
+	incident_panel.size = Vector2(350.0, 124.0)
+	incident_panel.custom_minimum_size = Vector2(350.0, 124.0)
+	incident_panel.add_theme_stylebox_override("panel", _panel_style(Color("#3a3025"), Color("#d58e52"), 2, 10))
+	canvas_root.add_child(incident_panel)
+	var incident_margin := MarginContainer.new()
+	for margin_name in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+		incident_margin.add_theme_constant_override(margin_name, 9)
+	incident_panel.add_child(incident_margin)
+	var incident_column := VBoxContainer.new()
+	incident_column.add_theme_constant_override("separation", 3)
+	incident_margin.add_child(incident_column)
+	incident_title_label = Label.new()
+	incident_title_label.add_theme_color_override("font_color", Color("#ffe1a2"))
+	incident_title_label.add_theme_font_size_override("font_size", 14)
+	incident_column.add_child(incident_title_label)
+	incident_detail_label = Label.new()
+	incident_detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	incident_detail_label.add_theme_color_override("font_color", Color("#f0dfca"))
+	incident_detail_label.add_theme_font_size_override("font_size", 10)
+	incident_column.add_child(incident_detail_label)
+	incident_action_button = _make_button("ДЕЙСТВИЕ", true)
+	incident_action_button.pressed.connect(_resolve_mine_incident)
+	incident_column.add_child(incident_action_button)
+	incident_panel.visible = false
+
 	var side := PanelContainer.new()
 	side.name = "SidePanel"
 	side.anchor_left = 1.0
@@ -3438,6 +3743,7 @@ func _refresh_ui() -> void:
 		ui_buttons["rebirth"].text = "♻️ РЕБЁРС · %d 💎" % _rebirth_cost()
 	_refresh_mine_controls()
 	_refresh_mine_event_ui()
+	_refresh_mine_incident_ui()
 
 
 func _format_number(value: int) -> String:
@@ -3708,6 +4014,7 @@ func _process(delta: float) -> void:
 	_update_virtual_workers(delta)
 	_update_mine_economy(delta)
 	_update_mine_events(delta)
+	_update_mine_incidents(delta)
 	_update_coin_combo(delta)
 	_update_drops(delta)
 	_update_enemies(delta)
@@ -4200,8 +4507,11 @@ func _break_block(key: Vector3i, block: Dictionary) -> void:
 	var site_richness := clampf(float(active_site.get("richness", 1.0)), 0.75, 1.5)
 	var geology_data := _mine_geology_data(str(active_site.get("geology", "balanced")))
 	var reward := int(ceil(float(block["max_hp"]) * 0.28 * site_richness * float(geology_data.get("coin_mult", 1.0))))
+	if str(active_site.get("incident_id", "")) == "gold_vein":
+		reward = int(ceil(float(reward) * 1.75))
 	_add_site_ore_from_block(float(block["max_hp"]), int(key.y))
 	_progress_active_site_contract("excavate", 1.0)
+	_progress_mine_incident_from_block()
 	var coin_count := 1 + int(rng.randf() < 0.4) + int(rng.randf() < 0.2)
 	for i in range(coin_count):
 		_spawn_drop(Vector3(_grid_to_world(key.x), -_visual_depth_units(key.y) * LAYER_HEIGHT, _grid_to_world(key.z)), max(1, int(round(float(reward) / float(coin_count)))), false)
@@ -5608,6 +5918,8 @@ func _reset_all_mine_progress() -> void:
 		site["secret_room_next_depth"] = 30
 		site["secret_room_pending"] = []
 		site["secret_rooms_opened"] = 0
+		_clear_site_incident_data(site)
+		site["incident_cooldown"] = rng.randf_range(115.0, 175.0)
 		sites[site_index] = site
 	state["mine_sites"] = sites
 	state["global_max_depth"] = 0
@@ -5911,6 +6223,7 @@ func _load_game() -> void:
 			if str(_mine_geology_data(str(site_data["geology"]))["id"]) != str(site_data["geology"]):
 				site_data["geology"] = "balanced"
 			_ensure_site_contract(site_data)
+			_ensure_site_incident(site_data)
 			loaded_sites[site_index] = site_data
 	var active_site_index := -1
 	for site_index in range(loaded_sites.size()):
