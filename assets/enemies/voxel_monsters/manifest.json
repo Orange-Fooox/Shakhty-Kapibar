@@ -1,0 +1,8686 @@
+{
+ "pack": "monsters-bosses",
+ "title": "Voxel Monsters & Bosses",
+ "version": "1.1.0",
+ "license": {
+  "free": "CC0-1.0",
+  "paid": "standard paid licence"
+ },
+ "tags": [
+  "voxel",
+  "monsters",
+  "enemies",
+  "bosses",
+  "fantasy",
+  "rpg",
+  "low-poly",
+  "rigged",
+  "slime",
+  "skeleton",
+  "goblin",
+  "dragon",
+  "dungeon",
+  "chibi",
+  "undead",
+  "elemental",
+  "demon",
+  "kraken",
+  "insects",
+  "sea-monsters",
+  "zombie",
+  "golem"
+ ],
+ "price_usd": 19.99,
+ "free_sampler": [
+  "slime_green",
+  "skeleton_warrior",
+  "goblin",
+  "slime_magma",
+  "fire_elemental",
+  "zombie",
+  "wolf",
+  "crab",
+  "rhino_beetle",
+  "scarecrow"
+ ],
+ "voxel_size_m": 0.1,
+ "up_axis": "+Y",
+ "front": "+Z",
+ "rigging_notes": "Each monster is also exported as <monster>__<part> grids. Place a part at its offset (voxels, whole-model space); pivot is the joint in whole-model voxel coords; parent_part gives the hierarchy. Glow colours: fire, rune, soul.",
+ "models": [
+  {
+   "name": "slime_green",
+   "category": "slime",
+   "tier": "free",
+   "size_voxels": [
+    20,
+    20,
+    20
+   ],
+   "tris_estimate": 1834,
+   "description": "Sprout-topped jelly, the classic first enemy",
+   "voxels": 3692,
+   "rig": {
+    "root": "slime_green__body",
+    "parts": [
+     "slime_green__body",
+     "slime_green__top"
+    ]
+   }
+  },
+  {
+   "name": "slime_blue",
+   "category": "slime",
+   "tier": "free",
+   "size_voxels": [
+    20,
+    20,
+    20
+   ],
+   "tris_estimate": 1954,
+   "description": "Droplet slime",
+   "voxels": 3699,
+   "rig": {
+    "root": "slime_blue__body",
+    "parts": [
+     "slime_blue__body",
+     "slime_blue__top"
+    ]
+   }
+  },
+  {
+   "name": "slime_pink",
+   "category": "slime",
+   "tier": "free",
+   "size_voxels": [
+    20,
+    21,
+    20
+   ],
+   "tris_estimate": 1962,
+   "description": "Soft-serve swirl slime",
+   "voxels": 3829,
+   "rig": {
+    "root": "slime_pink__body",
+    "parts": [
+     "slime_pink__body",
+     "slime_pink__top"
+    ]
+   }
+  },
+  {
+   "name": "skeleton_warrior",
+   "category": "undead",
+   "tier": "free",
+   "size_voxels": [
+    25,
+    38,
+    15
+   ],
+   "tris_estimate": 3056,
+   "description": "Sword, round shield and crested cap",
+   "voxels": 3548,
+   "rig": {
+    "root": "skeleton_warrior__body",
+    "parts": [
+     "skeleton_warrior__body",
+     "skeleton_warrior__leg_r",
+     "skeleton_warrior__arm_r",
+     "skeleton_warrior__leg_l",
+     "skeleton_warrior__arm_l",
+     "skeleton_warrior__head",
+     "skeleton_warrior__sword",
+     "skeleton_warrior__shield"
+    ]
+   }
+  },
+  {
+   "name": "skeleton_archer",
+   "category": "undead",
+   "tier": "free",
+   "size_voxels": [
+    24,
+    38,
+    19
+   ],
+   "tris_estimate": 3422,
+   "description": "Hooded, bow and quiver",
+   "voxels": 4317,
+   "rig": {
+    "root": "skeleton_archer__body",
+    "parts": [
+     "skeleton_archer__body",
+     "skeleton_archer__leg_r",
+     "skeleton_archer__arm_r",
+     "skeleton_archer__leg_l",
+     "skeleton_archer__arm_l",
+     "skeleton_archer__head",
+     "skeleton_archer__bow",
+     "skeleton_archer__quiver"
+    ]
+   }
+  },
+  {
+   "name": "goblin",
+   "category": "humanoid",
+   "tier": "free",
+   "size_voxels": [
+    28,
+    25,
+    15
+   ],
+   "tris_estimate": 1488,
+   "description": "Long-eared sneak with a rusty knife",
+   "voxels": 2569,
+   "rig": {
+    "root": "goblin__body",
+    "parts": [
+     "goblin__body",
+     "goblin__leg_r",
+     "goblin__arm_r",
+     "goblin__leg_l",
+     "goblin__arm_l",
+     "goblin__head",
+     "goblin__ear_r",
+     "goblin__ear_l",
+     "goblin__knife"
+    ]
+   }
+  },
+  {
+   "name": "goblin_shaman",
+   "category": "humanoid",
+   "tier": "free",
+   "size_voxels": [
+    28,
+    35,
+    15
+   ],
+   "tris_estimate": 1794,
+   "description": "Feather headdress and skull staff",
+   "voxels": 3043,
+   "rig": {
+    "root": "goblin_shaman__body",
+    "parts": [
+     "goblin_shaman__body",
+     "goblin_shaman__leg_r",
+     "goblin_shaman__arm_r",
+     "goblin_shaman__leg_l",
+     "goblin_shaman__arm_l",
+     "goblin_shaman__head",
+     "goblin_shaman__ear_r",
+     "goblin_shaman__ear_l",
+     "goblin_shaman__staff"
+    ]
+   }
+  },
+  {
+   "name": "orc",
+   "category": "humanoid",
+   "tier": "free",
+   "size_voxels": [
+    39,
+    38,
+    16
+   ],
+   "tris_estimate": 3038,
+   "description": "Tusked brute with a great axe",
+   "voxels": 8207,
+   "rig": {
+    "root": "orc__body",
+    "parts": [
+     "orc__body",
+     "orc__leg_r",
+     "orc__arm_r",
+     "orc__leg_l",
+     "orc__arm_l",
+     "orc__head",
+     "orc__ear_l",
+     "orc__ear_r",
+     "orc__axe"
+    ]
+   }
+  },
+  {
+   "name": "imp",
+   "category": "demon",
+   "tier": "free",
+   "size_voxels": [
+    27,
+    28,
+    17
+   ],
+   "tris_estimate": 1960,
+   "description": "Grinning imp with a fireball",
+   "voxels": 2823,
+   "rig": {
+    "root": "imp__body",
+    "parts": [
+     "imp__body",
+     "imp__leg_r",
+     "imp__arm_r",
+     "imp__leg_l",
+     "imp__arm_l",
+     "imp__head",
+     "imp__horn_r",
+     "imp__ear_r",
+     "imp__horn_l",
+     "imp__ear_l",
+     "imp__wing_r",
+     "imp__wing_l",
+     "imp__tail",
+     "imp__fireball"
+    ]
+   }
+  },
+  {
+   "name": "bat",
+   "category": "beast",
+   "tier": "free",
+   "size_voxels": [
+    44,
+    17,
+    10
+   ],
+   "tris_estimate": 1548,
+   "description": "Big-eared cave bat",
+   "voxels": 1418,
+   "rig": {
+    "root": "bat__body",
+    "parts": [
+     "bat__body",
+     "bat__ear_r",
+     "bat__foot_r",
+     "bat__ear_l",
+     "bat__foot_l",
+     "bat__wing_r",
+     "bat__wing_l"
+    ]
+   }
+  },
+  {
+   "name": "spider",
+   "category": "beast",
+   "tier": "free",
+   "size_voxels": [
+    39,
+    21,
+    35
+   ],
+   "tris_estimate": 5290,
+   "description": "Giant cave spider, 8 rigged legs",
+   "voxels": 5519,
+   "rig": {
+    "root": "spider__body",
+    "parts": [
+     "spider__body",
+     "spider__abdomen",
+     "spider__leg_r1",
+     "spider__leg_r2",
+     "spider__leg_r3",
+     "spider__leg_r4",
+     "spider__leg_l1",
+     "spider__leg_l2",
+     "spider__leg_l3",
+     "spider__leg_l4"
+    ]
+   }
+  },
+  {
+   "name": "shroomling",
+   "category": "plant",
+   "tier": "free",
+   "size_voxels": [
+    22,
+    22,
+    22
+   ],
+   "tris_estimate": 2274,
+   "description": "Walking toadstool",
+   "voxels": 3416,
+   "rig": {
+    "root": "shroomling__body",
+    "parts": [
+     "shroomling__body",
+     "shroomling__leg_r",
+     "shroomling__arm_r",
+     "shroomling__leg_l",
+     "shroomling__arm_l",
+     "shroomling__cap"
+    ]
+   }
+  },
+  {
+   "name": "ghost",
+   "category": "spirit",
+   "tier": "free",
+   "size_voxels": [
+    28,
+    25,
+    20
+   ],
+   "tris_estimate": 3560,
+   "description": "Floaty 'boo' ghost",
+   "voxels": 6572,
+   "rig": {
+    "root": "ghost__body",
+    "parts": [
+     "ghost__body",
+     "ghost__arm_r",
+     "ghost__arm_l"
+    ]
+   }
+  },
+  {
+   "name": "mimic",
+   "category": "construct",
+   "tier": "free",
+   "size_voxels": [
+    22,
+    27,
+    21
+   ],
+   "tris_estimate": 3204,
+   "description": "Treasure chest with teeth",
+   "voxels": 4526,
+   "rig": {
+    "root": "mimic__base",
+    "parts": [
+     "mimic__base",
+     "mimic__lid",
+     "mimic__tongue"
+    ]
+   }
+  },
+  {
+   "name": "slime_magma",
+   "category": "slime",
+   "tier": "free",
+   "size_voxels": [
+    20,
+    23,
+    20
+   ],
+   "tris_estimate": 1970,
+   "description": "Crusted lava slime with a smoking vent",
+   "voxels": 3734,
+   "rig": {
+    "root": "slime_magma__body",
+    "parts": [
+     "slime_magma__body",
+     "slime_magma__top"
+    ]
+   }
+  },
+  {
+   "name": "slime_shadow",
+   "category": "slime",
+   "tier": "free",
+   "size_voxels": [
+    20,
+    23,
+    20
+   ],
+   "tris_estimate": 1948,
+   "description": "Shadow slime with soul-wisp and tiny horns",
+   "voxels": 3741,
+   "rig": {
+    "root": "slime_shadow__body",
+    "parts": [
+     "slime_shadow__body",
+     "slime_shadow__top"
+    ]
+   }
+  },
+  {
+   "name": "fire_elemental",
+   "category": "elemental",
+   "tier": "free",
+   "size_voxels": [
+    32,
+    44,
+    16
+   ],
+   "tris_estimate": 3930,
+   "description": "Living flame with a hot core",
+   "voxels": 5135,
+   "rig": {
+    "root": "fire_elemental__body",
+    "parts": [
+     "fire_elemental__body",
+     "fire_elemental__head",
+     "fire_elemental__arm_r",
+     "fire_elemental__arm_l"
+    ]
+   }
+  },
+  {
+   "name": "frost_elemental",
+   "category": "elemental",
+   "tier": "free",
+   "size_voxels": [
+    30,
+    43,
+    12
+   ],
+   "tris_estimate": 2744,
+   "description": "Ice-shard elemental with a rune heart",
+   "voxels": 4607,
+   "rig": {
+    "root": "frost_elemental__body",
+    "parts": [
+     "frost_elemental__body",
+     "frost_elemental__arm_r",
+     "frost_elemental__arm_l",
+     "frost_elemental__head"
+    ]
+   }
+  },
+  {
+   "name": "storm_elemental",
+   "category": "elemental",
+   "tier": "free",
+   "size_voxels": [
+    39,
+    32,
+    16
+   ],
+   "tris_estimate": 3116,
+   "description": "Grumpy thundercloud riding a lightning bolt",
+   "voxels": 4684,
+   "rig": {
+    "root": "storm_elemental__body",
+    "parts": [
+     "storm_elemental__body",
+     "storm_elemental__bolt",
+     "storm_elemental__arm_r",
+     "storm_elemental__arm_l",
+     "storm_elemental__spark"
+    ]
+   }
+  },
+  {
+   "name": "zombie",
+   "category": "undead",
+   "tier": "free",
+   "size_voxels": [
+    16,
+    28,
+    15
+   ],
+   "tris_estimate": 1480,
+   "description": "Shambling zombie, arms out, stitched head",
+   "voxels": 2488,
+   "rig": {
+    "root": "zombie__body",
+    "parts": [
+     "zombie__body",
+     "zombie__leg_r",
+     "zombie__arm_r",
+     "zombie__leg_l",
+     "zombie__arm_l",
+     "zombie__head"
+    ]
+   }
+  },
+  {
+   "name": "mummy",
+   "category": "undead",
+   "tier": "free",
+   "size_voxels": [
+    18,
+    25,
+    18
+   ],
+   "tris_estimate": 2218,
+   "description": "Bandaged mummy with a scarab amulet",
+   "voxels": 2524,
+   "rig": {
+    "root": "mummy__body",
+    "parts": [
+     "mummy__body",
+     "mummy__leg_r",
+     "mummy__arm_r",
+     "mummy__leg_l",
+     "mummy__arm_l",
+     "mummy__head",
+     "mummy__wrap"
+    ]
+   }
+  },
+  {
+   "name": "skeleton_mage",
+   "category": "undead",
+   "tier": "free",
+   "size_voxels": [
+    20,
+    48,
+    19
+   ],
+   "tris_estimate": 3130,
+   "description": "Pointy hat, crystal staff and spellbook",
+   "voxels": 4969,
+   "rig": {
+    "root": "skeleton_mage__body",
+    "parts": [
+     "skeleton_mage__body",
+     "skeleton_mage__leg_r",
+     "skeleton_mage__arm_r",
+     "skeleton_mage__leg_l",
+     "skeleton_mage__arm_l",
+     "skeleton_mage__head",
+     "skeleton_mage__staff",
+     "skeleton_mage__book"
+    ]
+   }
+  },
+  {
+   "name": "wraith",
+   "category": "undead",
+   "tier": "free",
+   "size_voxels": [
+    30,
+    41,
+    22
+   ],
+   "tris_estimate": 4090,
+   "description": "Hooded wraith with a soul lantern",
+   "voxels": 6508,
+   "rig": {
+    "root": "wraith__robe",
+    "parts": [
+     "wraith__robe",
+     "wraith__head",
+     "wraith__arm_r",
+     "wraith__arm_l",
+     "wraith__lantern"
+    ]
+   }
+  },
+  {
+   "name": "bone_hound",
+   "category": "undead",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    29,
+    37
+   ],
+   "tris_estimate": 2628,
+   "description": "Skeletal hound with an open jaw",
+   "voxels": 1794,
+   "rig": {
+    "root": "bone_hound__body",
+    "parts": [
+     "bone_hound__body",
+     "bone_hound__leg_fr",
+     "bone_hound__leg_fl",
+     "bone_hound__leg_br",
+     "bone_hound__leg_bl",
+     "bone_hound__head",
+     "bone_hound__jaw",
+     "bone_hound__tail"
+    ]
+   }
+  },
+  {
+   "name": "wolf",
+   "category": "beast",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    29,
+    41
+   ],
+   "tris_estimate": 2112,
+   "description": "Grey wolf with a bushy tail",
+   "voxels": 2702,
+   "rig": {
+    "root": "wolf__body",
+    "parts": [
+     "wolf__body",
+     "wolf__leg_fr",
+     "wolf__leg_fl",
+     "wolf__leg_br",
+     "wolf__leg_bl",
+     "wolf__head",
+     "wolf__ear_r",
+     "wolf__ear_l",
+     "wolf__tail"
+    ]
+   }
+  },
+  {
+   "name": "boar",
+   "category": "beast",
+   "tier": "free",
+   "size_voxels": [
+    14,
+    22,
+    32
+   ],
+   "tris_estimate": 2086,
+   "description": "Tusked boar with a bristly mane",
+   "voxels": 3757,
+   "rig": {
+    "root": "boar__body",
+    "parts": [
+     "boar__body",
+     "boar__leg_fr",
+     "boar__leg_fl",
+     "boar__leg_br",
+     "boar__leg_bl",
+     "boar__head",
+     "boar__ear_r",
+     "boar__ear_l",
+     "boar__tail"
+    ]
+   }
+  },
+  {
+   "name": "cave_bear",
+   "category": "beast",
+   "tier": "free",
+   "size_voxels": [
+    16,
+    33,
+    34
+   ],
+   "tris_estimate": 2662,
+   "description": "Scarred cave bear",
+   "voxels": 7440,
+   "rig": {
+    "root": "cave_bear__body",
+    "parts": [
+     "cave_bear__body",
+     "cave_bear__leg_fr",
+     "cave_bear__leg_fl",
+     "cave_bear__leg_br",
+     "cave_bear__leg_bl",
+     "cave_bear__head",
+     "cave_bear__ear_r",
+     "cave_bear__ear_l"
+    ]
+   }
+  },
+  {
+   "name": "giant_rat",
+   "category": "beast",
+   "tier": "free",
+   "size_voxels": [
+    14,
+    21,
+    36
+   ],
+   "tris_estimate": 1434,
+   "description": "Red-eyed sewer rat",
+   "voxels": 1371,
+   "rig": {
+    "root": "giant_rat__body",
+    "parts": [
+     "giant_rat__body",
+     "giant_rat__leg_fr",
+     "giant_rat__leg_fl",
+     "giant_rat__leg_br",
+     "giant_rat__leg_bl",
+     "giant_rat__head",
+     "giant_rat__ear_r",
+     "giant_rat__ear_l",
+     "giant_rat__tail"
+    ]
+   }
+  },
+  {
+   "name": "serpent",
+   "category": "beast",
+   "tier": "free",
+   "size_voxels": [
+    23,
+    25,
+    31
+   ],
+   "tris_estimate": 3276,
+   "description": "Coiled serpent with a forked tongue",
+   "voxels": 2981,
+   "rig": {
+    "root": "serpent__body",
+    "parts": [
+     "serpent__body",
+     "serpent__head",
+     "serpent__tongue"
+    ]
+   }
+  },
+  {
+   "name": "pudge_demon",
+   "category": "demon",
+   "tier": "free",
+   "size_voxels": [
+    29,
+    29,
+    24
+   ],
+   "tris_estimate": 3750,
+   "description": "Round little demon with ram horns and a pitchfork",
+   "voxels": 4794,
+   "rig": {
+    "root": "pudge_demon__body",
+    "parts": [
+     "pudge_demon__body",
+     "pudge_demon__leg_r",
+     "pudge_demon__arm_r",
+     "pudge_demon__leg_l",
+     "pudge_demon__arm_l",
+     "pudge_demon__horn_r",
+     "pudge_demon__wing_r",
+     "pudge_demon__horn_l",
+     "pudge_demon__wing_l",
+     "pudge_demon__tail",
+     "pudge_demon__fork"
+    ]
+   }
+  },
+  {
+   "name": "gazer",
+   "category": "demon",
+   "tier": "free",
+   "size_voxels": [
+    41,
+    28,
+    24
+   ],
+   "tris_estimate": 2746,
+   "description": "Bat-winged floating eyeball",
+   "voxels": 3801,
+   "rig": {
+    "root": "gazer__body",
+    "parts": [
+     "gazer__body",
+     "gazer__lid",
+     "gazer__wing_r",
+     "gazer__wing_l",
+     "gazer__tail"
+    ]
+   }
+  },
+  {
+   "name": "hellhound",
+   "category": "demon",
+   "tier": "free",
+   "size_voxels": [
+    14,
+    28,
+    36
+   ],
+   "tris_estimate": 2312,
+   "description": "Shadow hound with a burning mane",
+   "voxels": 2933,
+   "rig": {
+    "root": "hellhound__body",
+    "parts": [
+     "hellhound__body",
+     "hellhound__leg_fr",
+     "hellhound__leg_fl",
+     "hellhound__leg_br",
+     "hellhound__leg_bl",
+     "hellhound__head",
+     "hellhound__mane",
+     "hellhound__tail"
+    ]
+   }
+  },
+  {
+   "name": "crab",
+   "category": "sea",
+   "tier": "free",
+   "size_voxels": [
+    36,
+    20,
+    26
+   ],
+   "tris_estimate": 3176,
+   "description": "Big-clawed red crab",
+   "voxels": 3221,
+   "rig": {
+    "root": "crab__body",
+    "parts": [
+     "crab__body",
+     "crab__leg_r1",
+     "crab__leg_l1",
+     "crab__leg_r2",
+     "crab__leg_l2",
+     "crab__leg_r3",
+     "crab__leg_l3",
+     "crab__eyes",
+     "crab__claw_r",
+     "crab__claw_l"
+    ]
+   }
+  },
+  {
+   "name": "fishfolk",
+   "category": "sea",
+   "tier": "free",
+   "size_voxels": [
+    20,
+    37,
+    16
+   ],
+   "tris_estimate": 2014,
+   "description": "Fish-headed raider with a trident",
+   "voxels": 3540,
+   "rig": {
+    "root": "fishfolk__body",
+    "parts": [
+     "fishfolk__body",
+     "fishfolk__leg_r",
+     "fishfolk__arm_r",
+     "fishfolk__leg_l",
+     "fishfolk__arm_l",
+     "fishfolk__head",
+     "fishfolk__fin",
+     "fishfolk__ear_r",
+     "fishfolk__ear_l",
+     "fishfolk__trident"
+    ]
+   }
+  },
+  {
+   "name": "jellyfish",
+   "category": "sea",
+   "tier": "free",
+   "size_voxels": [
+    22,
+    27,
+    22
+   ],
+   "tris_estimate": 3366,
+   "description": "Glowing-spotted jellyfish, 6 rigged tentacles",
+   "voxels": 3345,
+   "rig": {
+    "root": "jellyfish__bell",
+    "parts": [
+     "jellyfish__bell",
+     "jellyfish__tentacle_1",
+     "jellyfish__tentacle_2",
+     "jellyfish__tentacle_3",
+     "jellyfish__tentacle_4",
+     "jellyfish__tentacle_5",
+     "jellyfish__tentacle_6",
+     "jellyfish__arms"
+    ]
+   }
+  },
+  {
+   "name": "rhino_beetle",
+   "category": "insect",
+   "tier": "free",
+   "size_voxels": [
+    30,
+    23,
+    33
+   ],
+   "tris_estimate": 3234,
+   "description": "Horned beetle with a glossy shell",
+   "voxels": 3678,
+   "rig": {
+    "root": "rhino_beetle__body",
+    "parts": [
+     "rhino_beetle__body",
+     "rhino_beetle__leg_r1",
+     "rhino_beetle__leg_r2",
+     "rhino_beetle__leg_r3",
+     "rhino_beetle__leg_l1",
+     "rhino_beetle__leg_l2",
+     "rhino_beetle__leg_l3",
+     "rhino_beetle__head"
+    ]
+   }
+  },
+  {
+   "name": "wasp",
+   "category": "insect",
+   "tier": "free",
+   "size_voxels": [
+    36,
+    27,
+    36
+   ],
+   "tris_estimate": 3440,
+   "description": "Striped giant wasp",
+   "voxels": 3124,
+   "rig": {
+    "root": "wasp__body",
+    "parts": [
+     "wasp__body",
+     "wasp__leg_r1",
+     "wasp__leg_r2",
+     "wasp__leg_r3",
+     "wasp__leg_l1",
+     "wasp__leg_l2",
+     "wasp__leg_l3",
+     "wasp__abdomen",
+     "wasp__head",
+     "wasp__wing_r",
+     "wasp__wing_l"
+    ]
+   }
+  },
+  {
+   "name": "scorpion",
+   "category": "insect",
+   "tier": "free",
+   "size_voxels": [
+    29,
+    27,
+    36
+   ],
+   "tris_estimate": 3658,
+   "description": "Desert scorpion with a curled stinger",
+   "voxels": 2936,
+   "rig": {
+    "root": "scorpion__body",
+    "parts": [
+     "scorpion__body",
+     "scorpion__leg_r1",
+     "scorpion__leg_r2",
+     "scorpion__leg_r3",
+     "scorpion__leg_r4",
+     "scorpion__leg_l1",
+     "scorpion__leg_l2",
+     "scorpion__leg_l3",
+     "scorpion__leg_l4",
+     "scorpion__tail",
+     "scorpion__claw_r",
+     "scorpion__claw_l"
+    ]
+   }
+  },
+  {
+   "name": "ant_soldier",
+   "category": "insect",
+   "tier": "free",
+   "size_voxels": [
+    27,
+    23,
+    40
+   ],
+   "tris_estimate": 3516,
+   "description": "Soldier ant with huge mandibles",
+   "voxels": 2855,
+   "rig": {
+    "root": "ant_soldier__body",
+    "parts": [
+     "ant_soldier__body",
+     "ant_soldier__leg_r1",
+     "ant_soldier__leg_r2",
+     "ant_soldier__leg_r3",
+     "ant_soldier__leg_l1",
+     "ant_soldier__leg_l2",
+     "ant_soldier__leg_l3",
+     "ant_soldier__abdomen",
+     "ant_soldier__head",
+     "ant_soldier__mandibles"
+    ]
+   }
+  },
+  {
+   "name": "living_armor",
+   "category": "construct",
+   "tier": "free",
+   "size_voxels": [
+    28,
+    39,
+    14
+   ],
+   "tris_estimate": 2148,
+   "description": "Empty haunted armour with a halberd",
+   "voxels": 3853,
+   "rig": {
+    "root": "living_armor__body",
+    "parts": [
+     "living_armor__body",
+     "living_armor__leg_r",
+     "living_armor__arm_r",
+     "living_armor__leg_l",
+     "living_armor__arm_l",
+     "living_armor__head",
+     "living_armor__cape",
+     "living_armor__plume",
+     "living_armor__halberd"
+    ]
+   }
+  },
+  {
+   "name": "scarecrow",
+   "category": "construct",
+   "tier": "free",
+   "size_voxels": [
+    42,
+    44,
+    17
+   ],
+   "tris_estimate": 2458,
+   "description": "Creepy scarecrow with a crow friend",
+   "voxels": 3798,
+   "rig": {
+    "root": "scarecrow__body",
+    "parts": [
+     "scarecrow__body",
+     "scarecrow__arm_r",
+     "scarecrow__arm_l",
+     "scarecrow__head",
+     "scarecrow__hat",
+     "scarecrow__crow"
+    ]
+   }
+  },
+  {
+   "name": "gargoyle",
+   "category": "construct",
+   "tier": "free",
+   "size_voxels": [
+    39,
+    35,
+    18
+   ],
+   "tris_estimate": 3624,
+   "description": "Stone gargoyle crouched on its plinth",
+   "voxels": 5368,
+   "rig": {
+    "root": "gargoyle__plinth",
+    "parts": [
+     "gargoyle__plinth",
+     "gargoyle__body",
+     "gargoyle__leg_r",
+     "gargoyle__arm_r",
+     "gargoyle__leg_l",
+     "gargoyle__arm_l",
+     "gargoyle__head",
+     "gargoyle__wing_r",
+     "gargoyle__wing_l"
+    ]
+   }
+  },
+  {
+   "name": "minotaur",
+   "category": "boss",
+   "tier": "free",
+   "size_voxels": [
+    36,
+    48,
+    23
+   ],
+   "tris_estimate": 4080,
+   "description": "Boss: minotaur with a double axe",
+   "voxels": 12284,
+   "rig": {
+    "root": "minotaur__body",
+    "parts": [
+     "minotaur__body",
+     "minotaur__leg_r",
+     "minotaur__arm_r",
+     "minotaur__leg_l",
+     "minotaur__arm_l",
+     "minotaur__head",
+     "minotaur__horn_r",
+     "minotaur__ear_r",
+     "minotaur__horn_l",
+     "minotaur__ear_l",
+     "minotaur__axe"
+    ]
+   }
+  },
+  {
+   "name": "magma_titan",
+   "category": "boss",
+   "tier": "free",
+   "size_voxels": [
+    48,
+    53,
+    18
+   ],
+   "tris_estimate": 5020,
+   "description": "Boss: basalt titan with lava cracks",
+   "voxels": 19564,
+   "rig": {
+    "root": "magma_titan__body",
+    "parts": [
+     "magma_titan__body",
+     "magma_titan__leg_r",
+     "magma_titan__arm_r",
+     "magma_titan__leg_l",
+     "magma_titan__arm_l",
+     "magma_titan__head",
+     "magma_titan__crest"
+    ]
+   }
+  },
+  {
+   "name": "dread_knight",
+   "category": "boss",
+   "tier": "free",
+   "size_voxels": [
+    41,
+    56,
+    21
+   ],
+   "tris_estimate": 4702,
+   "description": "Boss: dread knight with a soul greatsword",
+   "voxels": 14410,
+   "rig": {
+    "root": "dread_knight__body",
+    "parts": [
+     "dread_knight__body",
+     "dread_knight__leg_r",
+     "dread_knight__arm_r",
+     "dread_knight__leg_l",
+     "dread_knight__arm_l",
+     "dread_knight__head",
+     "dread_knight__cape",
+     "dread_knight__horn_r",
+     "dread_knight__horn_l",
+     "dread_knight__sword"
+    ]
+   }
+  },
+  {
+   "name": "slime_green__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    20,
+    14,
+    20
+   ],
+   "tris_estimate": 1742,
+   "parent_model": "slime_green",
+   "parent_part": null,
+   "pivot": [
+    10.0,
+    0.0,
+    10.0
+   ],
+   "offset": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "slime_green__top",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    8,
+    2
+   ],
+   "tris_estimate": 124,
+   "parent_model": "slime_green",
+   "parent_part": "slime_green__body",
+   "pivot": [
+    10.0,
+    13.4,
+    10.0
+   ],
+   "offset": [
+    5,
+    12,
+    9
+   ]
+  },
+  {
+   "name": "slime_blue__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    20,
+    14,
+    20
+   ],
+   "tris_estimate": 1836,
+   "parent_model": "slime_blue",
+   "parent_part": null,
+   "pivot": [
+    10.0,
+    0.0,
+    10.0
+   ],
+   "offset": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "slime_blue__top",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    9,
+    9,
+    9
+   ],
+   "tris_estimate": 334,
+   "parent_model": "slime_blue",
+   "parent_part": "slime_blue__body",
+   "pivot": [
+    10.0,
+    13.4,
+    10.0
+   ],
+   "offset": [
+    6,
+    11,
+    6
+   ]
+  },
+  {
+   "name": "slime_pink__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    20,
+    14,
+    20
+   ],
+   "tris_estimate": 1802,
+   "parent_model": "slime_pink",
+   "parent_part": null,
+   "pivot": [
+    10.0,
+    0.0,
+    10.0
+   ],
+   "offset": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "slime_pink__top",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    8,
+    8,
+    8
+   ],
+   "tris_estimate": 264,
+   "parent_model": "slime_pink",
+   "parent_part": "slime_pink__body",
+   "pivot": [
+    10.0,
+    13.4,
+    10.0
+   ],
+   "offset": [
+    6,
+    13,
+    6
+   ]
+  },
+  {
+   "name": "skeleton_warrior__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    14,
+    7
+   ],
+   "tris_estimate": 832,
+   "parent_model": "skeleton_warrior",
+   "parent_part": null,
+   "pivot": [
+    11.0,
+    9.0,
+    7.0
+   ],
+   "offset": [
+    5,
+    8,
+    4
+   ]
+  },
+  {
+   "name": "skeleton_warrior__leg_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    2,
+    9,
+    4
+   ],
+   "tris_estimate": 88,
+   "parent_model": "skeleton_warrior",
+   "parent_part": "skeleton_warrior__body",
+   "pivot": [
+    8.0,
+    9.0,
+    7.0
+   ],
+   "offset": [
+    7,
+    0,
+    6
+   ]
+  },
+  {
+   "name": "skeleton_warrior__arm_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    13,
+    5
+   ],
+   "tris_estimate": 212,
+   "parent_model": "skeleton_warrior",
+   "parent_part": "skeleton_warrior__body",
+   "pivot": [
+    3.5,
+    20.0,
+    7.0
+   ],
+   "offset": [
+    2,
+    9,
+    5
+   ]
+  },
+  {
+   "name": "skeleton_warrior__leg_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    2,
+    9,
+    4
+   ],
+   "tris_estimate": 88,
+   "parent_model": "skeleton_warrior",
+   "parent_part": "skeleton_warrior__body",
+   "pivot": [
+    14.0,
+    9.0,
+    7.0
+   ],
+   "offset": [
+    13,
+    0,
+    6
+   ]
+  },
+  {
+   "name": "skeleton_warrior__arm_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    13,
+    5
+   ],
+   "tris_estimate": 212,
+   "parent_model": "skeleton_warrior",
+   "parent_part": "skeleton_warrior__body",
+   "pivot": [
+    18.5,
+    20.0,
+    7.0
+   ],
+   "offset": [
+    16,
+    9,
+    5
+   ]
+  },
+  {
+   "name": "skeleton_warrior__head",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    16,
+    16,
+    15
+   ],
+   "tris_estimate": 1252,
+   "parent_model": "skeleton_warrior",
+   "parent_part": "skeleton_warrior__body",
+   "pivot": [
+    11.0,
+    23.0,
+    7.0
+   ],
+   "offset": [
+    3,
+    22,
+    0
+   ]
+  },
+  {
+   "name": "skeleton_warrior__sword",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    8,
+    25,
+    3
+   ],
+   "tris_estimate": 240,
+   "parent_model": "skeleton_warrior",
+   "parent_part": "skeleton_warrior__arm_r",
+   "pivot": [
+    4.0,
+    11.0,
+    10.0
+   ],
+   "offset": [
+    0,
+    6,
+    9
+   ]
+  },
+  {
+   "name": "skeleton_warrior__shield",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    12,
+    4
+   ],
+   "tris_estimate": 288,
+   "parent_model": "skeleton_warrior",
+   "parent_part": "skeleton_warrior__arm_l",
+   "pivot": [
+    18.0,
+    15.0,
+    10.0
+   ],
+   "offset": [
+    13,
+    9,
+    10
+   ]
+  },
+  {
+   "name": "skeleton_archer__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    14,
+    15,
+    9
+   ],
+   "tris_estimate": 1078,
+   "parent_model": "skeleton_archer",
+   "parent_part": null,
+   "pivot": [
+    9.0,
+    9.0,
+    12.0
+   ],
+   "offset": [
+    2,
+    8,
+    7
+   ]
+  },
+  {
+   "name": "skeleton_archer__leg_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    2,
+    9,
+    4
+   ],
+   "tris_estimate": 88,
+   "parent_model": "skeleton_archer",
+   "parent_part": "skeleton_archer__body",
+   "pivot": [
+    6.0,
+    9.0,
+    12.0
+   ],
+   "offset": [
+    5,
+    0,
+    11
+   ]
+  },
+  {
+   "name": "skeleton_archer__arm_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    13,
+    5
+   ],
+   "tris_estimate": 212,
+   "parent_model": "skeleton_archer",
+   "parent_part": "skeleton_archer__body",
+   "pivot": [
+    1.5,
+    20.0,
+    12.0
+   ],
+   "offset": [
+    0,
+    9,
+    10
+   ]
+  },
+  {
+   "name": "skeleton_archer__leg_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    2,
+    9,
+    4
+   ],
+   "tris_estimate": 88,
+   "parent_model": "skeleton_archer",
+   "parent_part": "skeleton_archer__body",
+   "pivot": [
+    12.0,
+    9.0,
+    12.0
+   ],
+   "offset": [
+    11,
+    0,
+    11
+   ]
+  },
+  {
+   "name": "skeleton_archer__arm_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    13,
+    5
+   ],
+   "tris_estimate": 208,
+   "parent_model": "skeleton_archer",
+   "parent_part": "skeleton_archer__body",
+   "pivot": [
+    16.5,
+    20.0,
+    12.0
+   ],
+   "offset": [
+    14,
+    9,
+    10
+   ]
+  },
+  {
+   "name": "skeleton_archer__head",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    18,
+    16,
+    19
+   ],
+   "tris_estimate": 1258,
+   "parent_model": "skeleton_archer",
+   "parent_part": "skeleton_archer__body",
+   "pivot": [
+    9.0,
+    23.0,
+    12.0
+   ],
+   "offset": [
+    0,
+    22,
+    0
+   ]
+  },
+  {
+   "name": "skeleton_archer__bow",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    7,
+    24,
+    4
+   ],
+   "tris_estimate": 334,
+   "parent_model": "skeleton_archer",
+   "parent_part": "skeleton_archer__arm_l",
+   "pivot": [
+    16.0,
+    11.0,
+    15.0
+   ],
+   "offset": [
+    17,
+    1,
+    13
+   ]
+  },
+  {
+   "name": "skeleton_archer__quiver",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    13,
+    24,
+    4
+   ],
+   "tris_estimate": 374,
+   "parent_model": "skeleton_archer",
+   "parent_part": "skeleton_archer__body",
+   "pivot": [
+    13.0,
+    18.0,
+    8.0
+   ],
+   "offset": [
+    9,
+    9,
+    4
+   ]
+  },
+  {
+   "name": "goblin__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    9,
+    10
+   ],
+   "tris_estimate": 390,
+   "parent_model": "goblin",
+   "parent_part": null,
+   "pivot": [
+    14.0,
+    4.0,
+    5.0
+   ],
+   "offset": [
+    9,
+    2,
+    1
+   ]
+  },
+  {
+   "name": "goblin__leg_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    5,
+    5
+   ],
+   "tris_estimate": 74,
+   "parent_model": "goblin",
+   "parent_part": "goblin__body",
+   "pivot": [
+    11.5,
+    4.0,
+    5.0
+   ],
+   "offset": [
+    10,
+    0,
+    3
+   ]
+  },
+  {
+   "name": "goblin__arm_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    7,
+    4
+   ],
+   "tris_estimate": 124,
+   "parent_model": "goblin",
+   "parent_part": "goblin__body",
+   "pivot": [
+    7.5,
+    10.0,
+    5.0
+   ],
+   "offset": [
+    6,
+    4,
+    3
+   ]
+  },
+  {
+   "name": "goblin__leg_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    5,
+    5
+   ],
+   "tris_estimate": 74,
+   "parent_model": "goblin",
+   "parent_part": "goblin__body",
+   "pivot": [
+    16.5,
+    4.0,
+    5.0
+   ],
+   "offset": [
+    15,
+    0,
+    3
+   ]
+  },
+  {
+   "name": "goblin__arm_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    7,
+    4
+   ],
+   "tris_estimate": 136,
+   "parent_model": "goblin",
+   "parent_part": "goblin__body",
+   "pivot": [
+    20.5,
+    10.0,
+    5.0
+   ],
+   "offset": [
+    19,
+    4,
+    3
+   ]
+  },
+  {
+   "name": "goblin__head",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    14,
+    14,
+    15
+   ],
+   "tris_estimate": 572,
+   "parent_model": "goblin",
+   "parent_part": "goblin__body",
+   "pivot": [
+    14.0,
+    11.0,
+    6.0
+   ],
+   "offset": [
+    7,
+    11,
+    0
+   ]
+  },
+  {
+   "name": "goblin__ear_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    7,
+    3,
+    2
+   ],
+   "tris_estimate": 86,
+   "parent_model": "goblin",
+   "parent_part": "goblin__head",
+   "pivot": [
+    7.0,
+    17.5,
+    6.0
+   ],
+   "offset": [
+    0,
+    16,
+    5
+   ]
+  },
+  {
+   "name": "goblin__ear_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    7,
+    3,
+    2
+   ],
+   "tris_estimate": 86,
+   "parent_model": "goblin",
+   "parent_part": "goblin__head",
+   "pivot": [
+    21.0,
+    17.5,
+    6.0
+   ],
+   "offset": [
+    21,
+    16,
+    5
+   ]
+  },
+  {
+   "name": "goblin__knife",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    5,
+    10,
+    2
+   ],
+   "tris_estimate": 84,
+   "parent_model": "goblin",
+   "parent_part": "goblin__arm_r",
+   "pivot": [
+    7.5,
+    5.5,
+    7.0
+   ],
+   "offset": [
+    5,
+    4,
+    6
+   ]
+  },
+  {
+   "name": "goblin_shaman__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    10,
+    8
+   ],
+   "tris_estimate": 352,
+   "parent_model": "goblin_shaman",
+   "parent_part": null,
+   "pivot": [
+    14.0,
+    4.0,
+    5.0
+   ],
+   "offset": [
+    8,
+    1,
+    1
+   ]
+  },
+  {
+   "name": "goblin_shaman__leg_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    1,
+    5
+   ],
+   "tris_estimate": 36,
+   "parent_model": "goblin_shaman",
+   "parent_part": "goblin_shaman__body",
+   "pivot": [
+    11.5,
+    4.0,
+    5.0
+   ],
+   "offset": [
+    10,
+    0,
+    3
+   ]
+  },
+  {
+   "name": "goblin_shaman__arm_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    7,
+    4
+   ],
+   "tris_estimate": 136,
+   "parent_model": "goblin_shaman",
+   "parent_part": "goblin_shaman__body",
+   "pivot": [
+    7.5,
+    10.0,
+    5.0
+   ],
+   "offset": [
+    6,
+    4,
+    3
+   ]
+  },
+  {
+   "name": "goblin_shaman__leg_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    1,
+    5
+   ],
+   "tris_estimate": 36,
+   "parent_model": "goblin_shaman",
+   "parent_part": "goblin_shaman__body",
+   "pivot": [
+    16.5,
+    4.0,
+    5.0
+   ],
+   "offset": [
+    15,
+    0,
+    3
+   ]
+  },
+  {
+   "name": "goblin_shaman__arm_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    7,
+    4
+   ],
+   "tris_estimate": 136,
+   "parent_model": "goblin_shaman",
+   "parent_part": "goblin_shaman__body",
+   "pivot": [
+    20.5,
+    10.0,
+    5.0
+   ],
+   "offset": [
+    19,
+    4,
+    3
+   ]
+  },
+  {
+   "name": "goblin_shaman__head",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    14,
+    19,
+    15
+   ],
+   "tris_estimate": 712,
+   "parent_model": "goblin_shaman",
+   "parent_part": "goblin_shaman__body",
+   "pivot": [
+    14.0,
+    11.0,
+    6.0
+   ],
+   "offset": [
+    7,
+    11,
+    0
+   ]
+  },
+  {
+   "name": "goblin_shaman__ear_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    7,
+    3,
+    2
+   ],
+   "tris_estimate": 86,
+   "parent_model": "goblin_shaman",
+   "parent_part": "goblin_shaman__head",
+   "pivot": [
+    7.0,
+    17.5,
+    6.0
+   ],
+   "offset": [
+    0,
+    16,
+    5
+   ]
+  },
+  {
+   "name": "goblin_shaman__ear_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    7,
+    3,
+    2
+   ],
+   "tris_estimate": 86,
+   "parent_model": "goblin_shaman",
+   "parent_part": "goblin_shaman__head",
+   "pivot": [
+    21.0,
+    17.5,
+    6.0
+   ],
+   "offset": [
+    21,
+    16,
+    5
+   ]
+  },
+  {
+   "name": "goblin_shaman__staff",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    5,
+    35,
+    4
+   ],
+   "tris_estimate": 318,
+   "parent_model": "goblin_shaman",
+   "parent_part": "goblin_shaman__arm_r",
+   "pivot": [
+    7.5,
+    5.5,
+    7.0
+   ],
+   "offset": [
+    5,
+    0,
+    6
+   ]
+  },
+  {
+   "name": "orc__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    18,
+    19,
+    14
+   ],
+   "tris_estimate": 692,
+   "parent_model": "orc",
+   "parent_part": null,
+   "pivot": [
+    22.0,
+    8.0,
+    6.0
+   ],
+   "offset": [
+    13,
+    1,
+    0
+   ]
+  },
+  {
+   "name": "orc__leg_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    6,
+    8,
+    10
+   ],
+   "tris_estimate": 208,
+   "parent_model": "orc",
+   "parent_part": "orc__body",
+   "pivot": [
+    18.0,
+    8.0,
+    6.0
+   ],
+   "offset": [
+    15,
+    0,
+    2
+   ]
+  },
+  {
+   "name": "orc__arm_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    6,
+    13,
+    8
+   ],
+   "tris_estimate": 372,
+   "parent_model": "orc",
+   "parent_part": "orc__body",
+   "pivot": [
+    10.0,
+    19.0,
+    6.0
+   ],
+   "offset": [
+    7,
+    7,
+    2
+   ]
+  },
+  {
+   "name": "orc__leg_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    6,
+    8,
+    10
+   ],
+   "tris_estimate": 208,
+   "parent_model": "orc",
+   "parent_part": "orc__body",
+   "pivot": [
+    26.0,
+    8.0,
+    6.0
+   ],
+   "offset": [
+    23,
+    0,
+    2
+   ]
+  },
+  {
+   "name": "orc__arm_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    19,
+    10
+   ],
+   "tris_estimate": 624,
+   "parent_model": "orc",
+   "parent_part": "orc__body",
+   "pivot": [
+    34.0,
+    19.0,
+    6.0
+   ],
+   "offset": [
+    29,
+    7,
+    1
+   ]
+  },
+  {
+   "name": "orc__head",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    18,
+    19,
+    16
+   ],
+   "tris_estimate": 960,
+   "parent_model": "orc",
+   "parent_part": "orc__body",
+   "pivot": [
+    22.0,
+    20.0,
+    7.0
+   ],
+   "offset": [
+    13,
+    19,
+    0
+   ]
+  },
+  {
+   "name": "orc__ear_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    4,
+    3
+   ],
+   "tris_estimate": 50,
+   "parent_model": "orc",
+   "parent_part": "orc__head",
+   "pivot": [
+    30.0,
+    27.0,
+    6.0
+   ],
+   "offset": [
+    30,
+    26,
+    5
+   ]
+  },
+  {
+   "name": "orc__ear_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    4,
+    3
+   ],
+   "tris_estimate": 50,
+   "parent_model": "orc",
+   "parent_part": "orc__head",
+   "pivot": [
+    14.0,
+    27.0,
+    6.0
+   ],
+   "offset": [
+    11,
+    26,
+    5
+   ]
+  },
+  {
+   "name": "orc__axe",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    14,
+    28,
+    2
+   ],
+   "tris_estimate": 344,
+   "parent_model": "orc",
+   "parent_part": "orc__arm_r",
+   "pivot": [
+    10.0,
+    8.5,
+    10.0
+   ],
+   "offset": [
+    0,
+    4,
+    10
+   ]
+  },
+  {
+   "name": "imp__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    8,
+    6,
+    6
+   ],
+   "tris_estimate": 204,
+   "parent_model": "imp",
+   "parent_part": null,
+   "pivot": [
+    14.0,
+    4.0,
+    10.0
+   ],
+   "offset": [
+    10,
+    4,
+    7
+   ]
+  },
+  {
+   "name": "imp__leg_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    5,
+    5
+   ],
+   "tris_estimate": 74,
+   "parent_model": "imp",
+   "parent_part": "imp__body",
+   "pivot": [
+    11.5,
+    4.0,
+    10.0
+   ],
+   "offset": [
+    10,
+    0,
+    8
+   ]
+  },
+  {
+   "name": "imp__arm_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    6,
+    4
+   ],
+   "tris_estimate": 124,
+   "parent_model": "imp",
+   "parent_part": "imp__body",
+   "pivot": [
+    8.5,
+    9.0,
+    10.0
+   ],
+   "offset": [
+    7,
+    4,
+    8
+   ]
+  },
+  {
+   "name": "imp__leg_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    5,
+    5
+   ],
+   "tris_estimate": 74,
+   "parent_model": "imp",
+   "parent_part": "imp__body",
+   "pivot": [
+    16.5,
+    4.0,
+    10.0
+   ],
+   "offset": [
+    15,
+    0,
+    8
+   ]
+  },
+  {
+   "name": "imp__arm_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    6,
+    4
+   ],
+   "tris_estimate": 120,
+   "parent_model": "imp",
+   "parent_part": "imp__body",
+   "pivot": [
+    19.5,
+    9.0,
+    10.0
+   ],
+   "offset": [
+    18,
+    4,
+    8
+   ]
+  },
+  {
+   "name": "imp__head",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    14,
+    12,
+    12
+   ],
+   "tris_estimate": 620,
+   "parent_model": "imp",
+   "parent_part": "imp__body",
+   "pivot": [
+    14.0,
+    10.0,
+    11.0
+   ],
+   "offset": [
+    7,
+    10,
+    5
+   ]
+  },
+  {
+   "name": "imp__horn_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    5,
+    8,
+    3
+   ],
+   "tris_estimate": 96,
+   "parent_model": "imp",
+   "parent_part": "imp__head",
+   "pivot": [
+    9.0,
+    22.0,
+    11.0
+   ],
+   "offset": [
+    6,
+    20,
+    10
+   ]
+  },
+  {
+   "name": "imp__ear_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    3,
+    2
+   ],
+   "tris_estimate": 44,
+   "parent_model": "imp",
+   "parent_part": "imp__head",
+   "pivot": [
+    7.0,
+    17.0,
+    11.0
+   ],
+   "offset": [
+    3,
+    16,
+    10
+   ]
+  },
+  {
+   "name": "imp__horn_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    6,
+    8,
+    3
+   ],
+   "tris_estimate": 112,
+   "parent_model": "imp",
+   "parent_part": "imp__head",
+   "pivot": [
+    19.0,
+    22.0,
+    11.0
+   ],
+   "offset": [
+    17,
+    20,
+    10
+   ]
+  },
+  {
+   "name": "imp__ear_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    3,
+    2
+   ],
+   "tris_estimate": 44,
+   "parent_model": "imp",
+   "parent_part": "imp__head",
+   "pivot": [
+    21.0,
+    17.0,
+    11.0
+   ],
+   "offset": [
+    21,
+    16,
+    10
+   ]
+  },
+  {
+   "name": "imp__wing_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    14,
+    11,
+    3
+   ],
+   "tris_estimate": 186,
+   "parent_model": "imp",
+   "parent_part": "imp__body",
+   "pivot": [
+    12.0,
+    9.0,
+    7.0
+   ],
+   "offset": [
+    0,
+    6,
+    5
+   ]
+  },
+  {
+   "name": "imp__wing_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    13,
+    11,
+    3
+   ],
+   "tris_estimate": 190,
+   "parent_model": "imp",
+   "parent_part": "imp__body",
+   "pivot": [
+    16.0,
+    9.0,
+    7.0
+   ],
+   "offset": [
+    14,
+    6,
+    5
+   ]
+  },
+  {
+   "name": "imp__tail",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    11,
+    12,
+    8
+   ],
+   "tris_estimate": 238,
+   "parent_model": "imp",
+   "parent_part": "imp__body",
+   "pivot": [
+    14.0,
+    5.0,
+    7.0
+   ],
+   "offset": [
+    13,
+    3,
+    0
+   ]
+  },
+  {
+   "name": "imp__fireball",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    7,
+    10,
+    6
+   ],
+   "tris_estimate": 328,
+   "parent_model": "imp",
+   "parent_part": "imp__arm_l",
+   "pivot": [
+    19.5,
+    6.5,
+    10.0
+   ],
+   "offset": [
+    18,
+    6,
+    10
+   ]
+  },
+  {
+   "name": "bat__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    12,
+    10
+   ],
+   "tris_estimate": 732,
+   "parent_model": "bat",
+   "parent_part": null,
+   "pivot": [
+    22.0,
+    7.0,
+    5.0
+   ],
+   "offset": [
+    17,
+    1,
+    0
+   ]
+  },
+  {
+   "name": "bat__ear_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    6,
+    3
+   ],
+   "tris_estimate": 82,
+   "parent_model": "bat",
+   "parent_part": "bat__body",
+   "pivot": [
+    19.0,
+    12.0,
+    5.0
+   ],
+   "offset": [
+    17,
+    11,
+    4
+   ]
+  },
+  {
+   "name": "bat__foot_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    2,
+    2,
+    2
+   ],
+   "tris_estimate": 24,
+   "parent_model": "bat",
+   "parent_part": "bat__body",
+   "pivot": [
+    20.0,
+    2.0,
+    5.0
+   ],
+   "offset": [
+    19,
+    0,
+    4
+   ]
+  },
+  {
+   "name": "bat__ear_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    6,
+    3
+   ],
+   "tris_estimate": 82,
+   "parent_model": "bat",
+   "parent_part": "bat__body",
+   "pivot": [
+    25.0,
+    12.0,
+    5.0
+   ],
+   "offset": [
+    23,
+    11,
+    4
+   ]
+  },
+  {
+   "name": "bat__foot_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    2,
+    2,
+    2
+   ],
+   "tris_estimate": 24,
+   "parent_model": "bat",
+   "parent_part": "bat__body",
+   "pivot": [
+    24.0,
+    2.0,
+    5.0
+   ],
+   "offset": [
+    23,
+    0,
+    4
+   ]
+  },
+  {
+   "name": "bat__wing_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    19,
+    13,
+    2
+   ],
+   "tris_estimate": 388,
+   "parent_model": "bat",
+   "parent_part": "bat__body",
+   "pivot": [
+    18.0,
+    9.0,
+    4.0
+   ],
+   "offset": [
+    0,
+    2,
+    4
+   ]
+  },
+  {
+   "name": "bat__wing_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    19,
+    13,
+    2
+   ],
+   "tris_estimate": 388,
+   "parent_model": "bat",
+   "parent_part": "bat__body",
+   "pivot": [
+    26.0,
+    9.0,
+    4.0
+   ],
+   "offset": [
+    25,
+    2,
+    4
+   ]
+  },
+  {
+   "name": "spider__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    10,
+    13
+   ],
+   "tris_estimate": 936,
+   "parent_model": "spider",
+   "parent_part": null,
+   "pivot": [
+    20.0,
+    8.0,
+    23.0
+   ],
+   "offset": [
+    14,
+    3,
+    17
+   ]
+  },
+  {
+   "name": "spider__abdomen",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    18,
+    16,
+    20
+   ],
+   "tris_estimate": 1956,
+   "parent_model": "spider",
+   "parent_part": "spider__body",
+   "pivot": [
+    20.0,
+    10.0,
+    17.0
+   ],
+   "offset": [
+    11,
+    5,
+    0
+   ]
+  },
+  {
+   "name": "spider__leg_r1",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    15,
+    18,
+    10
+   ],
+   "tris_estimate": 382,
+   "parent_model": "spider",
+   "parent_part": "spider__body",
+   "pivot": [
+    15.0,
+    8.0,
+    26.0
+   ],
+   "offset": [
+    1,
+    0,
+    25
+   ]
+  },
+  {
+   "name": "spider__leg_r2",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    16,
+    18,
+    6
+   ],
+   "tris_estimate": 338,
+   "parent_model": "spider",
+   "parent_part": "spider__body",
+   "pivot": [
+    15.0,
+    8.0,
+    24.0
+   ],
+   "offset": [
+    0,
+    0,
+    23
+   ]
+  },
+  {
+   "name": "spider__leg_r3",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    16,
+    17,
+    7
+   ],
+   "tris_estimate": 344,
+   "parent_model": "spider",
+   "parent_part": "spider__body",
+   "pivot": [
+    15.0,
+    8.0,
+    21.0
+   ],
+   "offset": [
+    0,
+    0,
+    17
+   ]
+  },
+  {
+   "name": "spider__leg_r4",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    15,
+    17,
+    11
+   ],
+   "tris_estimate": 358,
+   "parent_model": "spider",
+   "parent_part": "spider__body",
+   "pivot": [
+    15.0,
+    8.0,
+    18.0
+   ],
+   "offset": [
+    1,
+    0,
+    8
+   ]
+  },
+  {
+   "name": "spider__leg_l1",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    14,
+    18,
+    10
+   ],
+   "tris_estimate": 384,
+   "parent_model": "spider",
+   "parent_part": "spider__body",
+   "pivot": [
+    25.0,
+    8.0,
+    26.0
+   ],
+   "offset": [
+    24,
+    0,
+    25
+   ]
+  },
+  {
+   "name": "spider__leg_l2",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    15,
+    18,
+    6
+   ],
+   "tris_estimate": 340,
+   "parent_model": "spider",
+   "parent_part": "spider__body",
+   "pivot": [
+    25.0,
+    8.0,
+    24.0
+   ],
+   "offset": [
+    24,
+    0,
+    23
+   ]
+  },
+  {
+   "name": "spider__leg_l3",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    15,
+    17,
+    7
+   ],
+   "tris_estimate": 348,
+   "parent_model": "spider",
+   "parent_part": "spider__body",
+   "pivot": [
+    25.0,
+    8.0,
+    21.0
+   ],
+   "offset": [
+    24,
+    0,
+    17
+   ]
+  },
+  {
+   "name": "spider__leg_l4",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    14,
+    17,
+    11
+   ],
+   "tris_estimate": 360,
+   "parent_model": "spider",
+   "parent_part": "spider__body",
+   "pivot": [
+    25.0,
+    8.0,
+    18.0
+   ],
+   "offset": [
+    24,
+    0,
+    8
+   ]
+  },
+  {
+   "name": "shroomling__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    11,
+    9
+   ],
+   "tris_estimate": 372,
+   "parent_model": "shroomling",
+   "parent_part": null,
+   "pivot": [
+    11.0,
+    2.0,
+    11.0
+   ],
+   "offset": [
+    6,
+    2,
+    7
+   ]
+  },
+  {
+   "name": "shroomling__leg_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    3,
+    7
+   ],
+   "tris_estimate": 120,
+   "parent_model": "shroomling",
+   "parent_part": "shroomling__body",
+   "pivot": [
+    8.5,
+    2.0,
+    11.0
+   ],
+   "offset": [
+    6,
+    0,
+    8
+   ]
+  },
+  {
+   "name": "shroomling__arm_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    4,
+    3
+   ],
+   "tris_estimate": 72,
+   "parent_model": "shroomling",
+   "parent_part": "shroomling__body",
+   "pivot": [
+    6.0,
+    8.0,
+    11.0
+   ],
+   "offset": [
+    3,
+    4,
+    10
+   ]
+  },
+  {
+   "name": "shroomling__leg_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    3,
+    7
+   ],
+   "tris_estimate": 120,
+   "parent_model": "shroomling",
+   "parent_part": "shroomling__body",
+   "pivot": [
+    13.5,
+    2.0,
+    11.0
+   ],
+   "offset": [
+    12,
+    0,
+    8
+   ]
+  },
+  {
+   "name": "shroomling__arm_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    4,
+    3
+   ],
+   "tris_estimate": 72,
+   "parent_model": "shroomling",
+   "parent_part": "shroomling__body",
+   "pivot": [
+    16.0,
+    8.0,
+    11.0
+   ],
+   "offset": [
+    16,
+    4,
+    10
+   ]
+  },
+  {
+   "name": "shroomling__cap",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    22,
+    9,
+    22
+   ],
+   "tris_estimate": 1658,
+   "parent_model": "shroomling",
+   "parent_part": "shroomling__body",
+   "pivot": [
+    11.0,
+    14.0,
+    11.0
+   ],
+   "offset": [
+    0,
+    13,
+    0
+   ]
+  },
+  {
+   "name": "ghost__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    24,
+    25,
+    20
+   ],
+   "tris_estimate": 3380,
+   "parent_model": "ghost",
+   "parent_part": null,
+   "pivot": [
+    14.0,
+    11.0,
+    10.0
+   ],
+   "offset": [
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "ghost__arm_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    6,
+    6,
+    6
+   ],
+   "tris_estimate": 164,
+   "parent_model": "ghost",
+   "parent_part": "ghost__body",
+   "pivot": [
+    5.0,
+    13.0,
+    10.0
+   ],
+   "offset": [
+    0,
+    12,
+    9
+   ]
+  },
+  {
+   "name": "ghost__arm_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    6,
+    6,
+    6
+   ],
+   "tris_estimate": 164,
+   "parent_model": "ghost",
+   "parent_part": "ghost__body",
+   "pivot": [
+    23.0,
+    13.0,
+    10.0
+   ],
+   "offset": [
+    22,
+    12,
+    9
+   ]
+  },
+  {
+   "name": "mimic__base",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    22,
+    13,
+    17
+   ],
+   "tris_estimate": 872,
+   "parent_model": "mimic",
+   "parent_part": null,
+   "pivot": [
+    11.0,
+    0.0,
+    11.0
+   ],
+   "offset": [
+    0,
+    0,
+    2
+   ]
+  },
+  {
+   "name": "mimic__lid",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    22,
+    16,
+    13
+   ],
+   "tris_estimate": 2300,
+   "parent_model": "mimic",
+   "parent_part": "mimic__base",
+   "pivot": [
+    11.0,
+    11.0,
+    3.0
+   ],
+   "offset": [
+    0,
+    11,
+    0
+   ]
+  },
+  {
+   "name": "mimic__tongue",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    6,
+    8,
+    14
+   ],
+   "tris_estimate": 156,
+   "parent_model": "mimic",
+   "parent_part": "mimic__base",
+   "pivot": [
+    11.0,
+    7.0,
+    11.0
+   ],
+   "offset": [
+    8,
+    1,
+    7
+   ]
+  },
+  {
+   "name": "slime_magma__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    20,
+    14,
+    20
+   ],
+   "tris_estimate": 1890,
+   "parent_model": "slime_magma",
+   "parent_part": null,
+   "pivot": [
+    10.0,
+    0.0,
+    10.0
+   ],
+   "offset": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "slime_magma__top",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    6,
+    11,
+    6
+   ],
+   "tris_estimate": 188,
+   "parent_model": "slime_magma",
+   "parent_part": "slime_magma__body",
+   "pivot": [
+    10.0,
+    13.4,
+    10.0
+   ],
+   "offset": [
+    8,
+    12,
+    6
+   ]
+  },
+  {
+   "name": "slime_shadow__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    20,
+    14,
+    20
+   ],
+   "tris_estimate": 1798,
+   "parent_model": "slime_shadow",
+   "parent_part": null,
+   "pivot": [
+    10.0,
+    0.0,
+    10.0
+   ],
+   "offset": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "slime_shadow__top",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    14,
+    12,
+    5
+   ],
+   "tris_estimate": 302,
+   "parent_model": "slime_shadow",
+   "parent_part": "slime_shadow__body",
+   "pivot": [
+    10.0,
+    13.4,
+    10.0
+   ],
+   "offset": [
+    3,
+    11,
+    7
+   ]
+  },
+  {
+   "name": "fire_elemental__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    18,
+    24,
+    16
+   ],
+   "tris_estimate": 2338,
+   "parent_model": "fire_elemental",
+   "parent_part": null,
+   "pivot": [
+    16.0,
+    12.0,
+    8.0
+   ],
+   "offset": [
+    7,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "fire_elemental__head",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    16,
+    23,
+    14
+   ],
+   "tris_estimate": 1622,
+   "parent_model": "fire_elemental",
+   "parent_part": "fire_elemental__body",
+   "pivot": [
+    16.0,
+    24.0,
+    8.0
+   ],
+   "offset": [
+    8,
+    21,
+    2
+   ]
+  },
+  {
+   "name": "fire_elemental__arm_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    14,
+    8
+   ],
+   "tris_estimate": 380,
+   "parent_model": "fire_elemental",
+   "parent_part": "fire_elemental__body",
+   "pivot": [
+    9.0,
+    20.0,
+    8.0
+   ],
+   "offset": [
+    0,
+    15,
+    6
+   ]
+  },
+  {
+   "name": "fire_elemental__arm_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    14,
+    8
+   ],
+   "tris_estimate": 366,
+   "parent_model": "fire_elemental",
+   "parent_part": "fire_elemental__body",
+   "pivot": [
+    23.0,
+    20.0,
+    8.0
+   ],
+   "offset": [
+    20,
+    15,
+    6
+   ]
+  },
+  {
+   "name": "frost_elemental__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    16,
+    25,
+    12
+   ],
+   "tris_estimate": 1030,
+   "parent_model": "frost_elemental",
+   "parent_part": null,
+   "pivot": [
+    15.0,
+    12.0,
+    6.0
+   ],
+   "offset": [
+    7,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "frost_elemental__arm_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    7,
+    26,
+    8
+   ],
+   "tris_estimate": 602,
+   "parent_model": "frost_elemental",
+   "parent_part": "frost_elemental__body",
+   "pivot": [
+    5.0,
+    23.0,
+    6.0
+   ],
+   "offset": [
+    0,
+    6,
+    2
+   ]
+  },
+  {
+   "name": "frost_elemental__arm_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    7,
+    26,
+    8
+   ],
+   "tris_estimate": 612,
+   "parent_model": "frost_elemental",
+   "parent_part": "frost_elemental__body",
+   "pivot": [
+    25.0,
+    23.0,
+    6.0
+   ],
+   "offset": [
+    23,
+    6,
+    2
+   ]
+  },
+  {
+   "name": "frost_elemental__head",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    18,
+    9
+   ],
+   "tris_estimate": 548,
+   "parent_model": "frost_elemental",
+   "parent_part": "frost_elemental__body",
+   "pivot": [
+    15.0,
+    25.0,
+    6.0
+   ],
+   "offset": [
+    9,
+    25,
+    2
+   ]
+  },
+  {
+   "name": "storm_elemental__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    27,
+    20,
+    16
+   ],
+   "tris_estimate": 2660,
+   "parent_model": "storm_elemental",
+   "parent_part": null,
+   "pivot": [
+    20.0,
+    16.0,
+    8.0
+   ],
+   "offset": [
+    7,
+    11,
+    0
+   ]
+  },
+  {
+   "name": "storm_elemental__bolt",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    7,
+    15,
+    3
+   ],
+   "tris_estimate": 226,
+   "parent_model": "storm_elemental",
+   "parent_part": "storm_elemental__body",
+   "pivot": [
+    20.0,
+    12.0,
+    10.0
+   ],
+   "offset": [
+    16,
+    0,
+    9
+   ]
+  },
+  {
+   "name": "storm_elemental__arm_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    8,
+    7,
+    6
+   ],
+   "tris_estimate": 332,
+   "parent_model": "storm_elemental",
+   "parent_part": "storm_elemental__body",
+   "pivot": [
+    7.0,
+    19.0,
+    8.0
+   ],
+   "offset": [
+    1,
+    16,
+    6
+   ]
+  },
+  {
+   "name": "storm_elemental__arm_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    8,
+    7,
+    6
+   ],
+   "tris_estimate": 316,
+   "parent_model": "storm_elemental",
+   "parent_part": "storm_elemental__body",
+   "pivot": [
+    33.0,
+    19.0,
+    8.0
+   ],
+   "offset": [
+    31,
+    16,
+    6
+   ]
+  },
+  {
+   "name": "storm_elemental__spark",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    5,
+    11,
+    2
+   ],
+   "tris_estimate": 122,
+   "parent_model": "storm_elemental",
+   "parent_part": "storm_elemental__arm_r",
+   "pivot": [
+    3.0,
+    22.0,
+    10.0
+   ],
+   "offset": [
+    0,
+    21,
+    9
+   ]
+  },
+  {
+   "name": "zombie__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    9,
+    8
+   ],
+   "tris_estimate": 476,
+   "parent_model": "zombie",
+   "parent_part": null,
+   "pivot": [
+    8.0,
+    5.0,
+    5.0
+   ],
+   "offset": [
+    3,
+    4,
+    1
+   ]
+  },
+  {
+   "name": "zombie__leg_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    6,
+    5
+   ],
+   "tris_estimate": 98,
+   "parent_model": "zombie",
+   "parent_part": "zombie__body",
+   "pivot": [
+    5.5,
+    5.0,
+    5.0
+   ],
+   "offset": [
+    4,
+    0,
+    3
+   ]
+  },
+  {
+   "name": "zombie__arm_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    5,
+    11
+   ],
+   "tris_estimate": 192,
+   "parent_model": "zombie",
+   "parent_part": "zombie__body",
+   "pivot": [
+    1.5,
+    12.0,
+    5.0
+   ],
+   "offset": [
+    0,
+    10,
+    4
+   ]
+  },
+  {
+   "name": "zombie__leg_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    6,
+    5
+   ],
+   "tris_estimate": 98,
+   "parent_model": "zombie",
+   "parent_part": "zombie__body",
+   "pivot": [
+    10.5,
+    5.0,
+    5.0
+   ],
+   "offset": [
+    9,
+    0,
+    3
+   ]
+  },
+  {
+   "name": "zombie__arm_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    5,
+    11
+   ],
+   "tris_estimate": 192,
+   "parent_model": "zombie",
+   "parent_part": "zombie__body",
+   "pivot": [
+    14.5,
+    12.0,
+    5.0
+   ],
+   "offset": [
+    13,
+    9,
+    4
+   ]
+  },
+  {
+   "name": "zombie__head",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    15,
+    12
+   ],
+   "tris_estimate": 552,
+   "parent_model": "zombie",
+   "parent_part": "zombie__body",
+   "pivot": [
+    8.0,
+    13.0,
+    6.0
+   ],
+   "offset": [
+    2,
+    13,
+    0
+   ]
+  },
+  {
+   "name": "mummy__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    8,
+    8
+   ],
+   "tris_estimate": 534,
+   "parent_model": "mummy",
+   "parent_part": null,
+   "pivot": [
+    8.0,
+    5.0,
+    8.0
+   ],
+   "offset": [
+    3,
+    5,
+    4
+   ]
+  },
+  {
+   "name": "mummy__leg_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    6,
+    5
+   ],
+   "tris_estimate": 140,
+   "parent_model": "mummy",
+   "parent_part": "mummy__body",
+   "pivot": [
+    5.5,
+    5.0,
+    8.0
+   ],
+   "offset": [
+    4,
+    0,
+    6
+   ]
+  },
+  {
+   "name": "mummy__arm_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    4,
+    11
+   ],
+   "tris_estimate": 250,
+   "parent_model": "mummy",
+   "parent_part": "mummy__body",
+   "pivot": [
+    1.5,
+    12.0,
+    8.0
+   ],
+   "offset": [
+    0,
+    10,
+    7
+   ]
+  },
+  {
+   "name": "mummy__leg_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    6,
+    5
+   ],
+   "tris_estimate": 144,
+   "parent_model": "mummy",
+   "parent_part": "mummy__body",
+   "pivot": [
+    10.5,
+    5.0,
+    8.0
+   ],
+   "offset": [
+    9,
+    0,
+    6
+   ]
+  },
+  {
+   "name": "mummy__arm_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    5,
+    13,
+    8
+   ],
+   "tris_estimate": 320,
+   "parent_model": "mummy",
+   "parent_part": "mummy__body",
+   "pivot": [
+    14.5,
+    12.0,
+    8.0
+   ],
+   "offset": [
+    13,
+    0,
+    6
+   ]
+  },
+  {
+   "name": "mummy__head",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    12,
+    12
+   ],
+   "tris_estimate": 942,
+   "parent_model": "mummy",
+   "parent_part": "mummy__body",
+   "pivot": [
+    8.0,
+    13.0,
+    9.0
+   ],
+   "offset": [
+    2,
+    13,
+    3
+   ]
+  },
+  {
+   "name": "mummy__wrap",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    10,
+    4
+   ],
+   "tris_estimate": 106,
+   "parent_model": "mummy",
+   "parent_part": "mummy__head",
+   "pivot": [
+    11.0,
+    23.0,
+    3.0
+   ],
+   "offset": [
+    10,
+    14,
+    0
+   ]
+  },
+  {
+   "name": "skeleton_mage__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    19,
+    10
+   ],
+   "tris_estimate": 922,
+   "parent_model": "skeleton_mage",
+   "parent_part": null,
+   "pivot": [
+    10.0,
+    9.0,
+    9.0
+   ],
+   "offset": [
+    4,
+    3,
+    5
+   ]
+  },
+  {
+   "name": "skeleton_mage__leg_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    2,
+    3,
+    4
+   ],
+   "tris_estimate": 48,
+   "parent_model": "skeleton_mage",
+   "parent_part": "skeleton_mage__body",
+   "pivot": [
+    7.0,
+    9.0,
+    9.0
+   ],
+   "offset": [
+    6,
+    0,
+    8
+   ]
+  },
+  {
+   "name": "skeleton_mage__arm_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    13,
+    4
+   ],
+   "tris_estimate": 172,
+   "parent_model": "skeleton_mage",
+   "parent_part": "skeleton_mage__body",
+   "pivot": [
+    2.5,
+    20.0,
+    9.0
+   ],
+   "offset": [
+    1,
+    9,
+    7
+   ]
+  },
+  {
+   "name": "skeleton_mage__leg_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    2,
+    3,
+    4
+   ],
+   "tris_estimate": 48,
+   "parent_model": "skeleton_mage",
+   "parent_part": "skeleton_mage__body",
+   "pivot": [
+    13.0,
+    9.0,
+    9.0
+   ],
+   "offset": [
+    12,
+    0,
+    8
+   ]
+  },
+  {
+   "name": "skeleton_mage__arm_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    13,
+    5
+   ],
+   "tris_estimate": 188,
+   "parent_model": "skeleton_mage",
+   "parent_part": "skeleton_mage__body",
+   "pivot": [
+    17.5,
+    20.0,
+    9.0
+   ],
+   "offset": [
+    15,
+    9,
+    7
+   ]
+  },
+  {
+   "name": "skeleton_mage__head",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    20,
+    26,
+    19
+   ],
+   "tris_estimate": 1586,
+   "parent_model": "skeleton_mage",
+   "parent_part": "skeleton_mage__body",
+   "pivot": [
+    10.0,
+    23.0,
+    9.0
+   ],
+   "offset": [
+    0,
+    22,
+    0
+   ]
+  },
+  {
+   "name": "skeleton_mage__staff",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    41,
+    4
+   ],
+   "tris_estimate": 308,
+   "parent_model": "skeleton_mage",
+   "parent_part": "skeleton_mage__arm_r",
+   "pivot": [
+    3.0,
+    11.0,
+    12.0
+   ],
+   "offset": [
+    1,
+    1,
+    10
+   ]
+  },
+  {
+   "name": "skeleton_mage__book",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    5,
+    7,
+    3
+   ],
+   "tris_estimate": 80,
+   "parent_model": "skeleton_mage",
+   "parent_part": "skeleton_mage__arm_l",
+   "pivot": [
+    17.0,
+    11.0,
+    12.0
+   ],
+   "offset": [
+    15,
+    8,
+    12
+   ]
+  },
+  {
+   "name": "wraith__robe",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    18,
+    30,
+    16
+   ],
+   "tris_estimate": 2440,
+   "parent_model": "wraith",
+   "parent_part": null,
+   "pivot": [
+    15.0,
+    20.0,
+    11.0
+   ],
+   "offset": [
+    6,
+    0,
+    3
+   ]
+  },
+  {
+   "name": "wraith__head",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    14,
+    16,
+    17
+   ],
+   "tris_estimate": 1348,
+   "parent_model": "wraith",
+   "parent_part": "wraith__robe",
+   "pivot": [
+    15.0,
+    28.0,
+    11.0
+   ],
+   "offset": [
+    8,
+    25,
+    0
+   ]
+  },
+  {
+   "name": "wraith__arm_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    21,
+    13
+   ],
+   "tris_estimate": 532,
+   "parent_model": "wraith",
+   "parent_part": "wraith__robe",
+   "pivot": [
+    7.0,
+    26.0,
+    11.0
+   ],
+   "offset": [
+    0,
+    8,
+    9
+   ]
+  },
+  {
+   "name": "wraith__arm_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    21,
+    13
+   ],
+   "tris_estimate": 522,
+   "parent_model": "wraith",
+   "parent_part": "wraith__robe",
+   "pivot": [
+    23.0,
+    26.0,
+    11.0
+   ],
+   "offset": [
+    20,
+    8,
+    9
+   ]
+  },
+  {
+   "name": "wraith__lantern",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    6,
+    11,
+    6
+   ],
+   "tris_estimate": 212,
+   "parent_model": "wraith",
+   "parent_part": "wraith__arm_l",
+   "pivot": [
+    27.0,
+    13.0,
+    17.0
+   ],
+   "offset": [
+    24,
+    2,
+    14
+   ]
+  },
+  {
+   "name": "bone_hound__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    12,
+    19
+   ],
+   "tris_estimate": 948,
+   "parent_model": "bone_hound",
+   "parent_part": null,
+   "pivot": [
+    6.0,
+    13.0,
+    17.0
+   ],
+   "offset": [
+    1,
+    8,
+    6
+   ]
+  },
+  {
+   "name": "bone_hound__leg_fr",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    13,
+    6
+   ],
+   "tris_estimate": 180,
+   "parent_model": "bone_hound",
+   "parent_part": "bone_hound__body",
+   "pivot": [
+    2.0,
+    12.0,
+    21.0
+   ],
+   "offset": [
+    0,
+    0,
+    19
+   ]
+  },
+  {
+   "name": "bone_hound__leg_fl",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    13,
+    6
+   ],
+   "tris_estimate": 180,
+   "parent_model": "bone_hound",
+   "parent_part": "bone_hound__body",
+   "pivot": [
+    10.0,
+    12.0,
+    21.0
+   ],
+   "offset": [
+    8,
+    0,
+    19
+   ]
+  },
+  {
+   "name": "bone_hound__leg_br",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    13,
+    6
+   ],
+   "tris_estimate": 180,
+   "parent_model": "bone_hound",
+   "parent_part": "bone_hound__body",
+   "pivot": [
+    2.0,
+    12.0,
+    8.0
+   ],
+   "offset": [
+    0,
+    0,
+    6
+   ]
+  },
+  {
+   "name": "bone_hound__leg_bl",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    13,
+    6
+   ],
+   "tris_estimate": 180,
+   "parent_model": "bone_hound",
+   "parent_part": "bone_hound__body",
+   "pivot": [
+    10.0,
+    12.0,
+    8.0
+   ],
+   "offset": [
+    8,
+    0,
+    6
+   ]
+  },
+  {
+   "name": "bone_hound__head",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    15,
+    16
+   ],
+   "tris_estimate": 756,
+   "parent_model": "bone_hound",
+   "parent_part": "bone_hound__body",
+   "pivot": [
+    6.0,
+    16.0,
+    25.0
+   ],
+   "offset": [
+    0,
+    14,
+    21
+   ]
+  },
+  {
+   "name": "bone_hound__jaw",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    6,
+    5,
+    10
+   ],
+   "tris_estimate": 232,
+   "parent_model": "bone_hound",
+   "parent_part": "bone_hound__head",
+   "pivot": [
+    6.0,
+    15.0,
+    26.0
+   ],
+   "offset": [
+    3,
+    11,
+    26
+   ]
+  },
+  {
+   "name": "bone_hound__tail",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    14,
+    7
+   ],
+   "tris_estimate": 296,
+   "parent_model": "bone_hound",
+   "parent_part": "bone_hound__body",
+   "pivot": [
+    6.0,
+    14.0,
+    6.0
+   ],
+   "offset": [
+    4,
+    13,
+    0
+   ]
+  },
+  {
+   "name": "wolf__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    10,
+    20
+   ],
+   "tris_estimate": 588,
+   "parent_model": "wolf",
+   "parent_part": null,
+   "pivot": [
+    6.0,
+    12.0,
+    20.0
+   ],
+   "offset": [
+    1,
+    8,
+    11
+   ]
+  },
+  {
+   "name": "wolf__leg_fr",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    10,
+    5
+   ],
+   "tris_estimate": 180,
+   "parent_model": "wolf",
+   "parent_part": "wolf__body",
+   "pivot": [
+    2.5,
+    9.5,
+    26.0
+   ],
+   "offset": [
+    1,
+    0,
+    24
+   ]
+  },
+  {
+   "name": "wolf__leg_fl",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    10,
+    5
+   ],
+   "tris_estimate": 180,
+   "parent_model": "wolf",
+   "parent_part": "wolf__body",
+   "pivot": [
+    9.5,
+    9.5,
+    26.0
+   ],
+   "offset": [
+    8,
+    0,
+    24
+   ]
+  },
+  {
+   "name": "wolf__leg_br",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    10,
+    5
+   ],
+   "tris_estimate": 174,
+   "parent_model": "wolf",
+   "parent_part": "wolf__body",
+   "pivot": [
+    2.5,
+    9.5,
+    14.0
+   ],
+   "offset": [
+    1,
+    0,
+    12
+   ]
+  },
+  {
+   "name": "wolf__leg_bl",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    10,
+    5
+   ],
+   "tris_estimate": 174,
+   "parent_model": "wolf",
+   "parent_part": "wolf__body",
+   "pivot": [
+    9.5,
+    9.5,
+    14.0
+   ],
+   "offset": [
+    8,
+    0,
+    12
+   ]
+  },
+  {
+   "name": "wolf__head",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    10,
+    15
+   ],
+   "tris_estimate": 558,
+   "parent_model": "wolf",
+   "parent_part": "wolf__body",
+   "pivot": [
+    6.0,
+    16.5,
+    26.0
+   ],
+   "offset": [
+    0,
+    14,
+    26
+   ]
+  },
+  {
+   "name": "wolf__ear_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    5,
+    4
+   ],
+   "tris_estimate": 88,
+   "parent_model": "wolf",
+   "parent_part": "wolf__head",
+   "pivot": [
+    2.0,
+    24.0,
+    31.0
+   ],
+   "offset": [
+    0,
+    24,
+    29
+   ]
+  },
+  {
+   "name": "wolf__ear_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    5,
+    4
+   ],
+   "tris_estimate": 88,
+   "parent_model": "wolf",
+   "parent_part": "wolf__head",
+   "pivot": [
+    10.0,
+    24.0,
+    31.0
+   ],
+   "offset": [
+    8,
+    24,
+    29
+   ]
+  },
+  {
+   "name": "wolf__tail",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    14,
+    13
+   ],
+   "tris_estimate": 306,
+   "parent_model": "wolf",
+   "parent_part": "wolf__body",
+   "pivot": [
+    6.0,
+    15.0,
+    11.0
+   ],
+   "offset": [
+    4,
+    13,
+    0
+   ]
+  },
+  {
+   "name": "boar__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    14,
+    17,
+    18
+   ],
+   "tris_estimate": 904,
+   "parent_model": "boar",
+   "parent_part": null,
+   "pivot": [
+    7.0,
+    11.0,
+    12.0
+   ],
+   "offset": [
+    0,
+    5,
+    3
+   ]
+  },
+  {
+   "name": "boar__leg_fr",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    8,
+    5
+   ],
+   "tris_estimate": 162,
+   "parent_model": "boar",
+   "parent_part": "boar__body",
+   "pivot": [
+    2.0,
+    7.0,
+    18.0
+   ],
+   "offset": [
+    0,
+    0,
+    16
+   ]
+  },
+  {
+   "name": "boar__leg_fl",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    8,
+    5
+   ],
+   "tris_estimate": 164,
+   "parent_model": "boar",
+   "parent_part": "boar__body",
+   "pivot": [
+    12.0,
+    7.0,
+    18.0
+   ],
+   "offset": [
+    10,
+    0,
+    16
+   ]
+  },
+  {
+   "name": "boar__leg_br",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    8,
+    5
+   ],
+   "tris_estimate": 156,
+   "parent_model": "boar",
+   "parent_part": "boar__body",
+   "pivot": [
+    2.0,
+    7.0,
+    6.0
+   ],
+   "offset": [
+    0,
+    0,
+    4
+   ]
+  },
+  {
+   "name": "boar__leg_bl",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    8,
+    5
+   ],
+   "tris_estimate": 172,
+   "parent_model": "boar",
+   "parent_part": "boar__body",
+   "pivot": [
+    12.0,
+    7.0,
+    6.0
+   ],
+   "offset": [
+    10,
+    0,
+    4
+   ]
+  },
+  {
+   "name": "boar__head",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    14,
+    10,
+    12
+   ],
+   "tris_estimate": 704,
+   "parent_model": "boar",
+   "parent_part": "boar__body",
+   "pivot": [
+    7.0,
+    10.25,
+    19.5
+   ],
+   "offset": [
+    0,
+    8,
+    20
+   ]
+  },
+  {
+   "name": "boar__ear_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    4,
+    3
+   ],
+   "tris_estimate": 64,
+   "parent_model": "boar",
+   "parent_part": "boar__head",
+   "pivot": [
+    2.0,
+    18.0,
+    22.0
+   ],
+   "offset": [
+    0,
+    17,
+    21
+   ]
+  },
+  {
+   "name": "boar__ear_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    4,
+    3
+   ],
+   "tris_estimate": 66,
+   "parent_model": "boar",
+   "parent_part": "boar__head",
+   "pivot": [
+    12.0,
+    18.0,
+    22.0
+   ],
+   "offset": [
+    10,
+    17,
+    21
+   ]
+  },
+  {
+   "name": "boar__tail",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    4,
+    3
+   ],
+   "tris_estimate": 66,
+   "parent_model": "boar",
+   "parent_part": "boar__body",
+   "pivot": [
+    7.0,
+    13.0,
+    3.0
+   ],
+   "offset": [
+    5,
+    12,
+    0
+   ]
+  },
+  {
+   "name": "cave_bear__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    16,
+    18,
+    22
+   ],
+   "tris_estimate": 1324,
+   "parent_model": "cave_bear",
+   "parent_part": null,
+   "pivot": [
+    8.0,
+    15.0,
+    11.0
+   ],
+   "offset": [
+    0,
+    8,
+    0
+   ]
+  },
+  {
+   "name": "cave_bear__leg_fr",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    6,
+    11,
+    8
+   ],
+   "tris_estimate": 298,
+   "parent_model": "cave_bear",
+   "parent_part": "cave_bear__body",
+   "pivot": [
+    3.0,
+    10.0,
+    18.0
+   ],
+   "offset": [
+    0,
+    0,
+    15
+   ]
+  },
+  {
+   "name": "cave_bear__leg_fl",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    6,
+    11,
+    8
+   ],
+   "tris_estimate": 304,
+   "parent_model": "cave_bear",
+   "parent_part": "cave_bear__body",
+   "pivot": [
+    13.0,
+    10.0,
+    18.0
+   ],
+   "offset": [
+    10,
+    0,
+    15
+   ]
+  },
+  {
+   "name": "cave_bear__leg_br",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    6,
+    11,
+    8
+   ],
+   "tris_estimate": 278,
+   "parent_model": "cave_bear",
+   "parent_part": "cave_bear__body",
+   "pivot": [
+    3.0,
+    10.0,
+    4.0
+   ],
+   "offset": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "name": "cave_bear__leg_bl",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    6,
+    11,
+    8
+   ],
+   "tris_estimate": 294,
+   "parent_model": "cave_bear",
+   "parent_part": "cave_bear__body",
+   "pivot": [
+    13.0,
+    10.0,
+    4.0
+   ],
+   "offset": [
+    10,
+    0,
+    1
+   ]
+  },
+  {
+   "name": "cave_bear__head",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    14,
+    12,
+    16
+   ],
+   "tris_estimate": 822,
+   "parent_model": "cave_bear",
+   "parent_part": "cave_bear__body",
+   "pivot": [
+    8.0,
+    20.75,
+    18.0
+   ],
+   "offset": [
+    1,
+    18,
+    18
+   ]
+  },
+  {
+   "name": "cave_bear__ear_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    5,
+    4,
+    4
+   ],
+   "tris_estimate": 112,
+   "parent_model": "cave_bear",
+   "parent_part": "cave_bear__head",
+   "pivot": [
+    2.0,
+    30.0,
+    24.0
+   ],
+   "offset": [
+    0,
+    29,
+    22
+   ]
+  },
+  {
+   "name": "cave_bear__ear_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    5,
+    4,
+    4
+   ],
+   "tris_estimate": 112,
+   "parent_model": "cave_bear",
+   "parent_part": "cave_bear__head",
+   "pivot": [
+    14.0,
+    30.0,
+    24.0
+   ],
+   "offset": [
+    11,
+    29,
+    22
+   ]
+  },
+  {
+   "name": "giant_rat__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    8,
+    8,
+    14
+   ],
+   "tris_estimate": 332,
+   "parent_model": "giant_rat",
+   "parent_part": null,
+   "pivot": [
+    7.0,
+    8.0,
+    20.0
+   ],
+   "offset": [
+    3,
+    4,
+    13
+   ]
+  },
+  {
+   "name": "giant_rat__leg_fr",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    2,
+    6,
+    4
+   ],
+   "tris_estimate": 60,
+   "parent_model": "giant_rat",
+   "parent_part": "giant_rat__body",
+   "pivot": [
+    4.0,
+    6.0,
+    24.5
+   ],
+   "offset": [
+    3,
+    0,
+    23
+   ]
+  },
+  {
+   "name": "giant_rat__leg_fl",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    2,
+    6,
+    4
+   ],
+   "tris_estimate": 60,
+   "parent_model": "giant_rat",
+   "parent_part": "giant_rat__body",
+   "pivot": [
+    10.0,
+    6.0,
+    24.5
+   ],
+   "offset": [
+    9,
+    0,
+    23
+   ]
+  },
+  {
+   "name": "giant_rat__leg_br",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    2,
+    6,
+    4
+   ],
+   "tris_estimate": 60,
+   "parent_model": "giant_rat",
+   "parent_part": "giant_rat__body",
+   "pivot": [
+    4.0,
+    6.0,
+    15.5
+   ],
+   "offset": [
+    3,
+    0,
+    14
+   ]
+  },
+  {
+   "name": "giant_rat__leg_bl",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    2,
+    6,
+    4
+   ],
+   "tris_estimate": 60,
+   "parent_model": "giant_rat",
+   "parent_part": "giant_rat__body",
+   "pivot": [
+    10.0,
+    6.0,
+    15.5
+   ],
+   "offset": [
+    9,
+    0,
+    14
+   ]
+  },
+  {
+   "name": "giant_rat__head",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    9,
+    12
+   ],
+   "tris_estimate": 460,
+   "parent_model": "giant_rat",
+   "parent_part": "giant_rat__body",
+   "pivot": [
+    7.0,
+    9.75,
+    24.5
+   ],
+   "offset": [
+    1,
+    7,
+    24
+   ]
+  },
+  {
+   "name": "giant_rat__ear_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    5,
+    6,
+    3
+   ],
+   "tris_estimate": 120,
+   "parent_model": "giant_rat",
+   "parent_part": "giant_rat__head",
+   "pivot": [
+    3.0,
+    16.0,
+    29.0
+   ],
+   "offset": [
+    0,
+    15,
+    27
+   ]
+  },
+  {
+   "name": "giant_rat__ear_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    5,
+    6,
+    3
+   ],
+   "tris_estimate": 120,
+   "parent_model": "giant_rat",
+   "parent_part": "giant_rat__head",
+   "pivot": [
+    11.0,
+    16.0,
+    29.0
+   ],
+   "offset": [
+    9,
+    15,
+    27
+   ]
+  },
+  {
+   "name": "giant_rat__tail",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    11,
+    9,
+    14
+   ],
+   "tris_estimate": 258,
+   "parent_model": "giant_rat",
+   "parent_part": "giant_rat__body",
+   "pivot": [
+    7.0,
+    9.0,
+    13.0
+   ],
+   "offset": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "serpent__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    23,
+    20,
+    25
+   ],
+   "tris_estimate": 2730,
+   "parent_model": "serpent",
+   "parent_part": null,
+   "pivot": [
+    12.0,
+    3.0,
+    13.0
+   ],
+   "offset": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "serpent__head",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    8,
+    14
+   ],
+   "tris_estimate": 558,
+   "parent_model": "serpent",
+   "parent_part": "serpent__body",
+   "pivot": [
+    12.0,
+    20.0,
+    17.0
+   ],
+   "offset": [
+    7,
+    17,
+    14
+   ]
+  },
+  {
+   "name": "serpent__tongue",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    1,
+    1,
+    3
+   ],
+   "tris_estimate": 20,
+   "parent_model": "serpent",
+   "parent_part": "serpent__head",
+   "pivot": [
+    12.0,
+    19.0,
+    28.0
+   ],
+   "offset": [
+    12,
+    19,
+    28
+   ]
+  },
+  {
+   "name": "pudge_demon__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    20,
+    18,
+    18
+   ],
+   "tris_estimate": 2268,
+   "parent_model": "pudge_demon",
+   "parent_part": null,
+   "pivot": [
+    15.0,
+    10.0,
+    15.0
+   ],
+   "offset": [
+    5,
+    2,
+    6
+   ]
+  },
+  {
+   "name": "pudge_demon__leg_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    6,
+    5,
+    7
+   ],
+   "tris_estimate": 168,
+   "parent_model": "pudge_demon",
+   "parent_part": "pudge_demon__body",
+   "pivot": [
+    10.0,
+    4.0,
+    15.0
+   ],
+   "offset": [
+    7,
+    0,
+    12
+   ]
+  },
+  {
+   "name": "pudge_demon__arm_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    5,
+    7,
+    5
+   ],
+   "tris_estimate": 176,
+   "parent_model": "pudge_demon",
+   "parent_part": "pudge_demon__body",
+   "pivot": [
+    6.0,
+    12.0,
+    15.0
+   ],
+   "offset": [
+    2,
+    7,
+    13
+   ]
+  },
+  {
+   "name": "pudge_demon__leg_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    6,
+    5,
+    7
+   ],
+   "tris_estimate": 168,
+   "parent_model": "pudge_demon",
+   "parent_part": "pudge_demon__body",
+   "pivot": [
+    20.0,
+    4.0,
+    15.0
+   ],
+   "offset": [
+    17,
+    0,
+    12
+   ]
+  },
+  {
+   "name": "pudge_demon__arm_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    5,
+    7,
+    6
+   ],
+   "tris_estimate": 192,
+   "parent_model": "pudge_demon",
+   "parent_part": "pudge_demon__body",
+   "pivot": [
+    24.0,
+    12.0,
+    15.0
+   ],
+   "offset": [
+    23,
+    7,
+    13
+   ]
+  },
+  {
+   "name": "pudge_demon__horn_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    11,
+    7,
+    8
+   ],
+   "tris_estimate": 260,
+   "parent_model": "pudge_demon",
+   "parent_part": "pudge_demon__body",
+   "pivot": [
+    10.0,
+    18.0,
+    15.0
+   ],
+   "offset": [
+    2,
+    15,
+    12
+   ]
+  },
+  {
+   "name": "pudge_demon__wing_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    13,
+    8,
+    2
+   ],
+   "tris_estimate": 234,
+   "parent_model": "pudge_demon",
+   "parent_part": "pudge_demon__body",
+   "pivot": [
+    12.0,
+    14.0,
+    7.0
+   ],
+   "offset": [
+    0,
+    13,
+    5
+   ]
+  },
+  {
+   "name": "pudge_demon__horn_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    7,
+    8
+   ],
+   "tris_estimate": 264,
+   "parent_model": "pudge_demon",
+   "parent_part": "pudge_demon__body",
+   "pivot": [
+    20.0,
+    18.0,
+    15.0
+   ],
+   "offset": [
+    17,
+    15,
+    12
+   ]
+  },
+  {
+   "name": "pudge_demon__wing_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    8,
+    2
+   ],
+   "tris_estimate": 238,
+   "parent_model": "pudge_demon",
+   "parent_part": "pudge_demon__body",
+   "pivot": [
+    18.0,
+    14.0,
+    7.0
+   ],
+   "offset": [
+    17,
+    13,
+    5
+   ]
+  },
+  {
+   "name": "pudge_demon__tail",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    11,
+    8
+   ],
+   "tris_estimate": 238,
+   "parent_model": "pudge_demon",
+   "parent_part": "pudge_demon__body",
+   "pivot": [
+    15.0,
+    6.0,
+    7.0
+   ],
+   "offset": [
+    14,
+    3,
+    0
+   ]
+  },
+  {
+   "name": "pudge_demon__fork",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    8,
+    28,
+    2
+   ],
+   "tris_estimate": 216,
+   "parent_model": "pudge_demon",
+   "parent_part": "pudge_demon__arm_r",
+   "pivot": [
+    4.0,
+    9.0,
+    18.0
+   ],
+   "offset": [
+    0,
+    1,
+    18
+   ]
+  },
+  {
+   "name": "gazer__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    18,
+    14,
+    18
+   ],
+   "tris_estimate": 1568,
+   "parent_model": "gazer",
+   "parent_part": null,
+   "pivot": [
+    21.0,
+    14.0,
+    15.0
+   ],
+   "offset": [
+    12,
+    5,
+    6
+   ]
+  },
+  {
+   "name": "gazer__lid",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    18,
+    10,
+    17
+   ],
+   "tris_estimate": 800,
+   "parent_model": "gazer",
+   "parent_part": "gazer__body",
+   "pivot": [
+    21.0,
+    18.0,
+    13.0
+   ],
+   "offset": [
+    12,
+    18,
+    6
+   ]
+  },
+  {
+   "name": "gazer__wing_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    15,
+    9,
+    2
+   ],
+   "tris_estimate": 232,
+   "parent_model": "gazer",
+   "parent_part": "gazer__body",
+   "pivot": [
+    13.0,
+    15.0,
+    13.0
+   ],
+   "offset": [
+    0,
+    12,
+    12
+   ]
+  },
+  {
+   "name": "gazer__wing_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    14,
+    9,
+    2
+   ],
+   "tris_estimate": 220,
+   "parent_model": "gazer",
+   "parent_part": "gazer__body",
+   "pivot": [
+    29.0,
+    15.0,
+    13.0
+   ],
+   "offset": [
+    27,
+    12,
+    12
+   ]
+  },
+  {
+   "name": "gazer__tail",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    5,
+    8,
+    10
+   ],
+   "tris_estimate": 158,
+   "parent_model": "gazer",
+   "parent_part": "gazer__body",
+   "pivot": [
+    21.0,
+    6.0,
+    10.0
+   ],
+   "offset": [
+    20,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "hellhound__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    10,
+    16
+   ],
+   "tris_estimate": 662,
+   "parent_model": "hellhound",
+   "parent_part": null,
+   "pivot": [
+    7.0,
+    11.0,
+    17.0
+   ],
+   "offset": [
+    1,
+    6,
+    9
+   ]
+  },
+  {
+   "name": "hellhound__leg_fr",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    10,
+    5
+   ],
+   "tris_estimate": 166,
+   "parent_model": "hellhound",
+   "parent_part": "hellhound__body",
+   "pivot": [
+    3.5,
+    8.5,
+    22.0
+   ],
+   "offset": [
+    2,
+    0,
+    20
+   ]
+  },
+  {
+   "name": "hellhound__leg_fl",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    10,
+    5
+   ],
+   "tris_estimate": 166,
+   "parent_model": "hellhound",
+   "parent_part": "hellhound__body",
+   "pivot": [
+    10.5,
+    8.5,
+    22.0
+   ],
+   "offset": [
+    9,
+    0,
+    20
+   ]
+  },
+  {
+   "name": "hellhound__leg_br",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    10,
+    5
+   ],
+   "tris_estimate": 166,
+   "parent_model": "hellhound",
+   "parent_part": "hellhound__body",
+   "pivot": [
+    3.5,
+    8.5,
+    12.0
+   ],
+   "offset": [
+    2,
+    0,
+    10
+   ]
+  },
+  {
+   "name": "hellhound__leg_bl",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    10,
+    5
+   ],
+   "tris_estimate": 166,
+   "parent_model": "hellhound",
+   "parent_part": "hellhound__body",
+   "pivot": [
+    10.5,
+    8.5,
+    12.0
+   ],
+   "offset": [
+    9,
+    0,
+    10
+   ]
+  },
+  {
+   "name": "hellhound__head",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    14,
+    15,
+    14
+   ],
+   "tris_estimate": 724,
+   "parent_model": "hellhound",
+   "parent_part": "hellhound__body",
+   "pivot": [
+    7.0,
+    15.5,
+    22.0
+   ],
+   "offset": [
+    0,
+    13,
+    22
+   ]
+  },
+  {
+   "name": "hellhound__mane",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    12,
+    17
+   ],
+   "tris_estimate": 796,
+   "parent_model": "hellhound",
+   "parent_part": "hellhound__body",
+   "pivot": [
+    7.0,
+    15.5,
+    22.0
+   ],
+   "offset": [
+    2,
+    13,
+    7
+   ]
+  },
+  {
+   "name": "hellhound__tail",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    15,
+    11
+   ],
+   "tris_estimate": 206,
+   "parent_model": "hellhound",
+   "parent_part": "hellhound__body",
+   "pivot": [
+    7.0,
+    13.0,
+    9.0
+   ],
+   "offset": [
+    5,
+    12,
+    0
+   ]
+  },
+  {
+   "name": "crab__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    20,
+    10,
+    16
+   ],
+   "tris_estimate": 1374,
+   "parent_model": "crab",
+   "parent_part": null,
+   "pivot": [
+    18.0,
+    8.0,
+    8.0
+   ],
+   "offset": [
+    8,
+    3,
+    0
+   ]
+  },
+  {
+   "name": "crab__leg_r1",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    11,
+    4
+   ],
+   "tris_estimate": 166,
+   "parent_model": "crab",
+   "parent_part": "crab__body",
+   "pivot": [
+    9.0,
+    7.0,
+    11.0
+   ],
+   "offset": [
+    0,
+    0,
+    8
+   ]
+  },
+  {
+   "name": "crab__leg_l1",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    11,
+    4
+   ],
+   "tris_estimate": 174,
+   "parent_model": "crab",
+   "parent_part": "crab__body",
+   "pivot": [
+    27.0,
+    7.0,
+    11.0
+   ],
+   "offset": [
+    26,
+    0,
+    8
+   ]
+  },
+  {
+   "name": "crab__leg_r2",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    11,
+    5
+   ],
+   "tris_estimate": 178,
+   "parent_model": "crab",
+   "parent_part": "crab__body",
+   "pivot": [
+    9.0,
+    7.0,
+    8.0
+   ],
+   "offset": [
+    0,
+    0,
+    4
+   ]
+  },
+  {
+   "name": "crab__leg_l2",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    11,
+    5
+   ],
+   "tris_estimate": 188,
+   "parent_model": "crab",
+   "parent_part": "crab__body",
+   "pivot": [
+    27.0,
+    7.0,
+    8.0
+   ],
+   "offset": [
+    26,
+    0,
+    4
+   ]
+  },
+  {
+   "name": "crab__leg_r3",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    11,
+    6
+   ],
+   "tris_estimate": 196,
+   "parent_model": "crab",
+   "parent_part": "crab__body",
+   "pivot": [
+    9.0,
+    7.0,
+    5.0
+   ],
+   "offset": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "crab__leg_l3",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    11,
+    6
+   ],
+   "tris_estimate": 196,
+   "parent_model": "crab",
+   "parent_part": "crab__body",
+   "pivot": [
+    27.0,
+    7.0,
+    5.0
+   ],
+   "offset": [
+    26,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "crab__eyes",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    10,
+    4
+   ],
+   "tris_estimate": 280,
+   "parent_model": "crab",
+   "parent_part": "crab__body",
+   "pivot": [
+    18.0,
+    12.0,
+    13.0
+   ],
+   "offset": [
+    13,
+    10,
+    11
+   ]
+  },
+  {
+   "name": "crab__claw_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    8,
+    14
+   ],
+   "tris_estimate": 378,
+   "parent_model": "crab",
+   "parent_part": "crab__body",
+   "pivot": [
+    9.0,
+    8.0,
+    13.0
+   ],
+   "offset": [
+    1,
+    7,
+    12
+   ]
+  },
+  {
+   "name": "crab__claw_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    9,
+    8,
+    14
+   ],
+   "tris_estimate": 396,
+   "parent_model": "crab",
+   "parent_part": "crab__body",
+   "pivot": [
+    27.0,
+    8.0,
+    13.0
+   ],
+   "offset": [
+    26,
+    7,
+    12
+   ]
+  },
+  {
+   "name": "fishfolk__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    11,
+    10
+   ],
+   "tris_estimate": 580,
+   "parent_model": "fishfolk",
+   "parent_part": null,
+   "pivot": [
+    10.0,
+    5.0,
+    6.0
+   ],
+   "offset": [
+    4,
+    2,
+    2
+   ]
+  },
+  {
+   "name": "fishfolk__leg_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    2,
+    6
+   ],
+   "tris_estimate": 50,
+   "parent_model": "fishfolk",
+   "parent_part": "fishfolk__body",
+   "pivot": [
+    7.5,
+    5.0,
+    6.0
+   ],
+   "offset": [
+    6,
+    0,
+    4
+   ]
+  },
+  {
+   "name": "fishfolk__arm_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    8,
+    4
+   ],
+   "tris_estimate": 148,
+   "parent_model": "fishfolk",
+   "parent_part": "fishfolk__body",
+   "pivot": [
+    3.5,
+    12.0,
+    6.0
+   ],
+   "offset": [
+    2,
+    5,
+    4
+   ]
+  },
+  {
+   "name": "fishfolk__leg_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    2,
+    6
+   ],
+   "tris_estimate": 50,
+   "parent_model": "fishfolk",
+   "parent_part": "fishfolk__body",
+   "pivot": [
+    12.5,
+    5.0,
+    6.0
+   ],
+   "offset": [
+    11,
+    0,
+    4
+   ]
+  },
+  {
+   "name": "fishfolk__arm_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    8,
+    4
+   ],
+   "tris_estimate": 148,
+   "parent_model": "fishfolk",
+   "parent_part": "fishfolk__body",
+   "pivot": [
+    16.5,
+    12.0,
+    6.0
+   ],
+   "offset": [
+    15,
+    5,
+    4
+   ]
+  },
+  {
+   "name": "fishfolk__head",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    14,
+    12,
+    16
+   ],
+   "tris_estimate": 722,
+   "parent_model": "fishfolk",
+   "parent_part": "fishfolk__body",
+   "pivot": [
+    10.0,
+    13.0,
+    7.0
+   ],
+   "offset": [
+    3,
+    13,
+    0
+   ]
+  },
+  {
+   "name": "fishfolk__fin",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    2,
+    6,
+    10
+   ],
+   "tris_estimate": 128,
+   "parent_model": "fishfolk",
+   "parent_part": "fishfolk__head",
+   "pivot": [
+    10.0,
+    25.0,
+    6.5
+   ],
+   "offset": [
+    9,
+    24,
+    1
+   ]
+  },
+  {
+   "name": "fishfolk__ear_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    5,
+    4
+   ],
+   "tris_estimate": 62,
+   "parent_model": "fishfolk",
+   "parent_part": "fishfolk__head",
+   "pivot": [
+    3.0,
+    18.0,
+    4.5
+   ],
+   "offset": [
+    0,
+    15,
+    2
+   ]
+  },
+  {
+   "name": "fishfolk__ear_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    5,
+    4
+   ],
+   "tris_estimate": 62,
+   "parent_model": "fishfolk",
+   "parent_part": "fishfolk__head",
+   "pivot": [
+    17.0,
+    18.0,
+    4.5
+   ],
+   "offset": [
+    17,
+    15,
+    2
+   ]
+  },
+  {
+   "name": "fishfolk__trident",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    8,
+    37,
+    2
+   ],
+   "tris_estimate": 232,
+   "parent_model": "fishfolk",
+   "parent_part": "fishfolk__arm_r",
+   "pivot": [
+    3.5,
+    6.5,
+    8.0
+   ],
+   "offset": [
+    0,
+    0,
+    8
+   ]
+  },
+  {
+   "name": "jellyfish__bell",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    22,
+    12,
+    22
+   ],
+   "tris_estimate": 2152,
+   "parent_model": "jellyfish",
+   "parent_part": null,
+   "pivot": [
+    11.0,
+    18.0,
+    11.0
+   ],
+   "offset": [
+    0,
+    15,
+    0
+   ]
+  },
+  {
+   "name": "jellyfish__tentacle_1",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    5,
+    17,
+    4
+   ],
+   "tris_estimate": 192,
+   "parent_model": "jellyfish",
+   "parent_part": "jellyfish__bell",
+   "pivot": [
+    14.25,
+    16.0,
+    16.63
+   ],
+   "offset": [
+    12,
+    0,
+    15
+   ]
+  },
+  {
+   "name": "jellyfish__tentacle_2",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    5,
+    17,
+    4
+   ],
+   "tris_estimate": 176,
+   "parent_model": "jellyfish",
+   "parent_part": "jellyfish__bell",
+   "pivot": [
+    17.5,
+    16.0,
+    11.0
+   ],
+   "offset": [
+    15,
+    0,
+    9
+   ]
+  },
+  {
+   "name": "jellyfish__tentacle_3",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    5,
+    17,
+    4
+   ],
+   "tris_estimate": 210,
+   "parent_model": "jellyfish",
+   "parent_part": "jellyfish__bell",
+   "pivot": [
+    14.25,
+    16.0,
+    5.37
+   ],
+   "offset": [
+    12,
+    0,
+    4
+   ]
+  },
+  {
+   "name": "jellyfish__tentacle_4",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    5,
+    17,
+    5
+   ],
+   "tris_estimate": 210,
+   "parent_model": "jellyfish",
+   "parent_part": "jellyfish__bell",
+   "pivot": [
+    7.75,
+    16.0,
+    5.37
+   ],
+   "offset": [
+    5,
+    0,
+    3
+   ]
+  },
+  {
+   "name": "jellyfish__tentacle_5",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    5,
+    17,
+    4
+   ],
+   "tris_estimate": 192,
+   "parent_model": "jellyfish",
+   "parent_part": "jellyfish__bell",
+   "pivot": [
+    4.5,
+    16.0,
+    11.0
+   ],
+   "offset": [
+    2,
+    0,
+    9
+   ]
+  },
+  {
+   "name": "jellyfish__tentacle_6",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    6,
+    17,
+    3
+   ],
+   "tris_estimate": 194,
+   "parent_model": "jellyfish",
+   "parent_part": "jellyfish__bell",
+   "pivot": [
+    7.75,
+    16.0,
+    16.63
+   ],
+   "offset": [
+    5,
+    0,
+    15
+   ]
+  },
+  {
+   "name": "jellyfish__arms",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    8,
+    15,
+    6
+   ],
+   "tris_estimate": 370,
+   "parent_model": "jellyfish",
+   "parent_part": "jellyfish__bell",
+   "pivot": [
+    11.0,
+    16.0,
+    11.0
+   ],
+   "offset": [
+    7,
+    3,
+    9
+   ]
+  },
+  {
+   "name": "rhino_beetle__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    16,
+    14,
+    25
+   ],
+   "tris_estimate": 1818,
+   "parent_model": "rhino_beetle",
+   "parent_part": null,
+   "pivot": [
+    15.0,
+    8.0,
+    13.0
+   ],
+   "offset": [
+    7,
+    3,
+    0
+   ]
+  },
+  {
+   "name": "rhino_beetle__leg_r1",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    10,
+    6
+   ],
+   "tris_estimate": 196,
+   "parent_model": "rhino_beetle",
+   "parent_part": "rhino_beetle__body",
+   "pivot": [
+    10.0,
+    6.0,
+    20.0
+   ],
+   "offset": [
+    1,
+    0,
+    19
+   ]
+  },
+  {
+   "name": "rhino_beetle__leg_r2",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    11,
+    10,
+    2
+   ],
+   "tris_estimate": 142,
+   "parent_model": "rhino_beetle",
+   "parent_part": "rhino_beetle__body",
+   "pivot": [
+    10.0,
+    6.0,
+    16.0
+   ],
+   "offset": [
+    0,
+    0,
+    15
+   ]
+  },
+  {
+   "name": "rhino_beetle__leg_r3",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    10,
+    8
+   ],
+   "tris_estimate": 218,
+   "parent_model": "rhino_beetle",
+   "parent_part": "rhino_beetle__body",
+   "pivot": [
+    10.0,
+    6.0,
+    11.0
+   ],
+   "offset": [
+    1,
+    0,
+    4
+   ]
+  },
+  {
+   "name": "rhino_beetle__leg_l1",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    10,
+    6
+   ],
+   "tris_estimate": 204,
+   "parent_model": "rhino_beetle",
+   "parent_part": "rhino_beetle__body",
+   "pivot": [
+    20.0,
+    6.0,
+    20.0
+   ],
+   "offset": [
+    19,
+    0,
+    19
+   ]
+  },
+  {
+   "name": "rhino_beetle__leg_l2",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    11,
+    10,
+    2
+   ],
+   "tris_estimate": 146,
+   "parent_model": "rhino_beetle",
+   "parent_part": "rhino_beetle__body",
+   "pivot": [
+    20.0,
+    6.0,
+    16.0
+   ],
+   "offset": [
+    19,
+    0,
+    15
+   ]
+  },
+  {
+   "name": "rhino_beetle__leg_l3",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    10,
+    8
+   ],
+   "tris_estimate": 222,
+   "parent_model": "rhino_beetle",
+   "parent_part": "rhino_beetle__body",
+   "pivot": [
+    20.0,
+    6.0,
+    11.0
+   ],
+   "offset": [
+    19,
+    0,
+    4
+   ]
+  },
+  {
+   "name": "rhino_beetle__head",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    13,
+    19,
+    11
+   ],
+   "tris_estimate": 814,
+   "parent_model": "rhino_beetle",
+   "parent_part": "rhino_beetle__body",
+   "pivot": [
+    15.0,
+    9.0,
+    23.0
+   ],
+   "offset": [
+    8,
+    4,
+    22
+   ]
+  },
+  {
+   "name": "wasp__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    10,
+    9
+   ],
+   "tris_estimate": 462,
+   "parent_model": "wasp",
+   "parent_part": null,
+   "pivot": [
+    18.0,
+    13.0,
+    22.0
+   ],
+   "offset": [
+    13,
+    8,
+    17
+   ]
+  },
+  {
+   "name": "wasp__leg_r1",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    5,
+    10,
+    3
+   ],
+   "tris_estimate": 110,
+   "parent_model": "wasp",
+   "parent_part": "wasp__body",
+   "pivot": [
+    15.0,
+    10.0,
+    24.0
+   ],
+   "offset": [
+    11,
+    1,
+    23
+   ]
+  },
+  {
+   "name": "wasp__leg_r2",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    5,
+    11,
+    2
+   ],
+   "tris_estimate": 100,
+   "parent_model": "wasp",
+   "parent_part": "wasp__body",
+   "pivot": [
+    15.0,
+    10.0,
+    22.0
+   ],
+   "offset": [
+    11,
+    0,
+    21
+   ]
+  },
+  {
+   "name": "wasp__leg_r3",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    5,
+    10,
+    4
+   ],
+   "tris_estimate": 118,
+   "parent_model": "wasp",
+   "parent_part": "wasp__body",
+   "pivot": [
+    15.0,
+    10.0,
+    20.0
+   ],
+   "offset": [
+    11,
+    1,
+    17
+   ]
+  },
+  {
+   "name": "wasp__leg_l1",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    5,
+    10,
+    3
+   ],
+   "tris_estimate": 106,
+   "parent_model": "wasp",
+   "parent_part": "wasp__body",
+   "pivot": [
+    21.0,
+    10.0,
+    24.0
+   ],
+   "offset": [
+    20,
+    1,
+    23
+   ]
+  },
+  {
+   "name": "wasp__leg_l2",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    5,
+    11,
+    2
+   ],
+   "tris_estimate": 104,
+   "parent_model": "wasp",
+   "parent_part": "wasp__body",
+   "pivot": [
+    21.0,
+    10.0,
+    22.0
+   ],
+   "offset": [
+    20,
+    0,
+    21
+   ]
+  },
+  {
+   "name": "wasp__leg_l3",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    5,
+    10,
+    4
+   ],
+   "tris_estimate": 118,
+   "parent_model": "wasp",
+   "parent_part": "wasp__body",
+   "pivot": [
+    21.0,
+    10.0,
+    20.0
+   ],
+   "offset": [
+    20,
+    1,
+    17
+   ]
+  },
+  {
+   "name": "wasp__abdomen",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    12,
+    19
+   ],
+   "tris_estimate": 1136,
+   "parent_model": "wasp",
+   "parent_part": "wasp__body",
+   "pivot": [
+    18.0,
+    11.0,
+    18.0
+   ],
+   "offset": [
+    12,
+    3,
+    0
+   ]
+  },
+  {
+   "name": "wasp__head",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    14,
+    16,
+    12
+   ],
+   "tris_estimate": 1000,
+   "parent_model": "wasp",
+   "parent_part": "wasp__body",
+   "pivot": [
+    18.0,
+    16.0,
+    26.0
+   ],
+   "offset": [
+    11,
+    10,
+    24
+   ]
+  },
+  {
+   "name": "wasp__wing_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    16,
+    15,
+    3
+   ],
+   "tris_estimate": 296,
+   "parent_model": "wasp",
+   "parent_part": "wasp__body",
+   "pivot": [
+    15.0,
+    17.0,
+    21.0
+   ],
+   "offset": [
+    0,
+    12,
+    18
+   ]
+  },
+  {
+   "name": "wasp__wing_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    16,
+    15,
+    3
+   ],
+   "tris_estimate": 298,
+   "parent_model": "wasp",
+   "parent_part": "wasp__body",
+   "pivot": [
+    21.0,
+    17.0,
+    21.0
+   ],
+   "offset": [
+    20,
+    12,
+    18
+   ]
+  },
+  {
+   "name": "scorpion__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    14,
+    8,
+    21
+   ],
+   "tris_estimate": 1104,
+   "parent_model": "scorpion",
+   "parent_part": null,
+   "pivot": [
+    15.0,
+    6.0,
+    19.0
+   ],
+   "offset": [
+    8,
+    2,
+    6
+   ]
+  },
+  {
+   "name": "scorpion__leg_r1",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    9,
+    10,
+    4
+   ],
+   "tris_estimate": 154,
+   "parent_model": "scorpion",
+   "parent_part": "scorpion__body",
+   "pivot": [
+    9.0,
+    6.0,
+    21.0
+   ],
+   "offset": [
+    1,
+    0,
+    20
+   ]
+  },
+  {
+   "name": "scorpion__leg_r2",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    10,
+    2
+   ],
+   "tris_estimate": 124,
+   "parent_model": "scorpion",
+   "parent_part": "scorpion__body",
+   "pivot": [
+    9.0,
+    6.0,
+    18.0
+   ],
+   "offset": [
+    0,
+    0,
+    17
+   ]
+  },
+  {
+   "name": "scorpion__leg_r3",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    10,
+    4
+   ],
+   "tris_estimate": 154,
+   "parent_model": "scorpion",
+   "parent_part": "scorpion__body",
+   "pivot": [
+    9.0,
+    6.0,
+    15.0
+   ],
+   "offset": [
+    0,
+    0,
+    12
+   ]
+  },
+  {
+   "name": "scorpion__leg_r4",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    9,
+    10,
+    6
+   ],
+   "tris_estimate": 180,
+   "parent_model": "scorpion",
+   "parent_part": "scorpion__body",
+   "pivot": [
+    10.0,
+    6.0,
+    12.0
+   ],
+   "offset": [
+    2,
+    0,
+    7
+   ]
+  },
+  {
+   "name": "scorpion__leg_l1",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    8,
+    10,
+    4
+   ],
+   "tris_estimate": 162,
+   "parent_model": "scorpion",
+   "parent_part": "scorpion__body",
+   "pivot": [
+    21.0,
+    6.0,
+    21.0
+   ],
+   "offset": [
+    20,
+    0,
+    20
+   ]
+  },
+  {
+   "name": "scorpion__leg_l2",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    9,
+    10,
+    2
+   ],
+   "tris_estimate": 136,
+   "parent_model": "scorpion",
+   "parent_part": "scorpion__body",
+   "pivot": [
+    21.0,
+    6.0,
+    18.0
+   ],
+   "offset": [
+    20,
+    0,
+    17
+   ]
+  },
+  {
+   "name": "scorpion__leg_l3",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    9,
+    10,
+    4
+   ],
+   "tris_estimate": 158,
+   "parent_model": "scorpion",
+   "parent_part": "scorpion__body",
+   "pivot": [
+    21.0,
+    6.0,
+    15.0
+   ],
+   "offset": [
+    20,
+    0,
+    12
+   ]
+  },
+  {
+   "name": "scorpion__leg_l4",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    8,
+    10,
+    6
+   ],
+   "tris_estimate": 168,
+   "parent_model": "scorpion",
+   "parent_part": "scorpion__body",
+   "pivot": [
+    20.0,
+    6.0,
+    12.0
+   ],
+   "offset": [
+    19,
+    0,
+    7
+   ]
+  },
+  {
+   "name": "scorpion__tail",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    6,
+    23,
+    21
+   ],
+   "tris_estimate": 1040,
+   "parent_model": "scorpion",
+   "parent_part": "scorpion__body",
+   "pivot": [
+    15.0,
+    7.0,
+    7.0
+   ],
+   "offset": [
+    12,
+    4,
+    0
+   ]
+  },
+  {
+   "name": "scorpion__claw_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    7,
+    13
+   ],
+   "tris_estimate": 350,
+   "parent_model": "scorpion",
+   "parent_part": "scorpion__body",
+   "pivot": [
+    10.0,
+    6.0,
+    24.0
+   ],
+   "offset": [
+    2,
+    4,
+    23
+   ]
+  },
+  {
+   "name": "scorpion__claw_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    9,
+    7,
+    13
+   ],
+   "tris_estimate": 360,
+   "parent_model": "scorpion",
+   "parent_part": "scorpion__body",
+   "pivot": [
+    20.0,
+    6.0,
+    24.0
+   ],
+   "offset": [
+    19,
+    4,
+    23
+   ]
+  },
+  {
+   "name": "ant_soldier__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    8,
+    8,
+    10
+   ],
+   "tris_estimate": 434,
+   "parent_model": "ant_soldier",
+   "parent_part": null,
+   "pivot": [
+    14.0,
+    9.0,
+    19.0
+   ],
+   "offset": [
+    10,
+    5,
+    14
+   ]
+  },
+  {
+   "name": "ant_soldier__leg_r1",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    11,
+    13,
+    6
+   ],
+   "tris_estimate": 202,
+   "parent_model": "ant_soldier",
+   "parent_part": "ant_soldier__body",
+   "pivot": [
+    11.0,
+    8.0,
+    22.0
+   ],
+   "offset": [
+    1,
+    0,
+    21
+   ]
+  },
+  {
+   "name": "ant_soldier__leg_r2",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    13,
+    2
+   ],
+   "tris_estimate": 166,
+   "parent_model": "ant_soldier",
+   "parent_part": "ant_soldier__body",
+   "pivot": [
+    11.0,
+    8.0,
+    19.0
+   ],
+   "offset": [
+    0,
+    0,
+    18
+   ]
+  },
+  {
+   "name": "ant_soldier__leg_r3",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    11,
+    13,
+    8
+   ],
+   "tris_estimate": 214,
+   "parent_model": "ant_soldier",
+   "parent_part": "ant_soldier__body",
+   "pivot": [
+    11.0,
+    8.0,
+    16.0
+   ],
+   "offset": [
+    1,
+    0,
+    9
+   ]
+  },
+  {
+   "name": "ant_soldier__leg_l1",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    13,
+    6
+   ],
+   "tris_estimate": 208,
+   "parent_model": "ant_soldier",
+   "parent_part": "ant_soldier__body",
+   "pivot": [
+    17.0,
+    8.0,
+    22.0
+   ],
+   "offset": [
+    16,
+    0,
+    21
+   ]
+  },
+  {
+   "name": "ant_soldier__leg_l2",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    11,
+    13,
+    2
+   ],
+   "tris_estimate": 166,
+   "parent_model": "ant_soldier",
+   "parent_part": "ant_soldier__body",
+   "pivot": [
+    17.0,
+    8.0,
+    19.0
+   ],
+   "offset": [
+    16,
+    0,
+    18
+   ]
+  },
+  {
+   "name": "ant_soldier__leg_l3",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    10,
+    13,
+    8
+   ],
+   "tris_estimate": 222,
+   "parent_model": "ant_soldier",
+   "parent_part": "ant_soldier__body",
+   "pivot": [
+    17.0,
+    8.0,
+    16.0
+   ],
+   "offset": [
+    16,
+    0,
+    9
+   ]
+  },
+  {
+   "name": "ant_soldier__abdomen",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    11,
+    16
+   ],
+   "tris_estimate": 896,
+   "parent_model": "ant_soldier",
+   "parent_part": "ant_soldier__body",
+   "pivot": [
+    14.0,
+    9.0,
+    15.0
+   ],
+   "offset": [
+    8,
+    3,
+    0
+   ]
+  },
+  {
+   "name": "ant_soldier__head",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    14,
+    16,
+    12
+   ],
+   "tris_estimate": 1086,
+   "parent_model": "ant_soldier",
+   "parent_part": "ant_soldier__body",
+   "pivot": [
+    14.0,
+    11.0,
+    23.0
+   ],
+   "offset": [
+    7,
+    7,
+    22
+   ]
+  },
+  {
+   "name": "ant_soldier__mandibles",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    3,
+    9
+   ],
+   "tris_estimate": 232,
+   "parent_model": "ant_soldier",
+   "parent_part": "ant_soldier__head",
+   "pivot": [
+    14.0,
+    10.0,
+    32.0
+   ],
+   "offset": [
+    8,
+    8,
+    31
+   ]
+  },
+  {
+   "name": "living_armor__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    10,
+    10
+   ],
+   "tris_estimate": 380,
+   "parent_model": "living_armor",
+   "parent_part": null,
+   "pivot": [
+    17.0,
+    8.0,
+    8.0
+   ],
+   "offset": [
+    11,
+    8,
+    4
+   ]
+  },
+  {
+   "name": "living_armor__leg_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    8,
+    5
+   ],
+   "tris_estimate": 112,
+   "parent_model": "living_armor",
+   "parent_part": "living_armor__body",
+   "pivot": [
+    14.0,
+    8.0,
+    8.0
+   ],
+   "offset": [
+    12,
+    0,
+    6
+   ]
+  },
+  {
+   "name": "living_armor__arm_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    6,
+    12,
+    8
+   ],
+   "tris_estimate": 340,
+   "parent_model": "living_armor",
+   "parent_part": "living_armor__body",
+   "pivot": [
+    9.0,
+    17.0,
+    8.0
+   ],
+   "offset": [
+    6,
+    8,
+    4
+   ]
+  },
+  {
+   "name": "living_armor__leg_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    8,
+    5
+   ],
+   "tris_estimate": 112,
+   "parent_model": "living_armor",
+   "parent_part": "living_armor__body",
+   "pivot": [
+    20.0,
+    8.0,
+    8.0
+   ],
+   "offset": [
+    18,
+    0,
+    6
+   ]
+  },
+  {
+   "name": "living_armor__arm_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    6,
+    12,
+    8
+   ],
+   "tris_estimate": 320,
+   "parent_model": "living_armor",
+   "parent_part": "living_armor__body",
+   "pivot": [
+    25.0,
+    17.0,
+    8.0
+   ],
+   "offset": [
+    22,
+    8,
+    4
+   ]
+  },
+  {
+   "name": "living_armor__head",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    11,
+    12
+   ],
+   "tris_estimate": 488,
+   "parent_model": "living_armor",
+   "parent_part": "living_armor__body",
+   "pivot": [
+    17.0,
+    18.0,
+    8.0
+   ],
+   "offset": [
+    11,
+    18,
+    2
+   ]
+  },
+  {
+   "name": "living_armor__cape",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    15,
+    2
+   ],
+   "tris_estimate": 192,
+   "parent_model": "living_armor",
+   "parent_part": "living_armor__body",
+   "pivot": [
+    17.0,
+    18.0,
+    4.0
+   ],
+   "offset": [
+    11,
+    3,
+    2
+   ]
+  },
+  {
+   "name": "living_armor__plume",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    7,
+    12
+   ],
+   "tris_estimate": 134,
+   "parent_model": "living_armor",
+   "parent_part": "living_armor__head",
+   "pivot": [
+    17.0,
+    29.0,
+    8.0
+   ],
+   "offset": [
+    16,
+    27,
+    0
+   ]
+  },
+  {
+   "name": "living_armor__halberd",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    13,
+    39,
+    4
+   ],
+   "tris_estimate": 388,
+   "parent_model": "living_armor",
+   "parent_part": "living_armor__arm_r",
+   "pivot": [
+    9.0,
+    9.5,
+    10.0
+   ],
+   "offset": [
+    0,
+    0,
+    9
+   ]
+  },
+  {
+   "name": "scarecrow__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    24,
+    8
+   ],
+   "tris_estimate": 754,
+   "parent_model": "scarecrow",
+   "parent_part": null,
+   "pivot": [
+    21.0,
+    14.0,
+    8.0
+   ],
+   "offset": [
+    15,
+    0,
+    4
+   ]
+  },
+  {
+   "name": "scarecrow__arm_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    16,
+    5,
+    6
+   ],
+   "tris_estimate": 320,
+   "parent_model": "scarecrow",
+   "parent_part": "scarecrow__body",
+   "pivot": [
+    15.0,
+    22.0,
+    8.0
+   ],
+   "offset": [
+    0,
+    19,
+    5
+   ]
+  },
+  {
+   "name": "scarecrow__arm_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    16,
+    5,
+    6
+   ],
+   "tris_estimate": 320,
+   "parent_model": "scarecrow",
+   "parent_part": "scarecrow__body",
+   "pivot": [
+    27.0,
+    22.0,
+    8.0
+   ],
+   "offset": [
+    26,
+    19,
+    5
+   ]
+  },
+  {
+   "name": "scarecrow__head",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    11,
+    11
+   ],
+   "tris_estimate": 418,
+   "parent_model": "scarecrow",
+   "parent_part": "scarecrow__body",
+   "pivot": [
+    21.0,
+    24.0,
+    8.0
+   ],
+   "offset": [
+    15,
+    23,
+    3
+   ]
+  },
+  {
+   "name": "scarecrow__hat",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    18,
+    10,
+    17
+   ],
+   "tris_estimate": 658,
+   "parent_model": "scarecrow",
+   "parent_part": "scarecrow__head",
+   "pivot": [
+    21.0,
+    35.0,
+    8.0
+   ],
+   "offset": [
+    12,
+    34,
+    0
+   ]
+  },
+  {
+   "name": "scarecrow__crow",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    7,
+    9
+   ],
+   "tris_estimate": 212,
+   "parent_model": "scarecrow",
+   "parent_part": "scarecrow__arm_l",
+   "pivot": [
+    34.0,
+    24.0,
+    8.0
+   ],
+   "offset": [
+    32,
+    24,
+    4
+   ]
+  },
+  {
+   "name": "gargoyle__plinth",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    18,
+    6,
+    16
+   ],
+   "tris_estimate": 448,
+   "parent_model": "gargoyle",
+   "parent_part": null,
+   "pivot": [
+    20.0,
+    0.0,
+    8.0
+   ],
+   "offset": [
+    11,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "gargoyle__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    14,
+    14,
+    12
+   ],
+   "tris_estimate": 1010,
+   "parent_model": "gargoyle",
+   "parent_part": "gargoyle__plinth",
+   "pivot": [
+    20.0,
+    8.0,
+    8.0
+   ],
+   "offset": [
+    13,
+    7,
+    1
+   ]
+  },
+  {
+   "name": "gargoyle__leg_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    6,
+    9,
+    14
+   ],
+   "tris_estimate": 462,
+   "parent_model": "gargoyle",
+   "parent_part": "gargoyle__body",
+   "pivot": [
+    14.0,
+    10.0,
+    8.0
+   ],
+   "offset": [
+    11,
+    5,
+    4
+   ]
+  },
+  {
+   "name": "gargoyle__arm_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    14,
+    8
+   ],
+   "tris_estimate": 222,
+   "parent_model": "gargoyle",
+   "parent_part": "gargoyle__body",
+   "pivot": [
+    14.0,
+    18.0,
+    10.0
+   ],
+   "offset": [
+    13,
+    6,
+    9
+   ]
+  },
+  {
+   "name": "gargoyle__leg_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    6,
+    9,
+    14
+   ],
+   "tris_estimate": 448,
+   "parent_model": "gargoyle",
+   "parent_part": "gargoyle__body",
+   "pivot": [
+    26.0,
+    10.0,
+    8.0
+   ],
+   "offset": [
+    23,
+    5,
+    4
+   ]
+  },
+  {
+   "name": "gargoyle__arm_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    5,
+    14,
+    8
+   ],
+   "tris_estimate": 246,
+   "parent_model": "gargoyle",
+   "parent_part": "gargoyle__body",
+   "pivot": [
+    26.0,
+    18.0,
+    10.0
+   ],
+   "offset": [
+    23,
+    6,
+    9
+   ]
+  },
+  {
+   "name": "gargoyle__head",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    19,
+    17,
+    14
+   ],
+   "tris_estimate": 944,
+   "parent_model": "gargoyle",
+   "parent_part": "gargoyle__body",
+   "pivot": [
+    20.0,
+    20.0,
+    10.0
+   ],
+   "offset": [
+    11,
+    18,
+    4
+   ]
+  },
+  {
+   "name": "gargoyle__wing_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    19,
+    20,
+    2
+   ],
+   "tris_estimate": 374,
+   "parent_model": "gargoyle",
+   "parent_part": "gargoyle__body",
+   "pivot": [
+    17.0,
+    16.0,
+    3.0
+   ],
+   "offset": [
+    0,
+    12,
+    2
+   ]
+  },
+  {
+   "name": "gargoyle__wing_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    18,
+    20,
+    2
+   ],
+   "tris_estimate": 368,
+   "parent_model": "gargoyle",
+   "parent_part": "gargoyle__body",
+   "pivot": [
+    23.0,
+    16.0,
+    3.0
+   ],
+   "offset": [
+    21,
+    12,
+    2
+   ]
+  },
+  {
+   "name": "minotaur__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    24,
+    20,
+    16
+   ],
+   "tris_estimate": 1122,
+   "parent_model": "minotaur",
+   "parent_part": null,
+   "pivot": [
+    18.0,
+    14.0,
+    9.0
+   ],
+   "offset": [
+    6,
+    9,
+    1
+   ]
+  },
+  {
+   "name": "minotaur__leg_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    7,
+    9,
+    10
+   ],
+   "tris_estimate": 232,
+   "parent_model": "minotaur",
+   "parent_part": "minotaur__body",
+   "pivot": [
+    12.5,
+    14.0,
+    9.0
+   ],
+   "offset": [
+    9,
+    0,
+    5
+   ]
+  },
+  {
+   "name": "minotaur__arm_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    7,
+    18,
+    8
+   ],
+   "tris_estimate": 556,
+   "parent_model": "minotaur",
+   "parent_part": "minotaur__body",
+   "pivot": [
+    3.5,
+    28.0,
+    9.0
+   ],
+   "offset": [
+    0,
+    11,
+    5
+   ]
+  },
+  {
+   "name": "minotaur__leg_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    7,
+    9,
+    10
+   ],
+   "tris_estimate": 232,
+   "parent_model": "minotaur",
+   "parent_part": "minotaur__body",
+   "pivot": [
+    23.5,
+    14.0,
+    9.0
+   ],
+   "offset": [
+    20,
+    0,
+    5
+   ]
+  },
+  {
+   "name": "minotaur__arm_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    7,
+    18,
+    8
+   ],
+   "tris_estimate": 432,
+   "parent_model": "minotaur",
+   "parent_part": "minotaur__body",
+   "pivot": [
+    32.5,
+    28.0,
+    9.0
+   ],
+   "offset": [
+    29,
+    11,
+    5
+   ]
+  },
+  {
+   "name": "minotaur__head",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    14,
+    15,
+    19
+   ],
+   "tris_estimate": 900,
+   "parent_model": "minotaur",
+   "parent_part": "minotaur__body",
+   "pivot": [
+    18.0,
+    29.0,
+    11.0
+   ],
+   "offset": [
+    11,
+    29,
+    4
+   ]
+  },
+  {
+   "name": "minotaur__horn_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    9,
+    11,
+    8
+   ],
+   "tris_estimate": 264,
+   "parent_model": "minotaur",
+   "parent_part": "minotaur__head",
+   "pivot": [
+    11.0,
+    39.0,
+    11.0
+   ],
+   "offset": [
+    5,
+    37,
+    9
+   ]
+  },
+  {
+   "name": "minotaur__ear_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    3,
+    4
+   ],
+   "tris_estimate": 84,
+   "parent_model": "minotaur",
+   "parent_part": "minotaur__head",
+   "pivot": [
+    11.0,
+    37.0,
+    9.0
+   ],
+   "offset": [
+    7,
+    35,
+    8
+   ]
+  },
+  {
+   "name": "minotaur__horn_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    9,
+    11,
+    8
+   ],
+   "tris_estimate": 254,
+   "parent_model": "minotaur",
+   "parent_part": "minotaur__head",
+   "pivot": [
+    25.0,
+    39.0,
+    11.0
+   ],
+   "offset": [
+    22,
+    37,
+    9
+   ]
+  },
+  {
+   "name": "minotaur__ear_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    4,
+    3,
+    4
+   ],
+   "tris_estimate": 84,
+   "parent_model": "minotaur",
+   "parent_part": "minotaur__head",
+   "pivot": [
+    25.0,
+    37.0,
+    9.0
+   ],
+   "offset": [
+    25,
+    35,
+    8
+   ]
+  },
+  {
+   "name": "minotaur__axe",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    3,
+    42,
+    21
+   ],
+   "tris_estimate": 544,
+   "parent_model": "minotaur",
+   "parent_part": "minotaur__arm_r",
+   "pivot": [
+    3.5,
+    12.5,
+    11.0
+   ],
+   "offset": [
+    2,
+    4,
+    0
+   ]
+  },
+  {
+   "name": "magma_titan__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    26,
+    18,
+    16
+   ],
+   "tris_estimate": 1274,
+   "parent_model": "magma_titan",
+   "parent_part": null,
+   "pivot": [
+    24.0,
+    13.0,
+    8.0
+   ],
+   "offset": [
+    11,
+    13,
+    0
+   ]
+  },
+  {
+   "name": "magma_titan__leg_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    9,
+    14,
+    12
+   ],
+   "tris_estimate": 414,
+   "parent_model": "magma_titan",
+   "parent_part": "magma_titan__body",
+   "pivot": [
+    17.5,
+    13.0,
+    8.0
+   ],
+   "offset": [
+    13,
+    0,
+    3
+   ]
+  },
+  {
+   "name": "magma_titan__arm_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    13,
+    36,
+    14
+   ],
+   "tris_estimate": 1304,
+   "parent_model": "magma_titan",
+   "parent_part": "magma_titan__body",
+   "pivot": [
+    6.5,
+    30.0,
+    8.0
+   ],
+   "offset": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "name": "magma_titan__leg_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    9,
+    14,
+    12
+   ],
+   "tris_estimate": 414,
+   "parent_model": "magma_titan",
+   "parent_part": "magma_titan__body",
+   "pivot": [
+    30.5,
+    13.0,
+    8.0
+   ],
+   "offset": [
+    26,
+    0,
+    3
+   ]
+  },
+  {
+   "name": "magma_titan__arm_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    13,
+    36,
+    14
+   ],
+   "tris_estimate": 1236,
+   "parent_model": "magma_titan",
+   "parent_part": "magma_titan__body",
+   "pivot": [
+    41.5,
+    30.0,
+    8.0
+   ],
+   "offset": [
+    35,
+    0,
+    1
+   ]
+  },
+  {
+   "name": "magma_titan__head",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    14,
+    12,
+    14
+   ],
+   "tris_estimate": 702,
+   "parent_model": "magma_titan",
+   "parent_part": "magma_titan__body",
+   "pivot": [
+    24.0,
+    31.0,
+    11.0
+   ],
+   "offset": [
+    17,
+    31,
+    4
+   ]
+  },
+  {
+   "name": "magma_titan__crest",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    9,
+    13,
+    10
+   ],
+   "tris_estimate": 394,
+   "parent_model": "magma_titan",
+   "parent_part": "magma_titan__head",
+   "pivot": [
+    24.0,
+    43.0,
+    11.0
+   ],
+   "offset": [
+    20,
+    40,
+    3
+   ]
+  },
+  {
+   "name": "dread_knight__body",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    24,
+    24,
+    16
+   ],
+   "tris_estimate": 1184,
+   "parent_model": "dread_knight",
+   "parent_part": null,
+   "pivot": [
+    21.0,
+    14.0,
+    10.0
+   ],
+   "offset": [
+    9,
+    6,
+    2
+   ]
+  },
+  {
+   "name": "dread_knight__leg_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    8,
+    14,
+    10
+   ],
+   "tris_estimate": 384,
+   "parent_model": "dread_knight",
+   "parent_part": "dread_knight__body",
+   "pivot": [
+    15.0,
+    14.0,
+    10.0
+   ],
+   "offset": [
+    11,
+    0,
+    6
+   ]
+  },
+  {
+   "name": "dread_knight__arm_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    11,
+    27,
+    14
+   ],
+   "tris_estimate": 780,
+   "parent_model": "dread_knight",
+   "parent_part": "dread_knight__body",
+   "pivot": [
+    6.0,
+    29.0,
+    10.0
+   ],
+   "offset": [
+    1,
+    11,
+    3
+   ]
+  },
+  {
+   "name": "dread_knight__leg_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    8,
+    14,
+    10
+   ],
+   "tris_estimate": 384,
+   "parent_model": "dread_knight",
+   "parent_part": "dread_knight__body",
+   "pivot": [
+    27.0,
+    14.0,
+    10.0
+   ],
+   "offset": [
+    23,
+    0,
+    6
+   ]
+  },
+  {
+   "name": "dread_knight__arm_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    11,
+    27,
+    14
+   ],
+   "tris_estimate": 756,
+   "parent_model": "dread_knight",
+   "parent_part": "dread_knight__body",
+   "pivot": [
+    36.0,
+    29.0,
+    10.0
+   ],
+   "offset": [
+    30,
+    11,
+    3
+   ]
+  },
+  {
+   "name": "dread_knight__head",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    14,
+    16,
+    14
+   ],
+   "tris_estimate": 626,
+   "parent_model": "dread_knight",
+   "parent_part": "dread_knight__body",
+   "pivot": [
+    21.0,
+    30.0,
+    10.0
+   ],
+   "offset": [
+    14,
+    30,
+    3
+   ]
+  },
+  {
+   "name": "dread_knight__cape",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    22,
+    29,
+    2
+   ],
+   "tris_estimate": 328,
+   "parent_model": "dread_knight",
+   "parent_part": "dread_knight__body",
+   "pivot": [
+    21.0,
+    30.0,
+    3.5
+   ],
+   "offset": [
+    10,
+    2,
+    0
+   ]
+  },
+  {
+   "name": "dread_knight__horn_r",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    7,
+    11,
+    5
+   ],
+   "tris_estimate": 142,
+   "parent_model": "dread_knight",
+   "parent_part": "dread_knight__head",
+   "pivot": [
+    14.0,
+    41.0,
+    10.0
+   ],
+   "offset": [
+    9,
+    39,
+    6
+   ]
+  },
+  {
+   "name": "dread_knight__horn_l",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    8,
+    11,
+    5
+   ],
+   "tris_estimate": 160,
+   "parent_model": "dread_knight",
+   "parent_part": "dread_knight__head",
+   "pivot": [
+    28.0,
+    41.0,
+    10.0
+   ],
+   "offset": [
+    25,
+    39,
+    6
+   ]
+  },
+  {
+   "name": "dread_knight__sword",
+   "category": "part",
+   "tier": "free",
+   "size_voxels": [
+    12,
+    50,
+    9
+   ],
+   "tris_estimate": 496,
+   "parent_model": "dread_knight",
+   "parent_part": "dread_knight__arm_r",
+   "pivot": [
+    6.0,
+    12.5,
+    19.0
+   ],
+   "offset": [
+    0,
+    6,
+    12
+   ]
+  }
+ ]
+}

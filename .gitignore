@@ -1,0 +1,29 @@
+# Godot generated cache
+.godot/
+
+# Build artifacts are published separately in GitHub Releases
+build/
+*.exe
+*.pck
+*.apk
+*.idsig
+
+# Logs and temporary files
+*.log
+*.tmp
+*.tmp.*
+*.bak
+*.old
+.DS_Store
+Thumbs.db
+
+# User save backups and local editor state
+SAVE_BACKUP*.json
+.export/
+
+# Generated translation sidecars and old local status notes
+*.translation
+BUILD_NOTES.txt
+BUILD_VERIFICATION.txt
+UPDATE_MENU_BASE.txt
+UPDATE_README.txt

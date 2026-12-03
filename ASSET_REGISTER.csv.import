@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bwddylxjxc40b"
+
+[deps]
+
+files=["res://ASSET_REGISTER.path.translation", "res://ASSET_REGISTER.source.translation", "res://ASSET_REGISTER.license.translation", "res://ASSET_REGISTER.credit.translation", "res://ASSET_REGISTER.modification.translation", "res://ASSET_REGISTER.verification.translation"]
+
+source_file="res://ASSET_REGISTER.csv"
+dest_files=["res://ASSET_REGISTER.path.translation", "res://ASSET_REGISTER.source.translation", "res://ASSET_REGISTER.license.translation", "res://ASSET_REGISTER.credit.translation", "res://ASSET_REGISTER.modification.translation", "res://ASSET_REGISTER.verification.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true
