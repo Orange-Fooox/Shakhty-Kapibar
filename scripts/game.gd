@@ -210,6 +210,8 @@ var event_title_label: Label
 var event_detail_label: Label
 var event_claim_button: Button
 var site_economy_sell_button: Button
+var site_contract_label: Label
+var site_contract_button: Button
 var column_depths: Array[int] = []
 var generated_layers: Dictionary = {}
 var blocks: Dictionary = {}
@@ -1153,6 +1155,9 @@ func _tick_site_economy(site: Dictionary, elapsed: float) -> int:
 	ingot_stock += refined
 	var sold := minf(ingot_stock, float(rates["sell_per_min"]) * elapsed / 60.0)
 	ingot_stock -= sold
+	var contract_completed := false
+	contract_completed = _progress_site_contract_on_site(site, "smelt", refined) or contract_completed
+	contract_completed = _progress_site_contract_on_site(site, "sell", sold) or contract_completed
 	var market_value := float(rates["price"]) * _trade_network_bonus()
 	var boost_time := maxf(0.0, float(site.get("market_boost_time_left", 0.0)))
 	if boost_time > 0.0:
@@ -1167,6 +1172,10 @@ func _tick_site_economy(site: Dictionary, elapsed: float) -> int:
 	site["ore_stock"] = ore_stock
 	site["ingot_stock"] = ingot_stock
 	site["economy_total_coins"] = maxi(0, int(site.get("economy_total_coins", 0))) + earned
+	if contract_completed and str(site.get("id", "")) == str(state.get("active_mine_id", "")):
+		_notify_site_contract_completed(site)
+	elif str(site.get("id", "")) == str(state.get("active_mine_id", "")):
+		_refresh_site_contract_ui()
 	return earned
 
 
@@ -1266,9 +1275,12 @@ func _sell_site_ingots(manual: bool = false) -> int:
 	site["ingot_stock"] = 0.0
 	site["economy_coin_remainder"] = raw - float(earned)
 	site["economy_total_coins"] = maxi(0, int(site.get("economy_total_coins", 0))) + earned
+	var contract_completed := _progress_site_contract_on_site(site, "sell", amount) if manual else false
 	sites[index] = site
 	state["mine_sites"] = sites
 	state["coins"] = int(state.get("coins", 0)) + earned
+	if contract_completed:
+		_notify_site_contract_completed(site)
 	if manual:
 		_play_sfx("economy_trade")
 		_spawn_floater(player.position + Vector3(0.0, 2.4, 0.0), "+%s 💰" % _format_number(earned), Color("#ffe08a"))
@@ -1458,11 +1470,176 @@ func _refresh_mine_event_ui() -> void:
 	event_claim_button.disabled = false
 
 
+func _site_contract_description(kind: String, target: int) -> String:
+	match kind:
+		"excavate":
+			return "Пробури ещё %d блоков на этой площадке." % target
+		"smelt":
+			return "Переплавь %d единиц руды в слитки." % target
+		"sell":
+			return "Отправь торговцам %d слитков с этой шахты." % target
+		"collect":
+			return "Собери кликом %d монетных или кристальных находок." % target
+	return "Выполни задачу шахты."
+
+
+func _roll_site_contract(site: Dictionary, previous_kind: String = "") -> void:
+	var kinds: Array[String] = ["excavate", "smelt", "sell", "collect"]
+	var pick_index := rng.randi_range(0, kinds.size() - 1)
+	if kinds.size() > 1 and kinds[pick_index] == previous_kind:
+		pick_index = (pick_index + 1 + rng.randi_range(0, kinds.size() - 2)) % kinds.size()
+	var kind := kinds[pick_index]
+	var depth := maxi(0, int(site.get("max_depth", 0)))
+	var cycle := maxi(0, int(site.get("contract_cycle", 0)))
+	var streak := maxi(0, int(site.get("contract_streak", 0)))
+	var target := 0
+	match kind:
+		"excavate":
+			target = 18 + mini(32, int(depth / 20.0)) + mini(12, cycle)
+		"smelt":
+			target = 12 + mini(24, int(depth / 30.0)) + mini(10, cycle)
+		"sell":
+			target = 10 + mini(20, int(depth / 35.0)) + mini(10, cycle)
+		"collect":
+			target = 8 + mini(18, int(depth / 40.0)) + mini(10, cycle)
+	var base_reward := 500 + depth * 24 + target * (70 + depth * 0.9)
+	var streak_multiplier := 1.0 + float(mini(streak, 8)) * 0.04
+	site["contract_kind"] = kind
+	site["contract_progress"] = 0.0
+	site["contract_target"] = float(target)
+	site["contract_reward_coins"] = maxi(100, int(round(float(base_reward) * streak_multiplier)))
+	site["contract_reward_gems"] = 1 if depth >= 80 and cycle % 3 == 2 else 0
+	site["contract_complete"] = false
+	site["contract_cycle"] = cycle
+	site["contract_streak"] = streak
+
+
+func _ensure_site_contract(site: Dictionary) -> void:
+	var kind := str(site.get("contract_kind", ""))
+	var kinds: Array[String] = ["excavate", "smelt", "sell", "collect"]
+	if not kinds.has(kind) or float(site.get("contract_target", 0.0)) <= 0.0:
+		site["contract_cycle"] = maxi(0, int(site.get("contract_cycle", 0)))
+		site["contract_streak"] = maxi(0, int(site.get("contract_streak", 0)))
+		_roll_site_contract(site, kind)
+		return
+	var target := clampf(float(site.get("contract_target", 1.0)), 1.0, 1000.0)
+	var progress := clampf(float(site.get("contract_progress", 0.0)), 0.0, target)
+	site["contract_target"] = target
+	site["contract_progress"] = progress
+	site["contract_reward_coins"] = maxi(0, int(site.get("contract_reward_coins", 0)))
+	site["contract_reward_gems"] = clampi(int(site.get("contract_reward_gems", 0)), 0, 10)
+	site["contract_complete"] = bool(site.get("contract_complete", false)) or progress >= target
+	site["contract_cycle"] = maxi(0, int(site.get("contract_cycle", 0)))
+	site["contract_streak"] = maxi(0, int(site.get("contract_streak", 0)))
+
+
+func _progress_site_contract_on_site(site: Dictionary, kind: String, amount: float) -> bool:
+	if amount <= 0.0 or str(site.get("contract_kind", "")) != kind or bool(site.get("contract_complete", false)):
+		return false
+	var target := maxf(1.0, float(site.get("contract_target", 1.0)))
+	var before := maxf(0.0, float(site.get("contract_progress", 0.0)))
+	var after := minf(target, before + amount)
+	site["contract_progress"] = after
+	if after + 0.0001 >= target:
+		site["contract_complete"] = true
+		return true
+	return false
+
+
+func _progress_active_site_contract(kind: String, amount: float) -> void:
+	var index := _find_mine_site_index(str(state.get("active_mine_id", "mine_1")))
+	if index < 0:
+		return
+	var sites: Array = state.get("mine_sites", [])
+	var site: Dictionary = sites[index]
+	var completed := _progress_site_contract_on_site(site, kind, amount)
+	sites[index] = site
+	state["mine_sites"] = sites
+	if completed:
+		_notify_site_contract_completed(site)
+	else:
+		_refresh_site_contract_ui()
+
+
+func _notify_site_contract_completed(site: Dictionary) -> void:
+	if str(site.get("id", "")) != str(state.get("active_mine_id", "")):
+		return
+	if is_instance_valid(status_label):
+		status_label.text = "📜 Контракт выполнен! Забери награду в разделе «ШАХТА»."
+		status_timer = 3.6
+	if is_instance_valid(player):
+		_spawn_floater(player.position + Vector3(0.0, 2.5, 0.0), "КОНТРАКТ ГОТОВ!", Color("#ffe08a"))
+	_play_sfx("event_sting")
+	_trigger_camera_shake(0.055, 0.22)
+	_refresh_site_contract_ui()
+	_save_game()
+
+
+func _refresh_site_contract_ui() -> void:
+	if not is_instance_valid(site_contract_label) or not is_instance_valid(site_contract_button):
+		return
+	var site := _get_active_mine()
+	if site.is_empty():
+		site_contract_label.text = "Площадка не выбрана."
+		site_contract_button.disabled = true
+		return
+	_ensure_site_contract(site)
+	var kind := str(site.get("contract_kind", "excavate"))
+	var target := maxi(1, int(round(float(site.get("contract_target", 1.0)))))
+	var progress := minf(float(target), maxf(0.0, float(site.get("contract_progress", 0.0))))
+	var complete := bool(site.get("contract_complete", false))
+	var gems := maxi(0, int(site.get("contract_reward_gems", 0)))
+	site_contract_label.text = "%s\nПрогресс: %.0f / %d\nНаграда: %s 💰%s\nСерия контрактов: %d · бонус к награде +%d%%" % [
+		_site_contract_description(kind, target),
+		progress,
+		target,
+		_format_number(int(site.get("contract_reward_coins", 0))),
+		(" · %d 💎" % gems) if gems > 0 else "",
+		int(site.get("contract_streak", 0)),
+		mini(32, int(site.get("contract_streak", 0)) * 4)
+	]
+	site_contract_button.text = "ЗАБРАТЬ НАГРАДУ" if complete else "КОНТРАКТ В РАБОТЕ"
+	site_contract_button.disabled = not complete
+
+
+func _claim_site_contract() -> void:
+	var index := _find_mine_site_index(str(state.get("active_mine_id", "mine_1")))
+	if index < 0:
+		return
+	var sites: Array = state.get("mine_sites", [])
+	var site: Dictionary = sites[index]
+	_ensure_site_contract(site)
+	var target := maxf(1.0, float(site.get("contract_target", 1.0)))
+	if not bool(site.get("contract_complete", false)) or float(site.get("contract_progress", 0.0)) + 0.0001 < target:
+		return
+	var old_kind := str(site.get("contract_kind", ""))
+	var coins := maxi(0, int(site.get("contract_reward_coins", 0)))
+	var gems := maxi(0, int(site.get("contract_reward_gems", 0)))
+	state["coins"] = int(state.get("coins", 0)) + coins
+	state["gems"] = int(state.get("gems", 0)) + gems
+	site["contract_cycle"] = maxi(0, int(site.get("contract_cycle", 0))) + 1
+	site["contract_streak"] = mini(999, int(site.get("contract_streak", 0)) + 1)
+	_roll_site_contract(site, old_kind)
+	sites[index] = site
+	state["mine_sites"] = sites
+	if is_instance_valid(status_label):
+		status_label.text = "📜 Контракт закрыт: +%s монет, +%d 💎. Следующая задача уже готова." % [_format_number(coins), gems]
+		status_timer = 4.0
+	_play_sfx("event_sting")
+	_trigger_camera_shake(0.075, 0.25)
+	if is_instance_valid(player):
+		_spawn_coin_pickup_burst(player.position + Vector3(0.0, 1.0, 0.0), gems > 0, 4)
+		_spawn_floater(player.position + Vector3(0.0, 2.2, 0.0), "+%s 💰" % _format_number(coins), Color("#ffe08a"))
+	_refresh_ui()
+	_refresh_site_contract_ui()
+	_save_game()
+
+
 func _make_mine_site(site_id: String, site_name: String, world_x: float, world_z: float, columns: Array, depth: int) -> Dictionary:
 	var safe_columns := columns.duplicate()
 	while safe_columns.size() < GRID_SIZE * GRID_SIZE:
 		safe_columns.append(0)
-	return {
+	var site := {
 		"id": site_id,
 		"name": site_name,
 		"x": world_x,
@@ -1493,6 +1670,8 @@ func _make_mine_site(site_id: String, site_name: String, world_x: float, world_z
 		"secret_room_pending": [],
 		"secret_rooms_opened": 0
 	}
+	_roll_site_contract(site)
+	return site
 
 
 func _mine_geology_data(geology_id: String) -> Dictionary:
@@ -4022,6 +4201,7 @@ func _break_block(key: Vector3i, block: Dictionary) -> void:
 	var geology_data := _mine_geology_data(str(active_site.get("geology", "balanced")))
 	var reward := int(ceil(float(block["max_hp"]) * 0.28 * site_richness * float(geology_data.get("coin_mult", 1.0))))
 	_add_site_ore_from_block(float(block["max_hp"]), int(key.y))
+	_progress_active_site_contract("excavate", 1.0)
 	var coin_count := 1 + int(rng.randf() < 0.4) + int(rng.randf() < 0.2)
 	for i in range(coin_count):
 		_spawn_drop(Vector3(_grid_to_world(key.x), -_visual_depth_units(key.y) * LAYER_HEIGHT, _grid_to_world(key.z)), max(1, int(round(float(reward) / float(coin_count)))), false)
@@ -4151,6 +4331,7 @@ func _collect_drop_by_id(drop_id: int, manual: bool = false) -> bool:
 			awarded = maxi(1, int(round(float(base_value) * _coin_multiplier() * combo_multiplier)))
 			state["coins"] = int(state.get("coins", 0)) + awarded
 		if manual:
+			_progress_active_site_contract("collect", 1.0)
 			_spawn_coin_pickup_burst(node.position, gem, coin_combo_count if not gem else 0)
 			_spawn_floater(node.position + Vector3(0.0, 0.9, 0.0), "+%s %s" % [_format_number(awarded), "💎" if gem else "💰"], Color("#8ff5ff") if gem else Color("#ffe28a"))
 			if not gem and coin_combo_count >= 3:
@@ -5729,6 +5910,7 @@ func _load_game() -> void:
 			site_data["geology"] = str(site_data.get("geology", "balanced"))
 			if str(_mine_geology_data(str(site_data["geology"]))["id"]) != str(site_data["geology"]):
 				site_data["geology"] = "balanced"
+			_ensure_site_contract(site_data)
 			loaded_sites[site_index] = site_data
 	var active_site_index := -1
 	for site_index in range(loaded_sites.size()):
@@ -5858,6 +6040,20 @@ func _build_site_page() -> void:
 	economy_summary.add_theme_color_override("font_color", Color("#bce8ef"))
 	economy_summary.add_theme_font_size_override("font_size", 12)
 	site_page.add_child(economy_summary)
+	var contract_header := Label.new()
+	contract_header.text = "📜 КОНТРАКТ ШАХТЫ"
+	contract_header.add_theme_color_override("font_color", Color("#ffe08a"))
+	contract_header.add_theme_font_size_override("font_size", 14)
+	site_page.add_child(contract_header)
+	site_contract_label = Label.new()
+	site_contract_label.name = "SiteContractSummary"
+	site_contract_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	site_contract_label.add_theme_color_override("font_color", Color("#d7e8ff"))
+	site_contract_label.add_theme_font_size_override("font_size", 12)
+	site_page.add_child(site_contract_label)
+	site_contract_button = _make_button("КОНТРАКТ В РАБОТЕ", false)
+	site_contract_button.pressed.connect(_claim_site_contract)
+	site_page.add_child(site_contract_button)
 	site_economy_sell_button = _make_button("ПРОДАТЬ ВСЕ СЛИТКИ", false)
 	site_economy_sell_button.pressed.connect(_sell_site_ingots.bind(true))
 	site_page.add_child(site_economy_sell_button)
@@ -5934,6 +6130,7 @@ func _refresh_site_building_ui() -> void:
 	if site_economy_sell_button != null:
 		site_economy_sell_button.disabled = float(site.get("ingot_stock", 0.0)) < 0.01
 		site_economy_sell_button.text = "ПРОДАТЬ СЛИТКИ · %.1f" % float(site.get("ingot_stock", 0.0))
+	_refresh_site_contract_ui()
 
 
 func _upgrade_site_building(building_id: String) -> void:
