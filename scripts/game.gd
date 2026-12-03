@@ -117,6 +117,13 @@ const BASE_BUILDINGS: Array[Dictionary] = [
 	{"id": "wall", "name": "Частокол", "icon": "🪵", "desc": "−7% урона от врагов за уровень", "base": 22000, "growth": 2.12, "max": 10}
 ]
 
+const SITE_BUILDINGS: Array[Dictionary] = [
+	{"id": "lift", "name": "Шахтный подъёмник", "icon": "🛗", "desc": "+5% скорости работы бригады на этой шахте за уровень", "base": 8500, "growth": 1.85, "max": 8},
+	{"id": "refinery", "name": "Рудный сортировщик", "icon": "⚒️", "desc": "+7% монет за добычу на этой шахте за уровень", "base": 6500, "growth": 1.88, "max": 8},
+	{"id": "survey", "name": "Геологический пост", "icon": "🔭", "desc": "+0,8% к шансу самоцветов на этой шахте за уровень", "base": 9500, "growth": 1.92, "max": 8},
+	{"id": "guard", "name": "Охранный пост", "icon": "🛡️", "desc": "−5% урона врагов на этой шахте за уровень", "base": 7200, "growth": 1.90, "max": 8}
+]
+
 const RELICS: Array[Dictionary] = [
 	{"name": "Кирка предков", "kind": "power", "mult": 1.15},
 	{"name": "Золотая чаша", "kind": "coin", "mult": 1.20},
@@ -184,6 +191,8 @@ var gameplay_started := false
 var graphics_quality := "medium"
 var audio_quality := "high"
 var base_building_nodes: Dictionary = {}
+var site_building_nodes: Dictionary = {}
+var site_building_buttons: Dictionary = {}
 var column_depths: Array[int] = []
 var generated_layers: Dictionary = {}
 var blocks: Dictionary = {}
@@ -199,6 +208,9 @@ var expedition_page: VBoxContainer
 var base_page: VBoxContainer
 var base_scroll: ScrollContainer
 var base_tab_button: Button
+var site_page: VBoxContainer
+var site_scroll: ScrollContainer
+var site_tab_button: Button
 var base_buttons: Dictionary = {}
 var forge_tab_button: Button
 var expedition_tab_button: Button
@@ -324,6 +336,7 @@ func _ready() -> void:
 	_apply_active_mine_transform()
 	_refresh_mine_map_markers()
 	_refresh_base_building_nodes()
+	_refresh_site_building_nodes()
 	_create_camera()
 	_create_player()
 	_rebuild_mine_from_save()
@@ -1068,6 +1081,7 @@ func _make_mine_site(site_id: String, site_name: String, world_x: float, world_z
 		"z": world_z,
 		"richness": 1.0,
 		"geology": "balanced",
+		"site_buildings": {},
 		"column_depths": safe_columns.slice(0, GRID_SIZE * GRID_SIZE),
 		"max_depth": clampi(depth, 0, MAX_DEPTH),
 		"goal_index": 0,
@@ -1247,6 +1261,8 @@ func _load_mine_site(site_id: String) -> void:
 	state["secret_rooms_opened"] = int(site.get("secret_rooms_opened", 0))
 	state["global_max_depth"] = maxi(int(state.get("global_max_depth", 0)), int(state["max_depth"]))
 	world_root.position = Vector3(float(site.get("x", 0.0)), 0.0, float(site.get("z", 0.0)))
+	_refresh_base_building_nodes()
+	_refresh_site_building_nodes()
 	for worker in workers:
 		var worker_node := worker.get("node") as Node3D
 		if is_instance_valid(worker_node):
@@ -1632,6 +1648,7 @@ func _worker_damage_multiplier() -> float:
 func _speed_multiplier() -> float:
 	var multiplier := 1.0 + 0.10 * float(_skill_level("spd"))
 	multiplier *= 1.0 + 0.08 * float(_skill_level("team"))
+	multiplier *= 1.0 + 0.05 * float(_site_building_level("lift"))
 	return multiplier * _relic_bonus("speed")
 
 
@@ -1641,6 +1658,7 @@ func _coin_multiplier() -> float:
 	multiplier *= 1.0 + 0.10 * float(_skill_level("luck"))
 	multiplier *= 1.0 + 0.12 * float(_skill_level("rich"))
 	multiplier *= 1.0 + 0.08 * float(_base_level("warehouse"))
+	multiplier *= 1.0 + 0.07 * float(_site_building_level("refinery"))
 	if _is_fever():
 		multiplier *= 3.0
 	return multiplier
@@ -1654,6 +1672,7 @@ func _gem_chance() -> float:
 	var active_site := _get_active_mine()
 	var geology := _mine_geology_data(str(active_site.get("geology", "balanced")))
 	chance += float(geology.get("gem_bonus", 0.0))
+	chance += 0.008 * float(_site_building_level("survey"))
 	return minf(0.75, chance * _relic_bonus("luck"))
 
 func _is_giant() -> bool:
@@ -2252,6 +2271,9 @@ func _create_ui() -> void:
 	workers_tab_button = _make_button("КАПИБАРЫ", true)
 	workers_tab_button.pressed.connect(_show_tab.bind("workers"))
 	tab_row.add_child(workers_tab_button)
+	site_tab_button = _make_button("ШАХТА", true)
+	site_tab_button.pressed.connect(_show_tab.bind("site"))
+	tab_row.add_child(site_tab_button)
 	var secondary_tab_row := HBoxContainer.new()
 	secondary_tab_row.add_theme_constant_override("separation", 7)
 	side_column.add_child(secondary_tab_row)
@@ -2306,11 +2328,20 @@ func _create_ui() -> void:
 	base_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	base_page.add_theme_constant_override("separation", 8)
 	base_scroll.add_child(base_page)
+	site_scroll = ScrollContainer.new()
+	site_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	site_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	side_column.add_child(site_scroll)
+	site_page = VBoxContainer.new()
+	site_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	site_page.add_theme_constant_override("separation", 8)
+	site_scroll.add_child(site_page)
 	_build_skill_page()
 	_build_worker_page()
 	_build_forge_page()
 	_build_expedition_page()
 	_build_base_page()
+	_build_site_page()
 	_show_tab("workers")
 
 	var action_panel := PanelContainer.new()
@@ -2661,17 +2692,20 @@ func _show_tab(tab: String) -> void:
 	var show_forge := tab == "forge"
 	var show_expeditions := tab == "expeditions"
 	var show_base := tab == "base"
+	var show_site := tab == "site"
 	skill_scroll.visible = show_skills
 	worker_scroll.visible = show_workers
 	forge_scroll.visible = show_forge
 	expedition_scroll.visible = show_expeditions
 	base_scroll.visible = show_base
-	side_title.text = "НАВЫКИ И МАГИЯ" if show_skills else ("БРИГАДА КАПИБАР" if show_workers else ("КУЗНИЦА" if show_forge else ("ЭКСПЕДИЦИИ" if show_expeditions else "ПОСЕЛЕНИЕ КАПИБАР")) )
+	site_scroll.visible = show_site
+	side_title.text = "НАВЫКИ И МАГИЯ" if show_skills else ("БРИГАДА КАПИБАР" if show_workers else ("КУЗНИЦА" if show_forge else ("ЭКСПЕДИЦИИ" if show_expeditions else ("ИНФРАСТРУКТУРА ШАХТЫ" if show_site else "ПОСЕЛЕНИЕ КАПИБАР"))))
 	skills_tab_button.disabled = show_skills
 	workers_tab_button.disabled = show_workers
 	forge_tab_button.disabled = show_forge
 	expedition_tab_button.disabled = show_expeditions
 	base_tab_button.disabled = show_base
+	site_tab_button.disabled = show_site
 	_refresh_ui()
 
 func _skill_cost(skill: Dictionary) -> int:
@@ -2768,6 +2802,7 @@ func _refresh_ui() -> void:
 	if expedition_page != null and expedition_page.has_node("ExpeditionStats"):
 		(expedition_page.get_node("ExpeditionStats") as Label).text = "Завершено экспедиций: %d" % int(state.get("expedition_runs", 0))
 	_refresh_base_building_ui()
+	_refresh_site_building_ui()
 	# _show_tab() может обновить навыки до того, как нижняя панель действий создана.
 	if ui_buttons.has("giant") and ui_buttons.has("fever") and ui_buttons.has("rebirth"):
 		ui_buttons["giant"].disabled = _skill_level("giant") <= 0 or _is_giant() or float(state["giant_cd"]) > 0.0
@@ -4479,13 +4514,19 @@ func _resolve_enemy_attack(enemy: Dictionary, target_info: Dictionary = {}) -> v
 		_:
 			status_label.text = "%s атакует капибару!" % enemy_name
 
-	damage *= maxf(0.35, 1.0 - 0.07 * float(_base_level("wall")))
+	damage *= _enemy_damage_multiplier()
 	var worker_index := int(target_info.get("worker_index", -1))
 	if worker_index >= 0:
 		_damage_worker(worker_index, damage, enemy_name)
 	else:
 		_damage_player(damage, enemy_name)
 	status_timer = 3.2 if bool(enemy["boss"]) else 2.4
+
+
+func _enemy_damage_multiplier() -> float:
+	var capital_reduction := 0.07 * float(_base_level("wall"))
+	var local_reduction := 0.05 * float(_site_building_level("guard"))
+	return maxf(0.35, 1.0 - capital_reduction - local_reduction)
 
 
 func _damage_worker(worker_index: int, amount: float, source_name: String = "Враг") -> void:
@@ -4723,6 +4764,34 @@ func _rebirth_cost() -> int:
 	return 30 * (int(state["rebirths"]) + 1)
 
 
+func _reset_all_mine_progress() -> void:
+	var sites: Array = state.get("mine_sites", [])
+	for site_index in range(sites.size()):
+		if not sites[site_index] is Dictionary:
+			continue
+		var site: Dictionary = sites[site_index]
+		var empty_columns: Array = []
+		empty_columns.resize(GRID_SIZE * GRID_SIZE)
+		for column_index in range(empty_columns.size()):
+			empty_columns[column_index] = 0
+		site["column_depths"] = empty_columns
+		site["max_depth"] = 0
+		site["goal_index"] = 0
+		site["secret_room_next_depth"] = 30
+		site["secret_room_pending"] = []
+		site["secret_rooms_opened"] = 0
+		sites[site_index] = site
+	state["mine_sites"] = sites
+	state["global_max_depth"] = 0
+	state["max_depth"] = 0
+	state["goal_index"] = 0
+	state["secret_room_next_depth"] = 30
+	state["secret_room_pending"] = []
+	state["secret_rooms_opened"] = 0
+	for column_index in range(column_depths.size()):
+		column_depths[column_index] = 0
+
+
 func _do_rebirth() -> void:
 	if _global_max_depth() < REBIRTH_DEPTH or int(state["gems"]) < _rebirth_cost():
 		return
@@ -4744,8 +4813,12 @@ func _do_rebirth() -> void:
 	state["fever_time"] = 0.0
 	state["giant_cd"] = 0.0
 	state["fever_cd"] = 0.0
+	_reset_all_mine_progress()
 	_reset_mine_world()
-	status_label.text = "♻️ Перерождение! Доход теперь ×%.1f" % (1.0 + 0.5 * float(state["rebirths"]))
+	_refresh_mine_map_markers()
+	_refresh_base_building_nodes()
+	_refresh_site_building_nodes()
+	status_label.text = "♻️ Перерождение! Все шахты очищены, инфраструктура сохранена. Доход теперь ×%.1f" % (1.0 + 0.5 * float(state["rebirths"]))
 	status_timer = 3.0
 	_refresh_ui()
 	_save_game()
@@ -4765,6 +4838,7 @@ func _reset_pit() -> void:
 	state["worker_counts"] = {}
 	state["worker_levels"] = {}
 	state["worker_traits"] = {}
+	state["base_buildings"] = {}
 	state["forge_levels"] = {}
 	state["forge_blueprints"] = 0
 	state["secret_room_next_depth"] = 30
@@ -4799,6 +4873,7 @@ func _reset_pit() -> void:
 	mine_placement_mode = false
 	_refresh_mine_map_markers()
 	_refresh_base_building_nodes()
+	_refresh_site_building_nodes()
 	status_label.text = "Новая шахта готова. Удачной добычи!"
 	status_timer = 2.5
 	_refresh_ui()
@@ -4981,6 +5056,12 @@ func _load_game() -> void:
 			site_data["secret_room_pending"] = site_data.get("secret_room_pending", [])
 			site_data["secret_rooms_opened"] = maxi(0, int(site_data.get("secret_rooms_opened", 0)))
 			site_data["richness"] = clampf(float(site_data.get("richness", 1.0)), 0.75, 1.5)
+			site_data["site_buildings"] = site_data.get("site_buildings", {})
+			if not site_data["site_buildings"] is Dictionary:
+				site_data["site_buildings"] = {}
+			for site_building in SITE_BUILDINGS:
+				var site_building_id := str(site_building["id"])
+				site_data["site_buildings"][site_building_id] = clampi(int(site_data["site_buildings"].get(site_building_id, 0)), 0, int(site_building["max"]))
 			site_data["geology"] = str(site_data.get("geology", "balanced"))
 			if str(_mine_geology_data(str(site_data["geology"]))["id"]) != str(site_data["geology"]):
 				site_data["geology"] = "balanced"
@@ -5091,6 +5172,249 @@ func _build_base_page() -> void:
 	_refresh_base_building_ui()
 
 
+func _build_site_page() -> void:
+	for child in site_page.get_children():
+		child.queue_free()
+	site_building_buttons.clear()
+	var intro := Label.new()
+	intro.text = "Каждая шахта развивает собственную инфраструктуру. Улучшения действуют только на выбранной площадке и остаются после переключения."
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	intro.add_theme_color_override("font_color", Color("#b8c3e2"))
+	site_page.add_child(intro)
+	var summary := Label.new()
+	summary.name = "SiteSummary"
+	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	summary.add_theme_color_override("font_color", Color("#ffe08a"))
+	summary.add_theme_font_size_override("font_size", 12)
+	site_page.add_child(summary)
+	for building in SITE_BUILDINGS:
+		var id := str(building["id"])
+		var row := _make_card(site_page, "%s %s" % [str(building["icon"]), str(building["name"])], str(building["desc"]))
+		var right := VBoxContainer.new()
+		right.custom_minimum_size.x = 112
+		row.add_child(right)
+		var level_label := Label.new()
+		level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		level_label.add_theme_color_override("font_color", Color("#d6e0f1"))
+		level_label.add_theme_font_size_override("font_size", 10)
+		right.add_child(level_label)
+		var cost_label := Label.new()
+		cost_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cost_label.add_theme_color_override("font_color", Color("#b8c3e2"))
+		cost_label.add_theme_font_size_override("font_size", 9)
+		right.add_child(cost_label)
+		var button := _make_button("ПОСТРОИТЬ", true)
+		button.custom_minimum_size.x = 108
+		button.pressed.connect(_upgrade_site_building.bind(id))
+		right.add_child(button)
+		site_building_buttons[id] = {"button": button, "level": level_label, "cost": cost_label}
+
+
+func _site_building_level(building_id: String) -> int:
+	var site := _get_active_mine()
+	var values: Dictionary = site.get("site_buildings", {})
+	return clampi(int(values.get(building_id, 0)), 0, 8)
+
+
+func _site_building_cost(building: Dictionary) -> int:
+	var level := _site_building_level(str(building["id"]))
+	return int(ceil(float(building["base"]) * pow(float(building["growth"]), float(level))))
+
+
+func _refresh_site_building_ui() -> void:
+	if site_page == null:
+		return
+	var site := _get_active_mine()
+	var total_levels := 0
+	for building in SITE_BUILDINGS:
+		var id := str(building["id"])
+		var level := _site_building_level(id)
+		total_levels += level
+		var widgets: Dictionary = site_building_buttons.get(id, {})
+		if widgets.is_empty():
+			continue
+		var max_level := int(building["max"])
+		var cost := _site_building_cost(building)
+		(widgets["level"] as Label).text = "УР. %d / %d" % [level, max_level]
+		(widgets["cost"] as Label).text = "💰 %s" % _format_number(cost)
+		var button: Button = widgets["button"]
+		button.text = "МАКС" if level >= max_level else ("УЛУЧШИТЬ" if level > 0 else "ПОСТРОИТЬ")
+		button.disabled = level >= max_level or int(state["coins"]) < cost
+	if site_page.has_node("SiteSummary"):
+		var geology := _mine_geology_data(str(site.get("geology", "balanced")))
+		(site_page.get_node("SiteSummary") as Label).text = "%s · %s\nГлубина: %d м · Построек: %d / %d" % [
+			str(site.get("name", "Шахта")),
+			str(geology["name"]),
+			int(site.get("max_depth", 0)),
+			total_levels,
+			SITE_BUILDINGS.size() * 8
+		]
+
+
+func _upgrade_site_building(building_id: String) -> void:
+	var building: Dictionary = {}
+	for item in SITE_BUILDINGS:
+		if str(item["id"]) == building_id:
+			building = item
+			break
+	if building.is_empty():
+		return
+	var index := _find_mine_site_index(str(state.get("active_mine_id", "mine_1")))
+	if index < 0:
+		return
+	var sites: Array = state.get("mine_sites", [])
+	var site: Dictionary = sites[index]
+	var levels: Dictionary = site.get("site_buildings", {})
+	var level := clampi(int(levels.get(building_id, 0)), 0, int(building["max"]))
+	if level >= int(building["max"]):
+		return
+	var cost := int(ceil(float(building["base"]) * pow(float(building["growth"]), float(level))))
+	if int(state["coins"]) < cost:
+		status_label.text = "Не хватает монет для улучшения: %s" % str(building["name"])
+		status_timer = 2.0
+		return
+	state["coins"] = int(state["coins"]) - cost
+	levels[building_id] = level + 1
+	site["site_buildings"] = levels
+	sites[index] = site
+	state["mine_sites"] = sites
+	_refresh_site_building_nodes()
+	_refresh_ui()
+	_save_game()
+	status_label.text = "%s улучшен на площадке «%s» до уровня %d." % [
+		str(building["name"]), str(site.get("name", "Шахта")), level + 1
+	]
+	status_timer = 2.8
+
+
+func _refresh_site_building_nodes() -> void:
+	for node_value in site_building_nodes.values():
+		var old_node := node_value as Node3D
+		if is_instance_valid(old_node):
+			old_node.queue_free()
+	site_building_nodes.clear()
+	if not is_instance_valid(world_root):
+		return
+	var site := _get_active_mine()
+	var levels: Dictionary = site.get("site_buildings", {})
+	var positions := {
+		"lift": Vector3(-22.0, 0.0, -17.0),
+		"refinery": Vector3(22.0, 0.0, -17.0),
+		"survey": Vector3(-22.0, 0.0, -25.0),
+		"guard": Vector3(22.0, 0.0, -25.0)
+	}
+	for building in SITE_BUILDINGS:
+		var id := str(building["id"])
+		var level := clampi(int(levels.get(id, 0)), 0, int(building["max"]))
+		if level <= 0:
+			continue
+		var root := Node3D.new()
+		root.name = "SiteBuilding_%s" % id
+		root.position = positions[id]
+		root.scale = Vector3.ONE * (1.0 + minf(0.20, float(level - 1) * 0.025))
+		world_root.add_child(root)
+		_create_site_building_visual(root, id, level)
+		site_building_nodes[id] = root
+
+
+func _create_site_building_visual(root: Node3D, id: String, level: int) -> void:
+	var wood := _material(Color("#80502f"), 0.94)
+	var dark_wood := _material(Color("#4d3023"), 0.96)
+	var stone := _material(Color("#777b82"), 0.94)
+	var metal := _material(Color("#788b9b"), 0.42, 0.48)
+	var trim := _material(Color("#d8ad55"), 0.42, 0.18)
+	var glow := _material(Color("#57c9dd"), 0.24, 0.12)
+	glow.emission_enabled = true
+	glow.emission = Color("#40cce6")
+	glow.emission_energy_multiplier = 1.3
+	_capybara_box(root, "SiteFoundation", Vector3(4.8, 0.26, 4.0), Vector3(0.0, 0.13, 0.0), stone)
+	match id:
+		"lift":
+			for x_side in [-1.55, 1.55]:
+				for z_side in [-1.25, 1.25]:
+					_capybara_box(root, "LiftPost", Vector3(0.25, 4.7, 0.25), Vector3(x_side, 2.45, z_side), wood)
+			_capybara_box(root, "LiftBeam", Vector3(3.7, 0.32, 0.34), Vector3(0.0, 4.7, -1.25), dark_wood)
+			_capybara_box(root, "LiftCabin", Vector3(2.0, 1.35, 1.8), Vector3(0.0, 1.65, 0.0), wood)
+			_capybara_box(root, "LiftRoof", Vector3(2.25, 0.22, 2.0), Vector3(0.0, 2.45, 0.0), trim)
+			_capybara_box(root, "LiftDoor", Vector3(0.78, 1.0, 0.08), Vector3(0.0, 1.45, 0.95), dark_wood)
+			var wheel := MeshInstance3D.new()
+			var wheel_mesh := TorusMesh.new()
+			wheel_mesh.inner_radius = 0.48
+			wheel_mesh.outer_radius = 0.68
+			wheel.mesh = wheel_mesh
+			wheel.position = Vector3(0.0, 4.12, -1.05)
+			wheel.material_override = metal
+			root.add_child(wheel)
+			for i in range(mini(level, 6)):
+				_capybara_box(root, "LiftMark_%d" % i, Vector3(0.22, 0.22, 0.22), Vector3(-1.1 + float(i) * 0.44, 0.31, 1.85), trim)
+		"refinery":
+			_capybara_box(root, "RefineryBody", Vector3(3.8, 2.1, 3.1), Vector3(0.0, 1.25, 0.0), wood)
+			_capybara_box(root, "RefineryRoof", Vector3(4.1, 0.28, 3.45), Vector3(0.0, 2.45, 0.0), dark_wood)
+			_capybara_box(root, "RefineryHatch", Vector3(1.35, 0.85, 0.15), Vector3(0.0, 0.9, 1.58), metal)
+			_capybara_box(root, "RefineryPipe", Vector3(0.42, 2.5, 0.42), Vector3(1.1, 3.55, -0.65), metal)
+			_capybara_box(root, "RefineryVent", Vector3(1.35, 0.18, 0.6), Vector3(1.1, 4.8, -0.65), trim)
+			var tank := MeshInstance3D.new()
+			var tank_mesh := CylinderMesh.new()
+			tank_mesh.top_radius = 0.68
+			tank_mesh.bottom_radius = 0.78
+			tank_mesh.height = 1.4 + float(level) * 0.08
+			tank.mesh = tank_mesh
+			tank.position = Vector3(-1.0, 3.0, -0.35)
+			tank.material_override = metal
+			root.add_child(tank)
+		"survey":
+			_capybara_box(root, "SurveyBase", Vector3(3.1, 0.85, 2.7), Vector3(0.0, 0.55, 0.0), dark_wood)
+			var mast := MeshInstance3D.new()
+			var mast_mesh := CylinderMesh.new()
+			mast_mesh.top_radius = 0.12
+			mast_mesh.bottom_radius = 0.20
+			mast_mesh.height = 4.7
+			mast.mesh = mast_mesh
+			mast.position.y = 3.0
+			mast.material_override = metal
+			root.add_child(mast)
+			for crystal_index in range(3):
+				var crystal := MeshInstance3D.new()
+				var crystal_mesh := PrismMesh.new()
+				crystal_mesh.size = Vector3(0.48, 1.35 + float(level) * 0.06, 0.48)
+				crystal.mesh = crystal_mesh
+				crystal.position = Vector3(-0.9 + float(crystal_index) * 0.9, 4.0 + float(crystal_index % 2) * 0.35, 0.0)
+				crystal.material_override = glow
+				root.add_child(crystal)
+			var beacon := OmniLight3D.new()
+			beacon.position = Vector3(0.0, 5.5, 0.0)
+			beacon.light_color = Color("#4fe3ff")
+			beacon.light_energy = 0.5 + float(level) * 0.08
+			beacon.omni_range = 5.0 + float(level) * 0.25
+			root.add_child(beacon)
+		"guard":
+			for x_side in [-1.45, 1.45]:
+				for z_side in [-1.2, 1.2]:
+					_capybara_box(root, "GuardPost", Vector3(0.34, 3.0, 0.34), Vector3(x_side, 1.65, z_side), wood)
+			_capybara_box(root, "GuardPlatform", Vector3(3.5, 0.28, 3.0), Vector3(0.0, 3.1, 0.0), dark_wood)
+			_capybara_box(root, "GuardCover", Vector3(3.8, 0.22, 3.25), Vector3(0.0, 4.2, 0.0), trim)
+			_capybara_box(root, "GuardBanner", Vector3(0.12, 1.6, 0.12), Vector3(0.0, 5.05, -1.45), metal)
+			_capybara_box(root, "GuardFlag", Vector3(1.0, 0.65, 0.10), Vector3(0.52, 5.32, -1.45), glow)
+	var label := Label3D.new()
+	label.text = "%s · ур. %d" % [str(_site_building_name(id)), level]
+	label.font_size = 24
+	label.pixel_size = 0.012
+	label.outline_size = 6
+	label.outline_modulate = Color("#171b20")
+	label.modulate = Color("#ffe8b5")
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.position.y = 6.0
+	root.add_child(label)
+
+
+func _site_building_name(building_id: String) -> String:
+	for building in SITE_BUILDINGS:
+		if str(building["id"]) == building_id:
+			return str(building["name"])
+	return building_id
+
+
 func _refresh_base_building_ui() -> void:
 	if base_page == null:
 		return
@@ -5146,6 +5470,9 @@ func _refresh_base_building_nodes() -> void:
 			old_node.queue_free()
 	base_building_nodes.clear()
 	if not is_instance_valid(world_root):
+		return
+	# Старое поселение остаётся столицей первой шахты; новые площадки строят собственные объекты.
+	if str(state.get("active_mine_id", "mine_1")) != "mine_1":
 		return
 	# Компактная деревня располагается за шахтным входом и видна в стандартном ракурсе камеры.
 	var positions := {
@@ -5412,6 +5739,7 @@ func _new_game_from_launcher() -> void:
 	_restore_secret_rooms()
 	_restore_workers()
 	_refresh_base_building_nodes()
+	_refresh_site_building_nodes()
 	_refresh_average_depth()
 	_update_camera(1.0)
 	_refresh_ui()
