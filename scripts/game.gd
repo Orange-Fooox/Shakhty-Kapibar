@@ -34,6 +34,14 @@ const BIOMES: Array[Dictionary] = [
 	{"name": "👑 Золотые недра", "end": 240, "color": Color("#c8a032"), "hp": 14.0, "accent": Color("#fff2a0")}
 ]
 
+const MINE_GEOLOGIES: Array[Dictionary] = [
+	{"id": "balanced", "name": "Смешанные пласты", "description": "Ровный баланс добычи и опасности", "coin_mult": 1.0, "gem_bonus": 0.0, "enemy_hp_mult": 1.0},
+	{"id": "gold", "name": "Золотая жила", "description": "+25% монет за блоки", "coin_mult": 1.25, "gem_bonus": 0.0, "enemy_hp_mult": 1.0},
+	{"id": "crystal", "name": "Кристальные пласты", "description": "+8% к шансу самоцветов", "coin_mult": 1.0, "gem_bonus": 0.08, "enemy_hp_mult": 1.0},
+	{"id": "ancient", "name": "Древние катакомбы", "description": "+10% монет и ослабленные стражи", "coin_mult": 1.10, "gem_bonus": 0.02, "enemy_hp_mult": 0.90},
+	{"id": "abyss", "name": "Разлом бездны", "description": "+15% монет, но враги крепче на 15%", "coin_mult": 1.15, "gem_bonus": 0.04, "enemy_hp_mult": 1.15}
+]
+
 const WORKER_TYPES: Array[Dictionary] = [
 	{"id": "miner", "name": "Шахтёр", "icon": "⛏️", "base": 25, "damage": 2.5, "rate": 1.0, "body": Color("#a8703a"), "hat": Color("#ffc928"), "tool": "pick"},
 	{"id": "jack", "name": "Отбойник", "icon": "🔨", "base": 300, "damage": 6.0, "rate": 2.2, "body": Color("#9a6a40"), "hat": Color("#ff7a2a"), "tool": "hammer"},
@@ -200,6 +208,7 @@ var floaters: Array[Dictionary] = []
 var bolts: Array[Dictionary] = []
 
 var world_root: Node3D
+var map_root: Node3D
 var camera: Camera3D
 var player: Node3D
 var player_arm: Node3D
@@ -208,6 +217,10 @@ var player_hp_label: Label3D
 var world_environment: WorldEnvironment
 var music_player: AudioStreamPlayer
 var music_button: Button
+var camera_view_button: Button
+var mine_prev_button: Button
+var mine_next_button: Button
+var mine_new_button: Button
 var music_enabled := true
 var music_tracks: Dictionary = {}
 var current_music_theme := ""
@@ -255,6 +268,10 @@ var player_hp := 120.0
 var player_max_hp := 120.0
 var player_regen_delay := 0.0
 var camera_focus_world := Vector2.ZERO
+var camera_view_mode := "underground"
+var mine_placement_mode := false
+var camera_shake_time := 0.0
+var camera_shake_strength := 0.0
 var camera_angle := 0.0
 var camera_pitch := 0.62
 var camera_distance := 26.0
@@ -271,6 +288,9 @@ var ui_timer := 0.0
 var enemy_timer := 6.2
 var enemy_ambush_cooldown := 0.0
 var block_burst_count := 0
+var block_fragment_count := 0
+var combat_spark_count := 0
+var explosion_effect_count := 0
 var dynamite_projectile_count := 0
 var enemy_spawn_progress := 0
 var boss_spawn_index := 0
@@ -300,6 +320,9 @@ func _ready() -> void:
 	_create_world()
 	_apply_graphics_quality(false)
 	_create_island_environment()
+	_create_world_map()
+	_apply_active_mine_transform()
+	_refresh_mine_map_markers()
 	_refresh_base_building_nodes()
 	_create_camera()
 	_create_player()
@@ -873,6 +896,542 @@ func _create_island_environment() -> void:
 	camp_light.omni_range = 7.0
 	world_root.add_child(camp_light)
 
+func _create_world_map() -> void:
+	map_root = Node3D.new()
+	map_root.name = "WorldMap"
+	add_child(map_root)
+	var ground_visual := MeshInstance3D.new()
+	ground_visual.name = "WorldMapGroundVisual"
+	var ground_mesh := PlaneMesh.new()
+	ground_mesh.size = Vector2(5000.0, 5000.0)
+	ground_visual.mesh = ground_mesh
+	ground_visual.material_override = _material(Color("#709b57"), 0.98)
+	ground_visual.position.y = -0.30
+	ground_visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	map_root.add_child(ground_visual)
+	var ground_body := StaticBody3D.new()
+	ground_body.name = "WorldMapGroundBody"
+	ground_body.set_meta("world_map_ground", true)
+	ground_body.collision_layer = 1
+	ground_body.collision_mask = 0
+	var ground_shape := CollisionShape3D.new()
+	var ground_box := BoxShape3D.new()
+	ground_box.size = Vector3(5000.0, 0.20, 5000.0)
+	ground_shape.shape = ground_box
+	ground_body.position.y = -0.16
+	ground_body.add_child(ground_shape)
+	map_root.add_child(ground_body)
+	_create_world_map_decoration()
+
+
+func _create_world_map_decoration() -> void:
+	var deco_rng := RandomNumberGenerator.new()
+	deco_rng.seed = 6122026
+	var grass_colors: Array[Color] = [
+		Color("#5a8350"), Color("#668d55"), Color("#77945d"),
+		Color("#4f784d"), Color("#829d68")
+	]
+	var leaf_colors: Array[Color] = [
+		Color("#497a43"), Color("#3e7045"), Color("#5c8e4c"),
+		Color("#6d9652"), Color("#426f55")
+	]
+	var rock_colors: Array[Color] = [
+		Color("#65706a"), Color("#7d8177"), Color("#8b877c"),
+		Color("#5c665f")
+	]
+	var trunk_material := _material(Color("#64462e"), 0.98)
+	var water_material := StandardMaterial3D.new()
+	water_material.albedo_color = Color("#4f9fbd", 0.78)
+	water_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	water_material.roughness = 0.24
+	water_material.metallic = 0.08
+	water_material.emission_enabled = true
+	water_material.emission = Color("#2b6d86")
+	water_material.emission_energy_multiplier = 0.20
+
+	# Distant hills form soft natural landmarks across the otherwise open map.
+	for hill_index in range(34):
+		var position := _random_world_decoration_position(deco_rng, 260.0)
+		var hill := MeshInstance3D.new()
+		hill.name = "WorldMapHill_%02d" % hill_index
+		var hill_mesh := SphereMesh.new()
+		hill_mesh.radial_segments = 8
+		hill_mesh.rings = 4
+		hill.mesh = hill_mesh
+		var width := deco_rng.randf_range(30.0, 88.0)
+		var height := deco_rng.randf_range(7.0, 23.0)
+		hill.scale = Vector3(width, height, deco_rng.randf_range(28.0, 78.0))
+		hill.position = Vector3(position.x, -0.30 + height * 0.32, position.y)
+		hill.material_override = _material(grass_colors[deco_rng.randi_range(0, grass_colors.size() - 1)], 0.98)
+		hill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		map_root.add_child(hill)
+
+	# Small lakes break up the green expanses; they are decorative, not dig targets.
+	for lake_index in range(11):
+		var position := _random_world_decoration_position(deco_rng, 230.0)
+		var lake := MeshInstance3D.new()
+		lake.name = "WorldMapLake_%02d" % lake_index
+		var lake_mesh := PlaneMesh.new()
+		lake_mesh.size = Vector2(deco_rng.randf_range(42.0, 95.0), deco_rng.randf_range(30.0, 72.0))
+		lake.mesh = lake_mesh
+		lake.position = Vector3(position.x, -0.265, position.y)
+		lake.rotation.y = deco_rng.randf_range(0.0, TAU)
+		lake.material_override = water_material
+		lake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		map_root.add_child(lake)
+
+	# Pine-like low-poly tree clusters provide recognizable landmarks.
+	for cluster_index in range(26):
+		var cluster_position := _random_world_decoration_position(deco_rng, 245.0)
+		var tree_count := deco_rng.randi_range(3, 5)
+		for tree_index in range(tree_count):
+			var tree_root := Node3D.new()
+			tree_root.name = "WorldMapPine_%02d_%02d" % [cluster_index, tree_index]
+			tree_root.position = Vector3(
+				cluster_position.x + deco_rng.randf_range(-42.0, 42.0),
+				-0.30,
+				cluster_position.y + deco_rng.randf_range(-42.0, 42.0)
+			)
+			tree_root.rotation.y = deco_rng.randf_range(0.0, TAU)
+			var tree_scale := deco_rng.randf_range(0.72, 1.48)
+			tree_root.scale = Vector3.ONE * tree_scale
+			var trunk := MeshInstance3D.new()
+			var trunk_mesh := CylinderMesh.new()
+			trunk_mesh.top_radius = 0.20
+			trunk_mesh.bottom_radius = 0.34
+			trunk_mesh.height = 2.6
+			trunk_mesh.radial_segments = 6
+			trunk.mesh = trunk_mesh
+			trunk.material_override = trunk_material
+			trunk.position.y = 1.2
+			trunk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			tree_root.add_child(trunk)
+			var foliage_material := _material(leaf_colors[deco_rng.randi_range(0, leaf_colors.size() - 1)], 0.94)
+			for layer in range(3):
+				var foliage := MeshInstance3D.new()
+				var foliage_mesh := CylinderMesh.new()
+				foliage_mesh.top_radius = 0.05
+				foliage_mesh.bottom_radius = 1.60 - float(layer) * 0.22
+				foliage_mesh.height = 2.8 - float(layer) * 0.14
+				foliage_mesh.radial_segments = 6
+				foliage.mesh = foliage_mesh
+				foliage.material_override = foliage_material
+				foliage.position.y = 2.15 + float(layer) * 0.95
+				foliage.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				tree_root.add_child(foliage)
+			map_root.add_child(tree_root)
+
+	# Scattered stone outcrops add silhouette variation and make navigation easier.
+	for rock_index in range(32):
+		var position := _random_world_decoration_position(deco_rng, 220.0)
+		var rock := MeshInstance3D.new()
+		rock.name = "WorldMapOutcrop_%02d" % rock_index
+		var rock_mesh := SphereMesh.new()
+		rock_mesh.radial_segments = 7
+		rock_mesh.rings = 4
+		rock.mesh = rock_mesh
+		var scale_x := deco_rng.randf_range(8.0, 19.0)
+		var scale_y := deco_rng.randf_range(4.0, 10.0)
+		rock.scale = Vector3(scale_x, scale_y, deco_rng.randf_range(7.0, 17.0))
+		rock.position = Vector3(position.x, -0.30 + scale_y * 0.25, position.y)
+		rock.rotation.y = deco_rng.randf_range(0.0, TAU)
+		rock.material_override = _material(rock_colors[deco_rng.randi_range(0, rock_colors.size() - 1)], 0.98)
+		rock.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		map_root.add_child(rock)
+
+
+func _random_world_decoration_position(deco_rng: RandomNumberGenerator, keepout: float) -> Vector2:
+	for attempt in range(80):
+		var candidate := Vector2(deco_rng.randf_range(-2200.0, 2200.0), deco_rng.randf_range(-2200.0, 2200.0))
+		var blocked := false
+		for site_value in state.get("mine_sites", []):
+			if not site_value is Dictionary:
+				continue
+			var site: Dictionary = site_value
+			var existing := Vector2(float(site.get("x", 0.0)), float(site.get("z", 0.0)))
+			if candidate.distance_to(existing) < keepout:
+				blocked = true
+				break
+		if not blocked:
+			return candidate
+	return Vector2(deco_rng.randf_range(600.0, 1800.0), deco_rng.randf_range(-1800.0, 1800.0))
+
+
+func _make_mine_site(site_id: String, site_name: String, world_x: float, world_z: float, columns: Array, depth: int) -> Dictionary:
+	var safe_columns := columns.duplicate()
+	while safe_columns.size() < GRID_SIZE * GRID_SIZE:
+		safe_columns.append(0)
+	return {
+		"id": site_id,
+		"name": site_name,
+		"x": world_x,
+		"z": world_z,
+		"richness": 1.0,
+		"geology": "balanced",
+		"column_depths": safe_columns.slice(0, GRID_SIZE * GRID_SIZE),
+		"max_depth": clampi(depth, 0, MAX_DEPTH),
+		"goal_index": 0,
+		"secret_room_next_depth": 30,
+		"secret_room_pending": [],
+		"secret_rooms_opened": 0
+	}
+
+
+func _mine_geology_data(geology_id: String) -> Dictionary:
+	for geology in MINE_GEOLOGIES:
+		if str(geology["id"]) == geology_id:
+			return geology
+	return MINE_GEOLOGIES[0]
+
+
+func _find_mine_site_index(site_id: String) -> int:
+	var sites: Array = state.get("mine_sites", [])
+	for index in range(sites.size()):
+		if sites[index] is Dictionary and str((sites[index] as Dictionary).get("id", "")) == site_id:
+			return index
+	return -1
+
+
+func _get_active_mine() -> Dictionary:
+	var index := _find_mine_site_index(str(state.get("active_mine_id", "mine_1")))
+	if index < 0:
+		return {}
+	return (state["mine_sites"][index] as Dictionary).duplicate(true)
+
+
+func _apply_active_mine_transform() -> void:
+	if not is_instance_valid(world_root):
+		return
+	var site := _get_active_mine()
+	if site.is_empty():
+		world_root.position = Vector3.ZERO
+		return
+	world_root.position = Vector3(float(site.get("x", 0.0)), 0.0, float(site.get("z", 0.0)))
+
+
+func _store_active_mine() -> void:
+	if not state.has("mine_sites") or not state["mine_sites"] is Array:
+		return
+	var sites: Array = state["mine_sites"]
+	var index := _find_mine_site_index(str(state.get("active_mine_id", "mine_1")))
+	if index < 0:
+		return
+	var site: Dictionary = sites[index]
+	var local_depth := maxi(int(site.get("max_depth", 0)), _deepest_column())
+	site["column_depths"] = column_depths.duplicate()
+	site["max_depth"] = clampi(local_depth, 0, MAX_DEPTH)
+	site["goal_index"] = int(state.get("goal_index", 0))
+	site["secret_room_next_depth"] = int(state.get("secret_room_next_depth", 30))
+	site["secret_room_pending"] = (state.get("secret_room_pending", []) as Array).duplicate(true)
+	site["secret_rooms_opened"] = int(state.get("secret_rooms_opened", 0))
+	sites[index] = site
+	state["mine_sites"] = sites
+	state["max_depth"] = int(site["max_depth"])
+	state["global_max_depth"] = maxi(int(state.get("global_max_depth", 0)), int(site["max_depth"]))
+
+
+func _global_max_depth() -> int:
+	return maxi(int(state.get("global_max_depth", 0)), int(state.get("max_depth", 0)))
+
+
+func _refresh_mine_map_markers() -> void:
+	if not is_instance_valid(map_root):
+		return
+	for child in map_root.get_children():
+		if child.name.begins_with("MineMarker_"):
+			child.queue_free()
+	var sites: Array = state.get("mine_sites", [])
+	for site_value in sites:
+		if not site_value is Dictionary:
+			continue
+		var site: Dictionary = site_value
+		if str(site.get("id", "")) == str(state.get("active_mine_id", "")):
+			continue
+		var marker := Area3D.new()
+		marker.name = "MineMarker_%s" % str(site.get("id", "unknown"))
+		marker.position = Vector3(float(site.get("x", 0.0)), 0.0, float(site.get("z", 0.0)))
+		marker.collision_layer = 4
+		marker.collision_mask = 0
+		marker.input_ray_pickable = true
+		marker.set_meta("mine_site_id", str(site.get("id", "")))
+		var marker_shape := CollisionShape3D.new()
+		var marker_box := BoxShape3D.new()
+		marker_box.size = Vector3(20.0, 5.5, 20.0)
+		marker_shape.shape = marker_box
+		marker_shape.position.y = 2.4
+		marker.add_child(marker_shape)
+		var platform := MeshInstance3D.new()
+		var platform_mesh := CylinderMesh.new()
+		platform_mesh.top_radius = 8.8
+		platform_mesh.bottom_radius = 9.6
+		platform_mesh.height = 0.42
+		platform_mesh.radial_segments = 12
+		platform.mesh = platform_mesh
+		platform.position.y = 0.12
+		platform.material_override = _material(Color("#526f45"), 0.92)
+		marker.add_child(platform)
+		var center_marker := MeshInstance3D.new()
+		var center_mesh := CylinderMesh.new()
+		center_mesh.top_radius = 2.3
+		center_mesh.bottom_radius = 2.8
+		center_mesh.height = 0.38
+		center_mesh.radial_segments = 8
+		center_marker.mesh = center_mesh
+		center_marker.position.y = 0.46
+		center_marker.material_override = _material(Color("#3b304a"), 0.68, 0.1)
+		marker.add_child(center_marker)
+		var post_material := _material(Color("#c99d55"), 0.56, 0.12)
+		var wood_material := _material(Color("#68442c"), 0.92)
+		for side in [-1.0, 1.0]:
+			_capybara_box(marker, "MarkerPost", Vector3(0.38, 2.8, 0.38), Vector3(side * 6.5, 1.4, 6.6), post_material)
+		_capybara_box(marker, "MarkerBeam", Vector3(2.4, 0.28, 0.32), Vector3(0.0, 2.75, 6.6), wood_material)
+		var label := Label3D.new()
+		var geology_data := _mine_geology_data(str(site.get("geology", "balanced")))
+		label.text = "%s\n%s\n%d м · ×%.2f" % [
+			str(site.get("name", "Шахта")),
+			str(geology_data["name"]),
+			int(site.get("max_depth", 0)),
+			float(site.get("richness", 1.0)) * float(geology_data["coin_mult"])
+		]
+		label.font_size = 30
+		label.pixel_size = 0.012
+		label.outline_size = 7
+		label.outline_modulate = Color("#171b20")
+		label.modulate = Color("#fff0c4")
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.no_depth_test = true
+		label.position.y = 4.2
+		marker.add_child(label)
+		map_root.add_child(marker)
+
+
+func _load_mine_site(site_id: String) -> void:
+	if site_id == str(state.get("active_mine_id", "mine_1")):
+		camera_focus_world = Vector2.ZERO
+		_update_camera(0.4)
+		return
+	var site_index := _find_mine_site_index(site_id)
+	if site_index < 0:
+		return
+	_store_active_mine()
+	for enemy in enemies:
+		var enemy_node := enemy.get("node") as Node3D
+		if is_instance_valid(enemy_node):
+			enemy_node.queue_free()
+	enemies.clear()
+	for drop in drops:
+		var drop_node := drop.get("node") as Node3D
+		if is_instance_valid(drop_node):
+			drop_node.queue_free()
+	drops.clear()
+	for room_node in secret_room_nodes.values():
+		if is_instance_valid(room_node):
+			(room_node as Node3D).queue_free()
+	secret_room_nodes.clear()
+	for block_value in blocks.values():
+		var old_block_node := (block_value as Dictionary).get("node") as Node3D
+		if is_instance_valid(old_block_node):
+			old_block_node.queue_free()
+	blocks.clear()
+	generated_layers.clear()
+	var sites: Array = state.get("mine_sites", [])
+	var site: Dictionary = sites[site_index]
+	state["active_mine_id"] = site_id
+	var saved_columns: Array = site.get("column_depths", [])
+	for column_index in range(column_depths.size()):
+		column_depths[column_index] = clampi(int(saved_columns[column_index]) if column_index < saved_columns.size() else 0, 0, MAX_DEPTH)
+	state["max_depth"] = maxi(int(site.get("max_depth", 0)), _deepest_column())
+	state["goal_index"] = maxi(0, int(site.get("goal_index", 0)))
+	state["secret_room_next_depth"] = maxi(30, int(site.get("secret_room_next_depth", 30)))
+	state["secret_room_pending"] = (site.get("secret_room_pending", []) as Array).duplicate(true)
+	state["secret_rooms_opened"] = int(site.get("secret_rooms_opened", 0))
+	state["global_max_depth"] = maxi(int(state.get("global_max_depth", 0)), int(state["max_depth"]))
+	world_root.position = Vector3(float(site.get("x", 0.0)), 0.0, float(site.get("z", 0.0)))
+	for worker in workers:
+		var worker_node := worker.get("node") as Node3D
+		if is_instance_valid(worker_node):
+			var cell := _shallow_column()
+			worker["target"] = cell
+			worker_node.position = _floor_position(cell.x, cell.y)
+			worker["timer"] = rng.randf_range(0.0, 0.4)
+	player.position = _floor_position(4, 4)
+	player_target = player.position
+	target_cell = Vector2i(4, 4)
+	is_player_mining = false
+	is_player_moving = false
+	enemy_timer = 0.0
+	enemy_ambush_cooldown = 4.0
+	_rebuild_mine_from_save()
+	_restore_secret_rooms()
+	camera_focus_world = Vector2.ZERO
+	camera_auto_follow = camera_view_mode == "underground"
+	camera_auto_zoom = camera_view_mode == "underground"
+	camera_last_cutaway_edge = -1
+	_refresh_cutaway_visibility()
+	_refresh_mine_map_markers()
+	_refresh_average_depth()
+	_update_camera(0.5)
+	_play_sfx("site_switch")
+	var geology_data := _mine_geology_data(str(site.get("geology", "balanced")))
+	status_label.text = "%s · %s · глубина %d м" % [str(site.get("name", "Шахта")), str(geology_data["name"]), int(state["max_depth"])]
+	status_timer = 3.0
+	_refresh_ui()
+	_save_game()
+
+
+func _cycle_mine_site(direction: int) -> void:
+	var sites: Array = state.get("mine_sites", [])
+	if sites.size() <= 1:
+		return
+	var current_index := _find_mine_site_index(str(state.get("active_mine_id", "mine_1")))
+	if current_index < 0:
+		current_index = 0
+	var next_index := posmod(current_index + direction, sites.size())
+	_load_mine_site(str((sites[next_index] as Dictionary).get("id", "")))
+
+
+func _mine_site_cost() -> int:
+	var site_count := (state.get("mine_sites", []) as Array).size()
+	return int(round(2500.0 * pow(1.62, float(maxi(0, site_count - 1)))))
+
+
+func _world_site_position_valid(position_3d: Vector3) -> bool:
+	if absf(position_3d.x) > 2250.0 or absf(position_3d.z) > 2250.0:
+		return false
+	var candidate := Vector2(position_3d.x, position_3d.z)
+	for site_value in state.get("mine_sites", []):
+		if not site_value is Dictionary:
+			continue
+		var site: Dictionary = site_value
+		var existing := Vector2(float(site.get("x", 0.0)), float(site.get("z", 0.0)))
+		if candidate.distance_to(existing) < 135.0:
+			return false
+	return true
+
+
+func _start_new_mine_placement() -> void:
+	var cost := _mine_site_cost()
+	if (state.get("mine_sites", []) as Array).size() >= 24:
+		status_label.text = "Достигнут лимит площадок на карте: 24."
+		status_timer = 2.5
+		return
+	if int(state["coins"]) < cost:
+		status_label.text = "Для новой шахты нужно %s монет." % _format_number(cost)
+		status_timer = 2.5
+		return
+	if mine_placement_mode:
+		mine_placement_mode = false
+		status_label.text = "Размещение новой шахты отменено."
+	else:
+		mine_placement_mode = true
+		if camera_view_mode != "surface":
+			_toggle_camera_view()
+		status_label.text = "Выбери свободное место на карте. Стоимость: %s монет." % _format_number(cost)
+	status_timer = 4.0
+	_refresh_mine_controls()
+
+
+func _create_new_mine_at(world_position: Vector3) -> void:
+	var snapped_position := Vector3(roundf(world_position.x / 4.0) * 4.0, 0.0, roundf(world_position.z / 4.0) * 4.0)
+	if not _world_site_position_valid(snapped_position):
+		status_label.text = "Это место занято или слишком близко к другой шахте. Отойди дальше."
+		status_timer = 3.0
+		return
+	var cost := _mine_site_cost()
+	if int(state["coins"]) < cost:
+		mine_placement_mode = false
+		status_label.text = "Не хватает монет для новой шахты."
+		_refresh_mine_controls()
+		return
+	var site_index := (state.get("mine_sites", []) as Array).size() + 1
+	var site_id := "mine_%d_%d" % [site_index, Time.get_ticks_msec()]
+	var site_name := "Шахта №%d" % site_index
+	var columns: Array = []
+	columns.resize(GRID_SIZE * GRID_SIZE)
+	for index in range(columns.size()):
+		columns[index] = 0
+	var new_site := _make_mine_site(site_id, site_name, snapped_position.x, snapped_position.z, columns, 0)
+	new_site["richness"] = rng.randf_range(0.92, 1.28)
+	var geology_pick: Dictionary = MINE_GEOLOGIES[rng.randi_range(1, MINE_GEOLOGIES.size() - 1)]
+	new_site["geology"] = str(geology_pick["id"])
+	var sites: Array = state.get("mine_sites", [])
+	sites.append(new_site)
+	state["mine_sites"] = sites
+	state["coins"] = int(state["coins"]) - cost
+	mine_placement_mode = false
+	_load_mine_site(site_id)
+	status_label.text = "Открыта %s: %s · добыча ×%.2f" % [str(geology_pick["name"]), site_name, float(new_site["richness"]) * float(geology_pick["coin_mult"])]
+	status_timer = 4.0
+	_play_sfx("site_create")
+	_refresh_ui()
+	_save_game()
+
+
+func _refresh_mine_controls() -> void:
+	if camera_view_button != null:
+		camera_view_button.text = "⬇ ПОД ЗЕМЛЮ" if camera_view_mode == "surface" else "⬆ ПОВЕРХНОСТЬ"
+	var sites: Array = state.get("mine_sites", [])
+	var index := _find_mine_site_index(str(state.get("active_mine_id", "mine_1")))
+	if mine_prev_button != null:
+		mine_prev_button.disabled = sites.size() <= 1
+		mine_prev_button.text = "◀ %d/%d" % [index + 1, sites.size()] if sites.size() > 1 else "◀ ШАХТА"
+	if mine_next_button != null:
+		mine_next_button.disabled = sites.size() <= 1
+		mine_next_button.text = "%d/%d ▶" % [index + 1, sites.size()] if sites.size() > 1 else "ШАХТА ▶"
+	if mine_new_button != null:
+		mine_new_button.text = "КЛИКНИ ПО КАРТЕ" if mine_placement_mode else "+ ЯМА · %s" % _format_number(_mine_site_cost())
+		mine_new_button.tooltip_text = "Создать отдельную шахту на свободной площадке"
+
+
+func _toggle_camera_view() -> void:
+	mine_placement_mode = false
+	if camera_view_mode == "surface":
+		camera_view_mode = "underground"
+		camera_pitch = 0.62
+		camera_auto_follow = true
+		camera_auto_zoom = true
+		camera_cutaway_enabled = true
+		camera_focus_world = Vector2.ZERO
+		camera_distance = maxf(26.0, float(_visual_depth_units(_deepest_column())) * 1.02 + 15.0)
+		status_label.text = "Камера опущена к капибарам."
+	else:
+		camera_view_mode = "surface"
+		camera_pitch = 0.88
+		camera_focus_depth = 0.0
+		camera_auto_follow = false
+		camera_auto_zoom = false
+		camera_cutaway_enabled = false
+		camera_distance = 72.0
+		camera_focus_world = Vector2.ZERO
+		status_label.text = "Обзор поверхности: видны шахта и постройки площадки."
+	camera_last_cutaway_edge = -1
+	_refresh_cutaway_visibility()
+	_refresh_mine_controls()
+	_play_sfx("surface_whoosh")
+	status_timer = 2.4
+
+
+func _pan_camera_by_keys(keycode: int) -> void:
+	camera_auto_follow = false
+	var move := Vector2.ZERO
+	if keycode in [KEY_W, KEY_UP]:
+		move.y -= 1.0
+	elif keycode in [KEY_S, KEY_DOWN]:
+		move.y += 1.0
+	elif keycode in [KEY_A, KEY_LEFT]:
+		move.x -= 1.0
+	elif keycode in [KEY_D, KEY_RIGHT]:
+		move.x += 1.0
+	if move == Vector2.ZERO:
+		return
+	move = move.normalized() * maxf(1.2, camera_distance * 0.075)
+	var camera_right := Vector2(cos(camera_angle), -sin(camera_angle))
+	var camera_forward := Vector2(sin(camera_angle), cos(camera_angle))
+	camera_focus_world += camera_right * move.x + camera_forward * move.y
+	camera_focus_world.x = clampf(camera_focus_world.x, -4500.0, 4500.0)
+	camera_focus_world.y = clampf(camera_focus_world.y, -4500.0, 4500.0)
+
+
 func _create_camera() -> void:
 	camera = Camera3D.new()
 	camera.name = "MineCamera"
@@ -1092,6 +1651,9 @@ func _gem_chance() -> float:
 	chance += 0.02 * float(_skill_level("treasure"))
 	chance += 0.01 * float(_base_level("laboratory"))
 	chance += 0.015 * float(_forge_level("lucky_compass"))
+	var active_site := _get_active_mine()
+	var geology := _mine_geology_data(str(active_site.get("geology", "balanced")))
+	chance += float(geology.get("gem_bonus", 0.0))
 	return minf(0.75, chance * _relic_bonus("luck"))
 
 func _is_giant() -> bool:
@@ -1524,10 +2086,18 @@ func _make_sfx(frequency: float, duration: float, noise_amount: float) -> AudioS
 		var t := float(i) / float(sample_rate)
 		var progress := t / duration
 		var envelope := pow(maxf(0.0, 1.0 - progress), 2.5)
-		var glide := frequency * (1.0 + 0.12 * sin(PI * progress))
-		var tone := sin(TAU * glide * t) + 0.22 * sin(TAU * glide * 2.02 * t)
+		var pitch_curve := lerpf(1.38, 0.58, progress) if noise_amount > 0.35 else (1.0 + 0.10 * sin(PI * progress))
+		var glide := frequency * pitch_curve
+		var tone := sin(TAU * glide * t)
+		var harmonic := sin(TAU * glide * 2.015 * t + 0.12) * 0.24
+		var upper_harmonic := sin(TAU * glide * 3.97 * t) * 0.075
+		var detuned := sin(TAU * glide * 1.007 * t) * 0.08
 		var soft_noise := sin(TAU * 1193.0 * t) * sin(TAU * 1739.0 * t)
-		var value := (tone * (1.0 - noise_amount * 0.32) + soft_noise * noise_amount) * envelope * 0.24
+		var grit := sin(TAU * (frequency * 0.37 + 37.0) * t) * soft_noise
+		var transient := exp(-progress * 75.0) * sin(TAU * glide * 0.5 * t)
+		var value := (tone + harmonic + upper_harmonic + detuned + transient * 0.22) * (1.0 - noise_amount * 0.48)
+		value += (soft_noise * 0.72 + grit * 0.45) * noise_amount
+		value *= envelope * 0.22
 		pcm.encode_s16(i * 2, int(clampf(value, -0.90, 0.90) * 32767.0))
 	var stream := AudioStreamWAV.new()
 	stream.format = AudioStreamWAV.FORMAT_16_BITS
@@ -1546,7 +2116,13 @@ func _create_sfx_library() -> void:
 		"coin": _make_sfx(1180.0, 0.11, 0.03),
 		"explosion": _make_sfx(92.0, 0.30, 0.58),
 		"enemy_hit": _make_sfx(185.0, 0.10, 0.42),
-		"enemy_attack": _make_sfx(118.0, 0.16, 0.55)
+		"enemy_attack": _make_sfx(118.0, 0.16, 0.55),
+		"enemy_down": _make_sfx(78.0, 0.36, 0.72),
+		"capybara_battle": _make_sfx(660.0, 0.12, 0.15),
+		"site_switch": _make_sfx(420.0, 0.20, 0.22),
+		"site_create": _make_sfx(880.0, 0.34, 0.30),
+		"surface_whoosh": _make_sfx(260.0, 0.27, 0.62),
+		"block_shatter": _make_sfx(340.0, 0.20, 0.66)
 	}
 	sfx_players.clear()
 	for index in range(6):
@@ -1772,6 +2348,22 @@ func _create_ui() -> void:
 	reset_button.pressed.connect(_confirm_reset)
 	action_row.add_child(reset_button)
 	ui_buttons["reset"] = reset_button
+	camera_view_button = _make_button("⬆ ПОВЕРХНОСТЬ", true)
+	camera_view_button.pressed.connect(_toggle_camera_view)
+	action_row.add_child(camera_view_button)
+	mine_prev_button = _make_button("◀ ШАХТА", true)
+	mine_prev_button.pressed.connect(_cycle_mine_site.bind(-1))
+	action_row.add_child(mine_prev_button)
+	mine_next_button = _make_button("ШАХТА ▶", true)
+	mine_next_button.pressed.connect(_cycle_mine_site.bind(1))
+	action_row.add_child(mine_next_button)
+	mine_new_button = _make_button("+ НОВАЯ ЯМА", true)
+	mine_new_button.pressed.connect(_start_new_mine_placement)
+	action_row.add_child(mine_new_button)
+	ui_buttons["view"] = camera_view_button
+	ui_buttons["mine_prev"] = mine_prev_button
+	ui_buttons["mine_next"] = mine_next_button
+	ui_buttons["mine_new"] = mine_new_button
 
 	status_label = Label.new()
 	status_label.text = "Кликай по блокам, чтобы отправить капибару добывать!"
@@ -2180,10 +2772,11 @@ func _refresh_ui() -> void:
 	if ui_buttons.has("giant") and ui_buttons.has("fever") and ui_buttons.has("rebirth"):
 		ui_buttons["giant"].disabled = _skill_level("giant") <= 0 or _is_giant() or float(state["giant_cd"]) > 0.0
 		ui_buttons["fever"].disabled = _skill_level("fever") <= 0 or _is_fever() or float(state["fever_cd"]) > 0.0
-		ui_buttons["rebirth"].disabled = int(state["max_depth"]) < REBIRTH_DEPTH or int(state["gems"]) < _rebirth_cost()
+		ui_buttons["rebirth"].disabled = _global_max_depth() < REBIRTH_DEPTH or int(state["gems"]) < _rebirth_cost()
 		ui_buttons["giant"].text = "🦫 %.0f С" % float(state["giant_time"]) if _is_giant() else ("🦫 %.0f С" % float(state["giant_cd"]) if float(state["giant_cd"]) > 0.0 else "🦫 ГИГАНТ")
 		ui_buttons["fever"].text = "🤑 %.0f С" % float(state["fever_time"]) if _is_fever() else ("🤑 %.0f С" % float(state["fever_cd"]) if float(state["fever_cd"]) > 0.0 else "🤑 ЛИХОРАДКА")
 		ui_buttons["rebirth"].text = "♻️ РЕБЁРС · %d 💎" % _rebirth_cost()
+	_refresh_mine_controls()
 
 
 func _format_number(value: int) -> String:
@@ -2242,11 +2835,11 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		elif mouse_event.button_index == MOUSE_BUTTON_WHEEL_UP and mouse_event.pressed:
 			camera_auto_zoom = false
-			camera_distance = clampf(camera_distance - 1.6, 10.0, 55.0)
+			camera_distance = clampf(camera_distance - 1.6, 10.0, 180.0)
 			get_viewport().set_input_as_handled()
 		elif mouse_event.button_index == MOUSE_BUTTON_WHEEL_DOWN and mouse_event.pressed:
 			camera_auto_zoom = false
-			camera_distance = clampf(camera_distance + 1.6, 10.0, 55.0)
+			camera_distance = clampf(camera_distance + 1.6, 10.0, 180.0)
 			get_viewport().set_input_as_handled()
 		elif mouse_event.button_index == MOUSE_BUTTON_LEFT and mouse_event.pressed:
 			if _is_over_ui(mouse_event.position):
@@ -2261,11 +2854,19 @@ func _input(event: InputEvent) -> void:
 			last_mouse = motion.position
 		elif camera_pan_dragging:
 			camera_auto_follow = false
-			camera_focus_depth = clampf(
-				camera_focus_depth + delta_mouse.y * camera_distance * 0.0024,
-				-2.0,
-				float(_visual_depth_units(_deepest_column())) + 6.0
-			)
+			var pan_scale := camera_distance * 0.0022
+			var camera_right := Vector3(cos(camera_angle), 0.0, -sin(camera_angle))
+			var camera_forward := Vector3(sin(camera_angle), 0.0, cos(camera_angle))
+			var world_pan := -camera_right * delta_mouse.x * pan_scale + camera_forward * delta_mouse.y * pan_scale
+			camera_focus_world += Vector2(world_pan.x, world_pan.z)
+			camera_focus_world.x = clampf(camera_focus_world.x, -4500.0, 4500.0)
+			camera_focus_world.y = clampf(camera_focus_world.y, -4500.0, 4500.0)
+			if camera_view_mode == "underground":
+				camera_focus_depth = clampf(
+					camera_focus_depth + delta_mouse.y * camera_distance * 0.0024,
+					-2.0,
+					float(_visual_depth_units(_deepest_column())) + 6.0
+				)
 			last_mouse = motion.position
 	elif event is InputEventKey and event.pressed and not event.echo:
 		var key_event := event as InputEventKey
@@ -2281,8 +2882,23 @@ func _input(event: InputEvent) -> void:
 			camera_focus_depth = minf(float(_visual_depth_units(_deepest_column())) + 6.0, camera_focus_depth + 1.5)
 			get_viewport().set_input_as_handled()
 		elif key_event.keycode == KEY_HOME:
+			camera_view_mode = "underground"
+			camera_focus_world = Vector2.ZERO
 			camera_auto_follow = true
 			camera_auto_zoom = true
+			camera_cutaway_enabled = true
+			camera_last_cutaway_edge = -1
+			_refresh_cutaway_visibility()
+			_refresh_mine_controls()
+			get_viewport().set_input_as_handled()
+		elif key_event.keycode == KEY_V:
+			_toggle_camera_view()
+			get_viewport().set_input_as_handled()
+		elif key_event.keycode == KEY_N:
+			_start_new_mine_placement()
+			get_viewport().set_input_as_handled()
+		elif key_event.keycode == KEY_TAB:
+			_cycle_mine_site(1)
 			get_viewport().set_input_as_handled()
 		elif key_event.keycode == KEY_C:
 			camera_cutaway_enabled = not camera_cutaway_enabled
@@ -2292,7 +2908,10 @@ func _input(event: InputEvent) -> void:
 			status_timer = 2.0
 			get_viewport().set_input_as_handled()
 		elif key_event.keycode in [KEY_W, KEY_UP, KEY_S, KEY_DOWN, KEY_A, KEY_LEFT, KEY_D, KEY_RIGHT]:
-			_move_target_by_key(key_event.keycode)
+			if key_event.shift_pressed:
+				_pan_camera_by_keys(key_event.keycode)
+			else:
+				_move_target_by_key(key_event.keycode)
 			get_viewport().set_input_as_handled()
 
 func _is_over_ui(position: Vector2) -> bool:
@@ -2320,12 +2939,16 @@ func _move_target_by_key(keycode: int) -> void:
 func _handle_world_click(mouse_position: Vector2) -> void:
 	var ray_origin := camera.project_ray_origin(mouse_position)
 	var ray_direction := camera.project_ray_normal(mouse_position)
-	var query := PhysicsRayQueryParameters3D.create(ray_origin, ray_origin + ray_direction * 400.0)
+	var query := PhysicsRayQueryParameters3D.create(ray_origin, ray_origin + ray_direction * 900.0)
 	query.collide_with_areas = true
+	query.collision_mask = 0xFFFFFFFF
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty():
 		return
 	var collider: Object = hit["collider"]
+	if collider is Node and (collider as Node).has_meta("mine_site_id"):
+		_load_mine_site(str((collider as Node).get_meta("mine_site_id")))
+		return
 	if collider is Node and (collider as Node).has_meta("secret_room_id"):
 		_open_secret_room(int((collider as Node).get_meta("secret_room_id")))
 	elif collider is Node and (collider as Node).has_meta("enemy_id"):
@@ -2335,6 +2958,20 @@ func _handle_world_click(mouse_position: Vector2) -> void:
 		var z := int((collider as Node).get_meta("block_z"))
 		if x >= DIG_MIN and x <= DIG_MAX and z >= DIG_MIN and z <= DIG_MAX:
 			_select_target(x, z, true)
+	elif collider is Node and (collider as Node).has_meta("world_map_ground"):
+		var world_position: Vector3 = hit["position"]
+		if mine_placement_mode:
+			_create_new_mine_at(world_position)
+		else:
+			camera_auto_follow = false
+			camera_auto_zoom = false
+			camera_view_mode = "surface"
+			camera_focus_depth = 0.0
+			camera_focus_world = Vector2(
+				world_position.x - world_root.position.x,
+				world_position.z - world_root.position.z
+			)
+			_refresh_mine_controls()
 
 
 func _mine_random_column() -> void:
@@ -2446,7 +3083,12 @@ func _update_player(delta: float) -> void:
 		var activity := 0.75 if is_player_mining else 0.05
 		player_arm.rotation.z = -0.48 + sin(Time.get_ticks_msec() * 0.014) * activity
 	if is_instance_valid(player_body):
-		player_body.position.y = 0.58 + (0.05 * sin(Time.get_ticks_msec() * 0.01) if is_player_mining else 0.0)
+		var player_time := Time.get_ticks_msec() * 0.001
+		player_body.position.y = 0.58 + (0.05 * sin(player_time * 10.0) if is_player_mining else 0.022 * sin(player_time * 2.1))
+		player_body.rotation.z = -0.08 * sin(player_time * 10.0) if is_player_mining else 0.0
+	for child in player.get_children():
+		if child is MeshInstance3D and str(child.name) == "Leg":
+			(child as MeshInstance3D).rotation.z = sin(Time.get_ticks_msec() * 0.012 + float(child.get_index())) * (0.24 if is_player_moving or is_player_mining else 0.02)
 
 
 func _create_secret_room_node(room: Dictionary) -> void:
@@ -2616,10 +3258,234 @@ func _spawn_block_burst(position_3d: Vector3, tint: Color, strength: float = 1.0
 	burst.mesh = chunk_mesh
 	burst.position = position_3d
 	world_root.add_child(burst)
-	get_tree().create_timer(burst.lifetime + 0.2).timeout.connect(func() -> void:
-		if is_instance_valid(burst):
-			burst.queue_free()
-		block_burst_count = maxi(0, block_burst_count - 1)
+	var cleanup_timer := Timer.new()
+	cleanup_timer.one_shot = true
+	cleanup_timer.wait_time = burst.lifetime + 0.2
+	cleanup_timer.timeout.connect(_cleanup_block_burst.bind(burst))
+	burst.add_child(cleanup_timer)
+	cleanup_timer.start()
+
+
+func _cleanup_block_burst(burst: CPUParticles3D) -> void:
+	if is_instance_valid(burst):
+		burst.queue_free()
+	block_burst_count = maxi(0, block_burst_count - 1)
+
+
+func _cleanup_block_fragment(piece: MeshInstance3D) -> void:
+	if is_instance_valid(piece):
+		piece.queue_free()
+	block_fragment_count = maxi(0, block_fragment_count - 1)
+
+
+func _cleanup_explosion_effect(effect_root: Node3D) -> void:
+	if is_instance_valid(effect_root):
+		effect_root.queue_free()
+	explosion_effect_count = maxi(0, explosion_effect_count - 1)
+
+
+func _cleanup_combat_sparks(sparks: CPUParticles3D) -> void:
+	if is_instance_valid(sparks):
+		sparks.queue_free()
+	combat_spark_count = maxi(0, combat_spark_count - 1)
+
+
+func _spawn_block_fragments(position_3d: Vector3, tint: Color, strength: float = 1.0) -> void:
+	if not is_instance_valid(world_root) or block_fragment_count >= 42:
+		return
+	var fragment_total := mini(6, 42 - block_fragment_count)
+	var fragment_material := _material(tint.lightened(0.06), 0.88)
+	for fragment_index in range(fragment_total):
+		block_fragment_count += 1
+		var piece := MeshInstance3D.new()
+		piece.name = "FlyingVoxelFragment"
+		var piece_mesh := BoxMesh.new()
+		piece_mesh.size = Vector3(
+			rng.randf_range(0.10, 0.23),
+			rng.randf_range(0.10, 0.23),
+			rng.randf_range(0.10, 0.23)
+		)
+		piece.mesh = piece_mesh
+		piece.material_override = fragment_material
+		var direction := Vector3(rng.randf_range(-1.0, 1.0), rng.randf_range(0.45, 1.35), rng.randf_range(-1.0, 1.0)).normalized()
+		piece.position = position_3d + direction * 0.22
+		world_root.add_child(piece)
+		var distance := rng.randf_range(0.55, 1.45) * strength
+		var landing := piece.position + direction * distance + Vector3(0.0, -rng.randf_range(0.12, 0.55), 0.0)
+		var spin := Vector3(rng.randf_range(-5.0, 5.0), rng.randf_range(-7.0, 7.0), rng.randf_range(-5.0, 5.0))
+		var tween := get_tree().create_tween()
+		tween.set_parallel(true)
+		tween.tween_property(piece, "position", landing, 0.46).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.tween_property(piece, "rotation", spin, 0.46).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tween.tween_property(piece, "scale", Vector3.ONE * 0.02, 0.46).set_delay(0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+		var cleanup_timer := Timer.new()
+		cleanup_timer.one_shot = true
+		cleanup_timer.wait_time = 0.72
+		cleanup_timer.timeout.connect(_cleanup_block_fragment.bind(piece))
+		piece.add_child(cleanup_timer)
+		cleanup_timer.start()
+
+
+func _set_effect_material_alpha(alpha: float, target_material: StandardMaterial3D) -> void:
+	var tint := target_material.albedo_color
+	tint.a = clampf(alpha, 0.0, 1.0)
+	target_material.albedo_color = tint
+
+
+func _spawn_explosion_effect(position_3d: Vector3, radius: float = 3.2, tint: Color = Color("#ff9d42")) -> void:
+	_trigger_camera_shake(0.18, 0.24)
+	if not is_instance_valid(world_root) or explosion_effect_count >= 6:
+		return
+	explosion_effect_count += 1
+	var effect_root := Node3D.new()
+	effect_root.name = "DynamiteBlastEffect"
+	effect_root.position = position_3d
+	world_root.add_child(effect_root)
+	var glow_material := StandardMaterial3D.new()
+	glow_material.albedo_color = Color(tint.r, tint.g, tint.b, 0.82)
+	glow_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glow_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glow_material.emission_enabled = true
+	glow_material.emission = tint
+	glow_material.emission_energy_multiplier = 2.4
+	var flash := MeshInstance3D.new()
+	flash.name = "BlastFlash"
+	var flash_mesh := SphereMesh.new()
+	flash_mesh.radius = 0.52
+	flash_mesh.height = 1.04
+	flash_mesh.radial_segments = 12
+	flash_mesh.rings = 6
+	flash.mesh = flash_mesh
+	flash.material_override = glow_material
+	flash.position.y = 0.75
+	effect_root.add_child(flash)
+	var wave_material := StandardMaterial3D.new()
+	wave_material.albedo_color = Color(1.0, 0.78, 0.40, 0.85)
+	wave_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	wave_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	wave_material.emission_enabled = true
+	wave_material.emission = tint.lightened(0.3)
+	wave_material.emission_energy_multiplier = 1.4
+	var wave := MeshInstance3D.new()
+	wave.name = "ShockwaveRing"
+	var wave_mesh := CylinderMesh.new()
+	wave_mesh.top_radius = 0.12
+	wave_mesh.bottom_radius = 0.12
+	wave_mesh.height = 0.075
+	wave_mesh.radial_segments = 24
+	wave.mesh = wave_mesh
+	wave.material_override = wave_material
+	wave.position.y = 0.10
+	effect_root.add_child(wave)
+	var flash_light := OmniLight3D.new()
+	flash_light.position.y = 0.8
+	flash_light.light_color = tint
+	flash_light.light_energy = 3.6
+	flash_light.omni_range = radius * 2.1
+	effect_root.add_child(flash_light)
+	var particles := CPUParticles3D.new()
+	particles.name = "ExplosionSparks"
+	particles.amount = 42
+	particles.lifetime = 0.72
+	particles.one_shot = true
+	particles.explosiveness = 1.0
+	particles.emitting = true
+	particles.direction = Vector3.UP
+	particles.spread = 180.0
+	particles.initial_velocity_min = 2.4
+	particles.initial_velocity_max = 7.2
+	particles.gravity = Vector3(0.0, -10.0, 0.0)
+	particles.damping_min = 0.5
+	particles.damping_max = 1.6
+	particles.scale_amount_min = 0.12
+	particles.scale_amount_max = 0.34
+	var spark_mesh := BoxMesh.new()
+	spark_mesh.size = Vector3(0.10, 0.10, 0.10)
+	var spark_material := StandardMaterial3D.new()
+	spark_material.albedo_color = tint.lightened(0.28)
+	spark_material.emission_enabled = true
+	spark_material.emission = tint
+	spark_material.emission_energy_multiplier = 2.0
+	spark_mesh.material = spark_material
+	particles.mesh = spark_mesh
+	effect_root.add_child(particles)
+	var tween := get_tree().create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(flash, "scale", Vector3.ONE * radius, 0.30).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_method(_set_effect_material_alpha.bind(glow_material), 0.82, 0.0, 0.34)
+	tween.tween_property(wave, "scale", Vector3(radius * 1.55, 1.0, radius * 1.55), 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_method(_set_effect_material_alpha.bind(wave_material), 0.85, 0.0, 0.42)
+	tween.tween_property(flash_light, "light_energy", 0.0, 0.32)
+	var cleanup_timer := Timer.new()
+	cleanup_timer.one_shot = true
+	cleanup_timer.wait_time = 0.96
+	cleanup_timer.timeout.connect(_cleanup_explosion_effect.bind(effect_root))
+	effect_root.add_child(cleanup_timer)
+	cleanup_timer.start()
+
+
+func _spawn_enemy_hit_sparks(position_3d: Vector3, tint: Color = Color("#ffe2ac")) -> void:
+	if not is_instance_valid(world_root) or combat_spark_count >= 10:
+		return
+	combat_spark_count += 1
+	var sparks := CPUParticles3D.new()
+	sparks.name = "CombatHitSparks"
+	sparks.amount = 10
+	sparks.lifetime = 0.28
+	sparks.one_shot = true
+	sparks.explosiveness = 1.0
+	sparks.emitting = true
+	sparks.direction = Vector3.UP
+	sparks.spread = 180.0
+	sparks.initial_velocity_min = 1.0
+	sparks.initial_velocity_max = 3.0
+	sparks.gravity = Vector3(0.0, -6.0, 0.0)
+	sparks.scale_amount_min = 0.05
+	sparks.scale_amount_max = 0.12
+	var spark_mesh := BoxMesh.new()
+	spark_mesh.size = Vector3.ONE * 0.07
+	var spark_material := StandardMaterial3D.new()
+	spark_material.albedo_color = tint
+	spark_material.emission_enabled = true
+	spark_material.emission = tint
+	spark_material.emission_energy_multiplier = 1.6
+	spark_mesh.material = spark_material
+	sparks.mesh = spark_mesh
+	sparks.position = position_3d
+	world_root.add_child(sparks)
+	var cleanup_timer := Timer.new()
+	cleanup_timer.one_shot = true
+	cleanup_timer.wait_time = 0.42
+	cleanup_timer.timeout.connect(_cleanup_combat_sparks.bind(sparks))
+	sparks.add_child(cleanup_timer)
+	cleanup_timer.start()
+
+
+func _animate_enemy_death(enemy: Dictionary) -> void:
+	var node := enemy.get("node") as Node3D
+	var visual := enemy.get("visual") as Node3D
+	if not is_instance_valid(node):
+		return
+	for child in node.get_children():
+		if child is CollisionShape3D:
+			(child as CollisionShape3D).disabled = true
+	node.collision_layer = 0
+	node.collision_mask = 0
+	var side := -1.0 if rng.randf() < 0.5 else 1.0
+	if is_instance_valid(visual):
+		_spawn_enemy_hit_sparks(node.position + Vector3(0.0, 0.8, 0.0), Color("#ffbf7b"))
+	var fall := node.create_tween()
+	fall.set_parallel(true)
+	fall.tween_property(node, "rotation:z", side * rng.randf_range(1.05, 1.42), 0.34).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	fall.tween_property(node, "position:y", node.position.y - 0.62, 0.40).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	if is_instance_valid(visual):
+		fall.tween_property(visual, "scale", (enemy.get("base_scale", visual.scale) as Vector3) * 0.82, 0.34).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	fall.set_parallel(false)
+	fall.tween_interval(0.12)
+	fall.tween_property(node, "scale", Vector3.ONE * 0.06, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	fall.tween_callback(func() -> void:
+		if is_instance_valid(node):
+			node.queue_free()
 	)
 
 
@@ -2627,7 +3493,8 @@ func _break_block(key: Vector3i, block: Dictionary) -> void:
 	var node: Node3D = block["node"]
 	var break_position := Vector3(_grid_to_world(key.x), -_visual_depth_units(key.y) * LAYER_HEIGHT, _grid_to_world(key.z))
 	_spawn_block_burst(break_position, _block_color(block), 1.0)
-	_play_sfx("block_break")
+	_spawn_block_fragments(break_position, _block_color(block), 1.0)
+	_play_sfx("block_shatter")
 	if is_instance_valid(node):
 		node.queue_free()
 	blocks.erase(key)
@@ -2639,7 +3506,10 @@ func _break_block(key: Vector3i, block: Dictionary) -> void:
 		_refresh_block_node(key + direction)
 	var new_key := Vector3i(key.x, new_depth, key.z)
 	_refresh_block_node(new_key)
-	var reward := int(ceil(float(block["max_hp"]) * 0.28 * _coin_multiplier()))
+	var active_site := _get_active_mine()
+	var site_richness := clampf(float(active_site.get("richness", 1.0)), 0.75, 1.5)
+	var geology_data := _mine_geology_data(str(active_site.get("geology", "balanced")))
+	var reward := int(ceil(float(block["max_hp"]) * 0.28 * _coin_multiplier() * site_richness * float(geology_data.get("coin_mult", 1.0))))
 	var coin_count := 1 + int(rng.randf() < 0.4) + int(rng.randf() < 0.2)
 	for i in range(coin_count):
 		_spawn_drop(Vector3(_grid_to_world(key.x), -_visual_depth_units(key.y) * LAYER_HEIGHT, _grid_to_world(key.z)), max(1, int(round(float(reward) / float(coin_count)))), false)
@@ -2656,6 +3526,7 @@ func _break_block(key: Vector3i, block: Dictionary) -> void:
 	if new_depth > int(state["max_depth"]):
 		var old_biome := _biome_index(int(state["max_depth"]))
 		state["max_depth"] = new_depth
+		state["global_max_depth"] = maxi(int(state.get("global_max_depth", 0)), new_depth)
 		var next_secret_depth := int(state.get("secret_room_next_depth", 30))
 		var spawned_secret_room := false
 		while new_depth >= next_secret_depth:
@@ -2868,8 +3739,11 @@ func _update_workers(delta: float) -> void:
 		var trait_damage := float(worker_traits.get("damage_mult", 1.0))
 		var arm: Node3D = worker["arm"]
 		worker["phase"] = float(worker["phase"]) + delta * (float(worker_type["rate"]) * trait_rate * 8.0 if is_working else 4.0)
+		worker["attack_anim"] = maxf(0.0, float(worker.get("attack_anim", 0.0)) - delta)
 		if is_instance_valid(arm):
-			arm.rotation.z = -0.45 + sin(float(worker["phase"])) * (0.7 if is_working else 0.06)
+			var swing := sin(float(worker["phase"])) * (0.7 if is_working else 0.06)
+			var attack_weight := clampf(float(worker["attack_anim"]) / 0.28, 0.0, 1.0)
+			arm.rotation.z = -0.45 + swing - attack_weight * 0.95
 		if is_working:
 			worker["timer"] = float(worker["timer"]) + delta * _speed_multiplier() * float(worker_type["rate"]) * trait_rate
 			var interval := maxf(0.18, 0.92 / _speed_multiplier())
@@ -2931,6 +3805,8 @@ func _area_damage(cx: int, cz: int, damage: float) -> void:
 				_damage_block(Vector3i(x, int(block["depth"]), z), damage, true)
 	var blast_position := Vector3(_grid_to_world(cx), _floor_y(cx, cz) + 0.24, _grid_to_world(cz))
 	_spawn_block_burst(blast_position, Color("#f2b070"), 1.45)
+	_spawn_block_fragments(blast_position, Color("#d38b53"), 1.3)
+	_spawn_explosion_effect(blast_position, 3.2 + 0.15 * float(_skill_level("blast")), Color("#ff9a44"))
 	_play_sfx("explosion")
 
 
@@ -3296,11 +4172,29 @@ func _update_animations() -> void:
 	var time := Time.get_ticks_msec() * 0.001
 	for worker in workers:
 		var node: Node3D = worker["node"]
-		if is_instance_valid(node):
-			var moving := Vector2(node.position.x, node.position.z).distance_to(Vector2(_grid_to_world(int(worker["target"].x)) if int(worker["target"].x) >= 0 else node.position.x, _grid_to_world(int(worker["target"].y)) if int(worker["target"].y) >= 0 else node.position.z)) > 0.2
-			var body: MeshInstance3D = node.get_meta("body") as MeshInstance3D
-			if is_instance_valid(body):
-				body.position.y = 0.58 + 0.035 * sin(time * (7.0 if moving else 2.2) + float(worker["phase"]))
+		if not is_instance_valid(node):
+			continue
+		var downed := float(worker.get("downed_timer", 0.0)) > 0.0
+		var target_cell_value: Vector2i = worker.get("target", Vector2i(-1, -1))
+		var moving := false
+		if target_cell_value.x >= DIG_MIN and target_cell_value.x <= DIG_MAX and target_cell_value.y >= DIG_MIN and target_cell_value.y <= DIG_MAX:
+			var target_pos := _floor_position(target_cell_value.x, target_cell_value.y)
+			moving = Vector2(node.position.x, node.position.z).distance_to(Vector2(target_pos.x, target_pos.z)) > 0.2
+		var body: MeshInstance3D = node.get_meta("body") as MeshInstance3D
+		var phase := float(worker.get("phase", 0.0))
+		var attack_weight := clampf(float(worker.get("attack_anim", 0.0)) / 0.28, 0.0, 1.0)
+		if is_instance_valid(body) and not downed:
+			body.position.y = 0.58 + 0.035 * sin(time * (7.0 if moving else 2.2) + phase) + attack_weight * 0.05
+			body.rotation.z = sin(time * (8.0 if moving else 2.4) + phase) * (0.035 if moving else 0.012) - attack_weight * 0.12
+		var leg_index := 0
+		for child in node.get_children():
+			if child is MeshInstance3D and str(child.name) == "Leg":
+				var leg := child as MeshInstance3D
+				if downed:
+					leg.rotation.z = 0.0
+				else:
+					leg.rotation.z = sin(time * 10.0 + phase + float(leg_index % 2) * PI) * (0.34 if moving else (0.12 if attack_weight > 0.0 else 0.025))
+				leg_index += 1
 
 
 func _update_spawning(delta: float) -> void:
@@ -3405,7 +4299,8 @@ func _spawn_enemy(force_boss: bool = false, spawn_cell: Vector2i = Vector2i(-1, 
 	)
 	body.position = spawn_position
 
-	var max_hp := int(spec["hp"]) + int(depth * float(spec["hp_depth"]))
+	var active_geology := _mine_geology_data(str(_get_active_mine().get("geology", "balanced")))
+	var max_hp := int(round((int(spec["hp"]) + int(depth * float(spec["hp_depth"]))) * float(active_geology.get("enemy_hp_mult", 1.0))))
 	var nameplate := Label3D.new()
 	nameplate.name = "EnemyNameplate"
 	nameplate.text = "%s  ·  %d / %d HP" % [str(spec["name"]), max_hp, max_hp]
@@ -3439,6 +4334,8 @@ func _spawn_enemy(force_boss: bool = false, spawn_cell: Vector2i = Vector2i(-1, 
 		"damage_scale": float(spec["damage_scale"]),
 		"boss": is_boss,
 		"phase": rng.randf_range(0.0, TAU),
+		"hit_timer": 0.0,
+		"attack_anim": 0.0,
 		"charge_time": 0.0,
 		"charge_cd": rng.randf_range(1.5, 4.5),
 		"collision_radius": hit_shape.radius,
@@ -3508,6 +4405,8 @@ func _update_enemies(delta: float) -> void:
 			node.position.x = clampf(next.x, -pit_limit, pit_limit)
 			node.position.z = clampf(next.y, -pit_limit, pit_limit)
 
+		enemy["hit_timer"] = maxf(0.0, float(enemy.get("hit_timer", 0.0)) - delta)
+		enemy["attack_anim"] = maxf(0.0, float(enemy.get("attack_anim", 0.0)) - delta)
 		var phase_time := Time.get_ticks_msec() * 0.006 + float(enemy["phase"])
 		var bob := 0.045 * sin(phase_time)
 		var floor_y := _floor_y_from_position(node.position.x, node.position.z)
@@ -3521,19 +4420,22 @@ func _update_enemies(delta: float) -> void:
 		var visual := enemy.get("visual") as Node3D
 		var base_scale: Vector3 = enemy["base_scale"]
 		if is_instance_valid(visual):
+			var hit_weight := clampf(float(enemy["hit_timer"]) / 0.22, 0.0, 1.0)
+			var attack_weight := clampf(float(enemy["attack_anim"]) / 0.42, 0.0, 1.0)
 			if str(enemy["type"]).begins_with("slime"):
 				var squash := 0.045 * sin(phase_time * 1.7)
-				visual.scale = Vector3(base_scale.x * (1.0 + squash * 0.45), base_scale.y * (1.0 - squash), base_scale.z * (1.0 + squash * 0.45))
+				visual.scale = Vector3(base_scale.x * (1.0 + squash * 0.45 + hit_weight * 0.18), base_scale.y * (1.0 - squash - hit_weight * 0.22), base_scale.z * (1.0 + squash * 0.45 + hit_weight * 0.18))
 			elif float(enemy["float"]) > 0.2:
-				visual.scale = base_scale
-				visual.rotation.z = 0.035 * sin(phase_time * 0.75)
+				visual.scale = base_scale * (1.0 + attack_weight * 0.08 - hit_weight * 0.08)
+				visual.rotation.z = 0.035 * sin(phase_time * 0.75) + hit_weight * 0.12
 			else:
-				visual.scale = base_scale
-				visual.rotation.z = 0.0
+				visual.scale = base_scale * Vector3(1.0 + attack_weight * 0.12 - hit_weight * 0.10, 1.0 - attack_weight * 0.12 + hit_weight * 0.16, 1.0 + attack_weight * 0.12 - hit_weight * 0.10)
+				visual.rotation.z = -attack_weight * 0.16 + hit_weight * 0.14
 
 		enemy["attack_timer"] = maxf(0.0, float(enemy.get("attack_timer", 0.8)) - delta)
 		var remaining := Vector2(node.position.x, node.position.z).distance_to(destination)
 		if remaining <= attack_range + 0.15 and float(enemy["attack_timer"]) <= 0.0:
+			enemy["attack_anim"] = 0.42
 			_resolve_enemy_attack(enemy, target_info)
 			enemy["attack_timer"] = 0.90 if bool(enemy["boss"]) else (1.45 if attack_type == "ranged" else 1.10)
 		enemies[index] = enemy
@@ -3602,6 +4504,11 @@ func _damage_worker(worker_index: int, amount: float, source_name: String = "В�
 	if hp <= 0.0:
 		var infirmary_level := _base_level("infirmary")
 		worker["downed_timer"] = maxf(5.0, 12.0 - float(infirmary_level) * 0.55)
+		var worker_node := worker.get("node") as Node3D
+		if is_instance_valid(worker_node):
+			var tumble := get_tree().create_tween()
+			tumble.tween_property(worker_node, "rotation:z", -1.18 if rng.randf() < 0.5 else 1.18, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			worker_node.position += Vector3(rng.randf_range(-0.22, 0.22), 0.0, rng.randf_range(-0.22, 0.22))
 		worker["target"] = Vector2i(-1, -1)
 		if is_instance_valid(hp_label):
 			hp_label.text = "ОГЛУШЁН"
@@ -3676,9 +4583,11 @@ func _update_capybara_combat(delta: float) -> void:
 				"bomber", "dyn":
 					damage *= 1.25
 			_damage_enemy(nearest_id, maxi(1, int(round(damage))))
+			worker["attack_anim"] = 0.28
 			var arm := worker.get("arm") as Node3D
 			if is_instance_valid(arm):
-				arm.rotation.z = -1.2
+				arm.rotation.z = -1.5
+			_play_sfx("capybara_battle")
 			combat_timer = maxf(0.55, 1.20 / maxf(0.5, float(worker_type["rate"])))
 		worker["combat_timer"] = combat_timer
 		workers[worker_index] = worker
@@ -3692,22 +4601,26 @@ func _damage_enemy(enemy_id: int, damage: int) -> void:
 		var scaled_damage := maxi(1, int(round(float(damage) * float(enemy["damage_scale"]))))
 		_play_sfx("enemy_hit")
 		enemy["hp"] = int(enemy["hp"]) - scaled_damage
+		enemy["hit_timer"] = 0.22
+		var hit_node := enemy.get("node") as Node3D
+		if is_instance_valid(hit_node):
+			_spawn_enemy_hit_sparks(hit_node.position + Vector3(0.0, 0.75, 0.0), Color("#ffe3a6"))
 		var label: Label3D = enemy["label"]
 		if is_instance_valid(label):
 			label.text = "%s  ·  %d / %d HP" % [str(enemy["name"]), maxi(0, int(enemy["hp"])), int(enemy["max_hp"])]
 		if int(enemy["hp"]) <= 0:
-			var node: Node3D = enemy["node"]
 			var reward := int(enemy["reward"])
-			if is_instance_valid(node):
-				node.queue_free()
+			_animate_enemy_death(enemy)
 			state["coins"] = int(state["coins"]) + reward
+			_play_sfx("enemy_down")
 			if bool(enemy["boss"]):
 				state["gems"] = int(state["gems"]) + 2
 				status_label.text = "БОСС %s повержен! +%s монет и 2 самоцвета!" % [str(enemy["name"]), _format_number(reward)]
 			else:
-				status_label.text = "%s побеждён! +%s монет" % [str(enemy["name"]), _format_number(reward)]
+				status_label.text = "%s повержен! +%s монет" % [str(enemy["name"]), _format_number(reward)]
 			enemies.remove_at(index)
 		else:
+			enemies[index] = enemy
 			status_label.text = "%s получает %d урона! Осталось %d / %d HP" % [
 				str(enemy["name"]), scaled_damage, int(enemy["hp"]), int(enemy["max_hp"])
 			]
@@ -3751,22 +4664,33 @@ func _refresh_cutaway_visibility() -> void:
 				(child as CollisionShape3D).disabled = hidden
 
 
+func _trigger_camera_shake(strength: float = 0.16, duration: float = 0.24) -> void:
+	camera_shake_strength = maxf(camera_shake_strength, strength)
+	camera_shake_time = maxf(camera_shake_time, duration)
+
+
 func _update_camera(delta: float) -> void:
 	if not is_instance_valid(camera):
 		return
 	var deepest_visual := _visual_depth_units(_deepest_column())
 	var maximum_focus := float(deepest_visual) + 6.0
-	if camera_auto_follow:
-		var ideal_focus := float(deepest_visual) * 0.49
-		camera_focus_depth = lerpf(camera_focus_depth, ideal_focus, clampf(delta * 2.6, 0.0, 1.0))
-	camera_focus_depth = clampf(camera_focus_depth, -2.0, maximum_focus)
-	if camera_auto_zoom:
-		var fit_distance := maxf(24.0, float(deepest_visual) * 1.02 + 15.0)
-		camera_distance = lerpf(camera_distance, fit_distance, clampf(delta * 1.5, 0.0, 1.0))
+	if camera_view_mode == "surface":
+		camera_focus_depth = lerpf(camera_focus_depth, 0.0, clampf(delta * 6.0, 0.0, 1.0))
+		camera_distance = clampf(camera_distance, 18.0, 180.0)
+	else:
+		if camera_auto_follow:
+			var ideal_focus := float(deepest_visual) * 0.49
+			camera_focus_depth = lerpf(camera_focus_depth, ideal_focus, clampf(delta * 2.6, 0.0, 1.0))
+		camera_focus_depth = clampf(camera_focus_depth, -2.0, maximum_focus)
+		if camera_auto_zoom:
+			var fit_distance := maxf(24.0, float(deepest_visual) * 1.02 + 15.0)
+			camera_distance = lerpf(camera_distance, fit_distance, clampf(delta * 1.5, 0.0, 1.0))
 
-	# Фокус проходит по вертикальной оси шахты. Пользователь может вручную
-	# сдвигать его средней кнопкой мыши или клавишами PageUp / PageDown.
-	var target := Vector3(0.0, -camera_focus_depth * LAYER_HEIGHT, 0.0)
+	var target := Vector3(
+		world_root.position.x + camera_focus_world.x,
+		-camera_focus_depth * LAYER_HEIGHT,
+		world_root.position.z + camera_focus_world.y
+	)
 	var horizontal := sin(camera_pitch) * camera_distance
 	var vertical := cos(camera_pitch) * camera_distance
 	var offset := Vector3(
@@ -3775,6 +4699,17 @@ func _update_camera(delta: float) -> void:
 		cos(camera_angle) * horizontal
 	)
 	var desired := target + offset
+	camera_shake_time = maxf(0.0, camera_shake_time - delta)
+	var shake_weight := clampf(camera_shake_time / 0.24, 0.0, 1.0)
+	if shake_weight > 0.0:
+		var shake_phase := Time.get_ticks_msec() * 0.075
+		desired += Vector3(
+			sin(shake_phase) * camera_shake_strength * shake_weight,
+			cos(shake_phase * 1.31) * camera_shake_strength * 0.42 * shake_weight,
+			sin(shake_phase * 0.83) * camera_shake_strength * shake_weight
+		)
+	else:
+		camera_shake_strength = 0.0
 	var blend := clampf(1.0 - exp(-delta * 5.0), 0.0, 1.0)
 	camera.position = camera.position.lerp(desired, blend)
 	camera.look_at(target, Vector3.UP)
@@ -3789,7 +4724,7 @@ func _rebirth_cost() -> int:
 
 
 func _do_rebirth() -> void:
-	if int(state["max_depth"]) < REBIRTH_DEPTH or int(state["gems"]) < _rebirth_cost():
+	if _global_max_depth() < REBIRTH_DEPTH or int(state["gems"]) < _rebirth_cost():
 		return
 	state["gems"] = int(state["gems"]) - _rebirth_cost()
 	state["rebirths"] = int(state["rebirths"]) + 1
@@ -3840,11 +4775,30 @@ func _reset_pit() -> void:
 	state["expedition_power"] = 0
 	state["expedition_runs"] = 0
 	state["relics"] = [false, false, false, false, false, false, false, false]
+	state["mine_sites"] = []
+	state["active_mine_id"] = "mine_1"
+	state["global_max_depth"] = 0
+	camera_focus_world = Vector2.ZERO
+	camera_view_mode = "underground"
+	mine_placement_mode = false
 	state["giant_time"] = 0.0
 	state["fever_time"] = 0.0
 	state["giant_cd"] = 0.0
 	state["fever_cd"] = 0.0
 	_reset_mine_world()
+	var empty_columns: Array = []
+	empty_columns.resize(GRID_SIZE * GRID_SIZE)
+	for column_index in range(empty_columns.size()):
+		empty_columns[column_index] = 0
+	state["mine_sites"] = [_make_mine_site("mine_1", "Главная шахта", 0.0, 0.0, empty_columns, 0)]
+	state["active_mine_id"] = "mine_1"
+	state["global_max_depth"] = 0
+	world_root.position = Vector3.ZERO
+	camera_focus_world = Vector2.ZERO
+	camera_view_mode = "underground"
+	mine_placement_mode = false
+	_refresh_mine_map_markers()
+	_refresh_base_building_nodes()
 	status_label.text = "Новая шахта готова. Удачной добычи!"
 	status_timer = 2.5
 	_refresh_ui()
@@ -3915,13 +4869,19 @@ func _state_defaults() -> Dictionary:
 		"expedition_runs": 0,
 		"relics": [false, false, false, false, false, false, false, false],
 		"column_depths": columns,
+		"mine_sites": [], "active_mine_id": "mine_1", "global_max_depth": 0,
+		"camera_view_mode": "underground", "camera_focus_world_x": 0.0, "camera_focus_world_z": 0.0,
 		"giant_time": 0.0, "fever_time": 0.0, "giant_cd": 0.0, "fever_cd": 0.0
 	}
 
 
 func _save_game() -> void:
+	_store_active_mine()
 	state["column_depths"] = column_depths.duplicate()
 	state["camera_section_version"] = 2
+	state["camera_view_mode"] = camera_view_mode
+	state["camera_focus_world_x"] = camera_focus_world.x
+	state["camera_focus_world_z"] = camera_focus_world.y
 	state["camera_angle"] = camera_angle
 	state["camera_pitch"] = camera_pitch
 	state["camera_distance"] = camera_distance
@@ -4000,12 +4960,69 @@ func _load_game() -> void:
 			for x in range(DIG_MIN, DIG_MAX + 1):
 				column_depths[_column_index(x, z)] = int(state["max_depth"])
 	state["max_depth"] = maxi(int(state["max_depth"]), _deepest_column())
+	if not state.get("mine_sites", []) is Array:
+		state["mine_sites"] = []
+	var loaded_sites: Array = state.get("mine_sites", [])
+	if loaded_sites.is_empty():
+		loaded_sites.append(_make_mine_site("mine_1", "Главная шахта", 0.0, 0.0, column_depths.duplicate(), int(state["max_depth"])))
+		state["active_mine_id"] = "mine_1"
+	else:
+		for site_index in range(loaded_sites.size()):
+			if not loaded_sites[site_index] is Dictionary:
+				continue
+			var site_data: Dictionary = loaded_sites[site_index]
+			var site_columns: Array = site_data.get("column_depths", [])
+			while site_columns.size() < GRID_SIZE * GRID_SIZE:
+				site_columns.append(0)
+			site_data["column_depths"] = site_columns.slice(0, GRID_SIZE * GRID_SIZE)
+			site_data["max_depth"] = clampi(int(site_data.get("max_depth", 0)), 0, MAX_DEPTH)
+			site_data["goal_index"] = maxi(0, int(site_data.get("goal_index", 0)))
+			site_data["secret_room_next_depth"] = maxi(30, int(site_data.get("secret_room_next_depth", 30)))
+			site_data["secret_room_pending"] = site_data.get("secret_room_pending", [])
+			site_data["secret_rooms_opened"] = maxi(0, int(site_data.get("secret_rooms_opened", 0)))
+			site_data["richness"] = clampf(float(site_data.get("richness", 1.0)), 0.75, 1.5)
+			site_data["geology"] = str(site_data.get("geology", "balanced"))
+			if str(_mine_geology_data(str(site_data["geology"]))["id"]) != str(site_data["geology"]):
+				site_data["geology"] = "balanced"
+			loaded_sites[site_index] = site_data
+	var active_site_index := -1
+	for site_index in range(loaded_sites.size()):
+		if str((loaded_sites[site_index] as Dictionary).get("id", "")) == str(state.get("active_mine_id", "mine_1")):
+			active_site_index = site_index
+			break
+	if active_site_index < 0:
+		active_site_index = 0
+	var active_site: Dictionary = loaded_sites[active_site_index]
+	state["active_mine_id"] = str(active_site.get("id", "mine_1"))
+	var active_columns: Array = active_site.get("column_depths", column_depths)
+	for column_index in range(column_depths.size()):
+		column_depths[column_index] = clampi(int(active_columns[column_index]) if column_index < active_columns.size() else 0, 0, MAX_DEPTH)
+	active_site["column_depths"] = column_depths.duplicate()
+	active_site["max_depth"] = maxi(int(active_site.get("max_depth", 0)), _deepest_column())
+	state["max_depth"] = int(active_site["max_depth"])
+	state["goal_index"] = maxi(0, int(active_site.get("goal_index", state["goal_index"])))
+	state["secret_room_next_depth"] = maxi(30, int(active_site.get("secret_room_next_depth", state["secret_room_next_depth"])))
+	state["secret_room_pending"] = active_site.get("secret_room_pending", state["secret_room_pending"])
+	state["secret_rooms_opened"] = maxi(0, int(active_site.get("secret_rooms_opened", state["secret_rooms_opened"])))
+	loaded_sites[active_site_index] = active_site
+	state["mine_sites"] = loaded_sites
+	var global_depth := maxi(int(state.get("global_max_depth", state["max_depth"])), int(state["max_depth"]))
+	for site_value in loaded_sites:
+		if site_value is Dictionary:
+			global_depth = maxi(global_depth, int((site_value as Dictionary).get("max_depth", 0)))
+	state["global_max_depth"] = global_depth
+	camera_view_mode = str(state.get("camera_view_mode", "underground"))
+	if camera_view_mode not in ["surface", "underground"]:
+		camera_view_mode = "underground"
+	camera_focus_world = Vector2(float(state.get("camera_focus_world_x", 0.0)), float(state.get("camera_focus_world_z", 0.0)))
 	if int(state.get("camera_section_version", 0)) < 2:
 		# Одноразовый переход на боковой вертикальный разрез, чтобы ось обзора не уходила вдоль поверхности.
 		camera_angle = 0.0
 		camera_pitch = 0.62
 		camera_distance = 26.0
 		camera_focus_depth = _visual_depth_units(int(state["max_depth"])) * 0.49
+		camera_focus_world = Vector2.ZERO
+		camera_view_mode = "underground"
 		camera_auto_follow = true
 		camera_auto_zoom = true
 		camera_cutaway_enabled = true
@@ -4013,7 +5030,7 @@ func _load_game() -> void:
 	else:
 		camera_angle = float(state.get("camera_angle", 0.0))
 		camera_pitch = clampf(float(state.get("camera_pitch", 0.62)), 0.32, 1.32)
-		camera_distance = clampf(float(state.get("camera_distance", 26.0)), 10.0, 55.0)
+		camera_distance = clampf(float(state.get("camera_distance", 26.0)), 10.0, 180.0)
 		camera_focus_depth = maxf(0.0, float(state.get("camera_focus_depth", _visual_depth_units(int(state["max_depth"])) * 0.49)))
 		camera_auto_follow = bool(state.get("camera_auto_follow", true))
 		camera_auto_zoom = bool(state.get("camera_auto_zoom", true))
@@ -4301,7 +5318,9 @@ func _apply_graphics_quality(rebuild_world: bool) -> void:
 		var environment := world_environment.environment
 		if environment != null:
 			environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC if graphics_quality != "low" else Environment.TONE_MAPPER_LINEAR
-			environment.glow_enabled = graphics_quality == "realistic"
+			environment.glow_enabled = graphics_quality != "low"
+			environment.glow_intensity = 0.48 if graphics_quality == "medium" else 0.72
+			environment.glow_bloom = 0.10 if graphics_quality != "low" else 0.0
 			environment.ssao_enabled = graphics_quality == "realistic"
 			environment.fog_enabled = graphics_quality != "low"
 			environment.fog_density = 0.00115 if graphics_quality != "low" else 0.00055
@@ -4381,7 +5400,15 @@ func _new_game_from_launcher() -> void:
 	_apply_saved_display_settings()
 	for i in range(column_depths.size()):
 		column_depths[i] = 0
+	var clean_columns: Array = []
+	clean_columns.resize(GRID_SIZE * GRID_SIZE)
+	for column_index in range(clean_columns.size()):
+		clean_columns[column_index] = 0
+	state["mine_sites"] = [_make_mine_site("mine_1", "Главная шахта", 0.0, 0.0, clean_columns, 0)]
+	state["active_mine_id"] = "mine_1"
+	world_root.position = Vector3.ZERO
 	_reset_mine_world()
+	_refresh_mine_map_markers()
 	_restore_secret_rooms()
 	_restore_workers()
 	_refresh_base_building_nodes()
