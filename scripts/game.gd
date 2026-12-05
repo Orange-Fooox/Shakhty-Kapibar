@@ -15,6 +15,8 @@ const RELIC_STEP := 40
 const REBIRTH_DEPTH := 150
 const HP_GROWTH := 1.045
 const SAVE_PATH := "user://capybara_mines_v3.json"
+const BACKUP_SAVE_PATH := "user://capybara_mines_v3.json.bak"
+const TEMP_SAVE_PATH := "user://capybara_mines_v3.json.tmp"
 const LEGACY_SAVE_PATH := "user://capybara_mines.cfg"
 const GOALS: Array[int] = [25, 50, 80, 120, 170, 230, 300, 400]
 const DIRECTIONS: Array[Vector3i] = [
@@ -6105,25 +6107,64 @@ func _save_game() -> void:
 	state["camera_auto_follow"] = camera_auto_follow
 	state["camera_auto_zoom"] = camera_auto_zoom
 	state["camera_cutaway_enabled"] = camera_cutaway_enabled
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if file == null:
-		push_warning("Не удалось открыть файл сохранения: %s" % SAVE_PATH)
+	var serialized := JSON.stringify(state, "\t")
+	var temp_file := FileAccess.open(TEMP_SAVE_PATH, FileAccess.WRITE)
+	if temp_file == null:
+		push_warning("Не удалось открыть временный файл сохранения: %s" % TEMP_SAVE_PATH)
 		return
-	file.store_string(JSON.stringify(state, "\t"))
-	file.close()
+	temp_file.store_string(serialized)
+	temp_file.flush()
+	temp_file.close()
+
+	# Проверяем записанный JSON до того, как заменять последнее рабочее сохранение.
+	var verify_file := FileAccess.open(TEMP_SAVE_PATH, FileAccess.READ)
+	if verify_file == null:
+		push_warning("Не удалось проверить временное сохранение.")
+		return
+	var verified: Variant = JSON.parse_string(verify_file.get_as_text())
+	verify_file.close()
+	if not verified is Dictionary:
+		push_warning("Временное сохранение не прошло проверку JSON; прежний файл оставлен без изменений.")
+		return
+
+	var save_absolute := ProjectSettings.globalize_path(SAVE_PATH)
+	var backup_absolute := ProjectSettings.globalize_path(BACKUP_SAVE_PATH)
+	var temp_absolute := ProjectSettings.globalize_path(TEMP_SAVE_PATH)
+	var had_previous := FileAccess.file_exists(SAVE_PATH)
+	if had_previous:
+		if FileAccess.file_exists(BACKUP_SAVE_PATH):
+			DirAccess.remove_absolute(backup_absolute)
+		var backup_error := DirAccess.rename_absolute(save_absolute, backup_absolute)
+		if backup_error != OK:
+			push_warning("Не удалось создать резервную копию сохранения: %s" % error_string(backup_error))
+			return
+	var commit_error := DirAccess.rename_absolute(temp_absolute, save_absolute)
+	if commit_error != OK:
+		push_warning("Не удалось завершить запись сохранения: %s" % error_string(commit_error))
+		if had_previous and FileAccess.file_exists(BACKUP_SAVE_PATH):
+			DirAccess.rename_absolute(backup_absolute, save_absolute)
+		return
 
 func _load_game() -> void:
 	state = _state_defaults()
+	var parsed_save: Variant = null
 	if FileAccess.file_exists(SAVE_PATH):
 		var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
 		if file != null:
-			var parsed: Variant = JSON.parse_string(file.get_as_text())
+			parsed_save = JSON.parse_string(file.get_as_text())
 			file.close()
-			if parsed is Dictionary:
-				for key in state.keys():
-					if parsed.has(key):
-						state[key] = parsed[key]
-	elif FileAccess.file_exists(LEGACY_SAVE_PATH):
+	if not parsed_save is Dictionary and FileAccess.file_exists(BACKUP_SAVE_PATH):
+		var backup_file := FileAccess.open(BACKUP_SAVE_PATH, FileAccess.READ)
+		if backup_file != null:
+			parsed_save = JSON.parse_string(backup_file.get_as_text())
+			backup_file.close()
+			if parsed_save is Dictionary:
+				push_warning("Основное сохранение повреждено. Загружена резервная копия.")
+	if parsed_save is Dictionary:
+		for key in state.keys():
+			if parsed_save.has(key):
+				state[key] = parsed_save[key]
+	elif not FileAccess.file_exists(SAVE_PATH) and FileAccess.file_exists(LEGACY_SAVE_PATH):
 		var legacy := ConfigFile.new()
 		if legacy.load(LEGACY_SAVE_PATH) == OK:
 			state["coins"] = int(legacy.get_value("game", "coins", 30))
