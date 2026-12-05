@@ -1,0 +1,59 @@
+name: Godot smoke tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches:
+      - main
+      - feature/multi-pit-camera-combat
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Godot 4.7.2
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.7.2
+          use-dotnet: false
+          include-templates: false
+          cache: true
+
+      - name: Import project resources
+        run: godot --headless --path . --editor --quit
+
+      - name: Run gameplay smoke tests
+        shell: bash
+        run: |
+          set -uo pipefail
+          failed=0
+          for test in \
+            tests/enemy_smoke_test.gd \
+            tests/feature_smoke_test.gd \
+            tests/multi_pit_smoke_test.gd \
+            tests/site_infrastructure_smoke_test.gd \
+            tests/economy_events_loot_smoke_test.gd \
+            tests/camera_and_pit_placement_input_test.gd \
+            tests/site_contracts_smoke_test.gd \
+            tests/mine_incidents_smoke_test.gd \
+            tests/save_integrity_smoke_test.gd \
+            tests/launcher_smoke_test.gd
+          do
+            echo "::group::${test}"
+            if godot --headless --path . -s "${test}"; then
+              echo "PASS: ${test}"
+            else
+              echo "::error::FAIL: ${test}"
+              failed=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "${failed}"

@@ -15,6 +15,8 @@ const RELIC_STEP := 40
 const REBIRTH_DEPTH := 150
 const HP_GROWTH := 1.045
 const SAVE_PATH := "user://capybara_mines_v3.json"
+const BACKUP_SAVE_PATH := "user://capybara_mines_v3.json.bak"
+const TEMP_SAVE_PATH := "user://capybara_mines_v3.json.tmp"
 const LEGACY_SAVE_PATH := "user://capybara_mines.cfg"
 const GOALS: Array[int] = [25, 50, 80, 120, 170, 230, 300, 400]
 const DIRECTIONS: Array[Vector3i] = [
@@ -32,6 +34,14 @@ const BIOMES: Array[Dictionary] = [
 	{"name": "❄️ Ледник", "end": 155, "color": Color("#96c8e8"), "hp": 6.0, "accent": Color("#ffffff")},
 	{"name": "🕳 Бездна", "end": 195, "color": Color("#3c2c5c"), "hp": 9.0, "accent": Color("#c07bff")},
 	{"name": "👑 Золотые недра", "end": 240, "color": Color("#c8a032"), "hp": 14.0, "accent": Color("#fff2a0")}
+]
+
+const MINE_GEOLOGIES: Array[Dictionary] = [
+	{"id": "balanced", "name": "Смешанные пласты", "description": "Ровный баланс добычи и опасности", "coin_mult": 1.0, "gem_bonus": 0.0, "enemy_hp_mult": 1.0, "ore_mult": 1.0},
+	{"id": "gold", "name": "Золотая жила", "description": "+25% монет за блоки и +10% сырья", "coin_mult": 1.25, "gem_bonus": 0.0, "enemy_hp_mult": 1.0, "ore_mult": 1.10},
+	{"id": "crystal", "name": "Кристальные пласты", "description": "+8% к шансу самоцветов", "coin_mult": 1.0, "gem_bonus": 0.08, "enemy_hp_mult": 1.0, "ore_mult": 0.90},
+	{"id": "ancient", "name": "Древние катакомбы", "description": "+10% монет, ослабленные стражи и богатая руда", "coin_mult": 1.10, "gem_bonus": 0.02, "enemy_hp_mult": 0.90, "ore_mult": 1.18},
+	{"id": "abyss", "name": "Разлом бездны", "description": "+15% монет, но враги крепче на 15%", "coin_mult": 1.15, "gem_bonus": 0.04, "enemy_hp_mult": 1.15, "ore_mult": 1.25}
 ]
 
 const WORKER_TYPES: Array[Dictionary] = [
@@ -109,6 +119,25 @@ const BASE_BUILDINGS: Array[Dictionary] = [
 	{"id": "wall", "name": "Частокол", "icon": "🪵", "desc": "−7% урона от врагов за уровень", "base": 22000, "growth": 2.12, "max": 10}
 ]
 
+const SITE_BUILDINGS: Array[Dictionary] = [
+	{"id": "lift", "name": "Шахтный подъёмник", "icon": "🛗", "desc": "+5% скорости работы бригады на этой шахте за уровень", "base": 8500, "growth": 1.85, "max": 8},
+	{"id": "refinery", "name": "Рудный сортировщик", "icon": "⚒️", "desc": "+7% монет за добычу на этой шахте за уровень", "base": 6500, "growth": 1.88, "max": 8},
+	{"id": "survey", "name": "Геологический пост", "icon": "🔭", "desc": "+0,8% к шансу самоцветов на этой шахте за уровень", "base": 9500, "growth": 1.92, "max": 8},
+	{"id": "guard", "name": "Охранный пост", "icon": "🛡️", "desc": "−5% урона врагов на этой шахте за уровень", "base": 7200, "growth": 1.90, "max": 8},
+	{"id": "extractor", "name": "Рудный экстрактор", "icon": "⛏️", "desc": "Производит руду даже когда ты занят другой шахтой", "base": 11000, "growth": 1.92, "max": 8},
+	{"id": "smelter", "name": "Плавильня", "icon": "🔥", "desc": "Перерабатывает руду в товарные слитки", "base": 14500, "growth": 1.95, "max": 8},
+	{"id": "warehouse", "name": "Склад снабжения", "icon": "📦", "desc": "+180 единиц вместимости руды и слитков за уровень", "base": 7800, "growth": 1.88, "max": 8},
+	{"id": "trade_route", "name": "Торговый маршрут", "icon": "🚚", "desc": "Автоматически продаёт слитки; сеть шахт повышает цену", "base": 18500, "growth": 2.02, "max": 8}
+]
+
+const GEOLOGY_EVENTS: Dictionary = {
+	"balanced": {"id": "caravan", "title": "Караван снабжения", "description": "Торговцы привезли монеты и выгодные контракты.", "icon": "🚚"},
+	"gold": {"id": "gold_rush", "title": "Золотая лихорадка", "description": "Вскрыта богатая золотая жила. Забери премию и активируй выгодный рынок.", "icon": "🪙"},
+	"crystal": {"id": "crystal_resonance", "title": "Кристальный резонанс", "description": "Пласты звенят: самоцветы усиливают друг друга.", "icon": "💎"},
+	"ancient": {"id": "lost_expedition", "title": "Следы древней экспедиции", "description": "Найден тайник пропавших геологов с редким чертежом.", "icon": "📜"},
+	"abyss": {"id": "rift_surge", "title": "Импульс разлома", "description": "Бездна выбрасывает сокровища, но на время усиливает подземных тварей.", "icon": "🕳️"}
+}
+
 const RELICS: Array[Dictionary] = [
 	{"name": "Кирка предков", "kind": "power", "mult": 1.15},
 	{"name": "Золотая чаша", "kind": "coin", "mult": 1.20},
@@ -176,6 +205,19 @@ var gameplay_started := false
 var graphics_quality := "medium"
 var audio_quality := "high"
 var base_building_nodes: Dictionary = {}
+var site_building_nodes: Dictionary = {}
+var site_building_buttons: Dictionary = {}
+var event_panel: PanelContainer
+var event_title_label: Label
+var event_detail_label: Label
+var event_claim_button: Button
+var incident_panel: PanelContainer
+var incident_title_label: Label
+var incident_detail_label: Label
+var incident_action_button: Button
+var site_economy_sell_button: Button
+var site_contract_label: Label
+var site_contract_button: Button
 var column_depths: Array[int] = []
 var generated_layers: Dictionary = {}
 var blocks: Dictionary = {}
@@ -191,15 +233,26 @@ var expedition_page: VBoxContainer
 var base_page: VBoxContainer
 var base_scroll: ScrollContainer
 var base_tab_button: Button
+var site_page: VBoxContainer
+var site_scroll: ScrollContainer
+var site_tab_button: Button
 var base_buttons: Dictionary = {}
 var forge_tab_button: Button
 var expedition_tab_button: Button
 var enemies: Array[Dictionary] = []
 var drops: Array[Dictionary] = []
+var next_drop_id := 1
+var coin_combo_count := 0
+var coin_combo_timer := 0.0
+var economy_tick_timer := 0.0
+var mine_event_tick_timer := 0.0
+var mine_incident_tick_timer := 0.0
+var pickup_effect_count := 0
 var floaters: Array[Dictionary] = []
 var bolts: Array[Dictionary] = []
 
 var world_root: Node3D
+var map_root: Node3D
 var camera: Camera3D
 var player: Node3D
 var player_arm: Node3D
@@ -208,6 +261,10 @@ var player_hp_label: Label3D
 var world_environment: WorldEnvironment
 var music_player: AudioStreamPlayer
 var music_button: Button
+var camera_view_button: Button
+var mine_prev_button: Button
+var mine_next_button: Button
+var mine_new_button: Button
 var music_enabled := true
 var music_tracks: Dictionary = {}
 var current_music_theme := ""
@@ -255,11 +312,18 @@ var player_hp := 120.0
 var player_max_hp := 120.0
 var player_regen_delay := 0.0
 var camera_focus_world := Vector2.ZERO
+var camera_view_mode := "underground"
+var mine_placement_mode := false
+var camera_shake_time := 0.0
+var camera_shake_strength := 0.0
 var camera_angle := 0.0
 var camera_pitch := 0.62
 var camera_distance := 26.0
 var camera_dragging := false
 var camera_pan_dragging := false
+var camera_left_pan_dragging := false
+var camera_left_pan_moved := false
+var camera_left_pan_start := Vector2.ZERO
 var camera_focus_depth := 0.0
 var camera_auto_follow := true
 var camera_auto_zoom := true
@@ -271,6 +335,9 @@ var ui_timer := 0.0
 var enemy_timer := 6.2
 var enemy_ambush_cooldown := 0.0
 var block_burst_count := 0
+var block_fragment_count := 0
+var combat_spark_count := 0
+var explosion_effect_count := 0
 var dynamite_projectile_count := 0
 var enemy_spawn_progress := 0
 var boss_spawn_index := 0
@@ -280,6 +347,7 @@ var wave_timer := 6.0
 var current_average_depth := 0.0
 var max_workers_visual := MAX_VISIBLE_WORKERS
 var status_timer := 0.0
+var offline_economy_reward := 0
 var mobile_controls_root: PanelContainer
 var touch_active := false
 var touch_dragging := false
@@ -300,7 +368,11 @@ func _ready() -> void:
 	_create_world()
 	_apply_graphics_quality(false)
 	_create_island_environment()
+	_create_world_map()
+	_apply_active_mine_transform()
+	_refresh_mine_map_markers()
 	_refresh_base_building_nodes()
+	_refresh_site_building_nodes()
 	_create_camera()
 	_create_player()
 	_rebuild_mine_from_save()
@@ -308,6 +380,11 @@ func _ready() -> void:
 	_create_ui()
 	_create_music()
 	_create_sfx_library()
+	var away_coins := maxi(0, int(state.get("offline_economy_reward", 0)))
+	if away_coins > 0:
+		status_label.text = "Пока тебя не было, шахты произвели и продали ресурсы на %s монет!" % _format_number(away_coins)
+		status_timer = 5.0
+		state["offline_economy_reward"] = 0
 	_restore_workers()
 	_update_camera(1.0)
 	_refresh_ui()
@@ -873,6 +950,1364 @@ func _create_island_environment() -> void:
 	camp_light.omni_range = 7.0
 	world_root.add_child(camp_light)
 
+func _create_world_map() -> void:
+	map_root = Node3D.new()
+	map_root.name = "WorldMap"
+	add_child(map_root)
+	var ground_visual := MeshInstance3D.new()
+	ground_visual.name = "WorldMapGroundVisual"
+	var ground_mesh := PlaneMesh.new()
+	ground_mesh.size = Vector2(5000.0, 5000.0)
+	ground_visual.mesh = ground_mesh
+	ground_visual.material_override = _material(Color("#709b57"), 0.98)
+	ground_visual.position.y = -0.30
+	ground_visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	map_root.add_child(ground_visual)
+	var ground_body := StaticBody3D.new()
+	ground_body.name = "WorldMapGroundBody"
+	ground_body.set_meta("world_map_ground", true)
+	ground_body.collision_layer = 1
+	ground_body.collision_mask = 0
+	var ground_shape := CollisionShape3D.new()
+	var ground_box := BoxShape3D.new()
+	ground_box.size = Vector3(5000.0, 0.20, 5000.0)
+	ground_shape.shape = ground_box
+	ground_body.position.y = -0.16
+	ground_body.add_child(ground_shape)
+	map_root.add_child(ground_body)
+	_create_world_map_decoration()
+
+
+func _create_world_map_decoration() -> void:
+	var deco_rng := RandomNumberGenerator.new()
+	deco_rng.seed = 6122026
+	var grass_colors: Array[Color] = [
+		Color("#5a8350"), Color("#668d55"), Color("#77945d"),
+		Color("#4f784d"), Color("#829d68")
+	]
+	var leaf_colors: Array[Color] = [
+		Color("#497a43"), Color("#3e7045"), Color("#5c8e4c"),
+		Color("#6d9652"), Color("#426f55")
+	]
+	var rock_colors: Array[Color] = [
+		Color("#65706a"), Color("#7d8177"), Color("#8b877c"),
+		Color("#5c665f")
+	]
+	var trunk_material := _material(Color("#64462e"), 0.98)
+	var water_material := StandardMaterial3D.new()
+	water_material.albedo_color = Color("#4f9fbd", 0.78)
+	water_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	water_material.roughness = 0.24
+	water_material.metallic = 0.08
+	water_material.emission_enabled = true
+	water_material.emission = Color("#2b6d86")
+	water_material.emission_energy_multiplier = 0.20
+
+	# Distant hills form soft natural landmarks across the otherwise open map.
+	for hill_index in range(34):
+		var position := _random_world_decoration_position(deco_rng, 260.0)
+		var hill := MeshInstance3D.new()
+		hill.name = "WorldMapHill_%02d" % hill_index
+		var hill_mesh := SphereMesh.new()
+		hill_mesh.radial_segments = 8
+		hill_mesh.rings = 4
+		hill.mesh = hill_mesh
+		var width := deco_rng.randf_range(30.0, 88.0)
+		var height := deco_rng.randf_range(7.0, 23.0)
+		hill.scale = Vector3(width, height, deco_rng.randf_range(28.0, 78.0))
+		hill.position = Vector3(position.x, -0.30 + height * 0.32, position.y)
+		hill.material_override = _material(grass_colors[deco_rng.randi_range(0, grass_colors.size() - 1)], 0.98)
+		hill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		map_root.add_child(hill)
+
+	# Small lakes break up the green expanses; they are decorative, not dig targets.
+	for lake_index in range(11):
+		var position := _random_world_decoration_position(deco_rng, 230.0)
+		var lake := MeshInstance3D.new()
+		lake.name = "WorldMapLake_%02d" % lake_index
+		var lake_mesh := PlaneMesh.new()
+		lake_mesh.size = Vector2(deco_rng.randf_range(42.0, 95.0), deco_rng.randf_range(30.0, 72.0))
+		lake.mesh = lake_mesh
+		lake.position = Vector3(position.x, -0.265, position.y)
+		lake.rotation.y = deco_rng.randf_range(0.0, TAU)
+		lake.material_override = water_material
+		lake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		map_root.add_child(lake)
+
+	# Pine-like low-poly tree clusters provide recognizable landmarks.
+	for cluster_index in range(26):
+		var cluster_position := _random_world_decoration_position(deco_rng, 245.0)
+		var tree_count := deco_rng.randi_range(3, 5)
+		for tree_index in range(tree_count):
+			var tree_root := Node3D.new()
+			tree_root.name = "WorldMapPine_%02d_%02d" % [cluster_index, tree_index]
+			tree_root.position = Vector3(
+				cluster_position.x + deco_rng.randf_range(-42.0, 42.0),
+				-0.30,
+				cluster_position.y + deco_rng.randf_range(-42.0, 42.0)
+			)
+			tree_root.rotation.y = deco_rng.randf_range(0.0, TAU)
+			var tree_scale := deco_rng.randf_range(0.72, 1.48)
+			tree_root.scale = Vector3.ONE * tree_scale
+			var trunk := MeshInstance3D.new()
+			var trunk_mesh := CylinderMesh.new()
+			trunk_mesh.top_radius = 0.20
+			trunk_mesh.bottom_radius = 0.34
+			trunk_mesh.height = 2.6
+			trunk_mesh.radial_segments = 6
+			trunk.mesh = trunk_mesh
+			trunk.material_override = trunk_material
+			trunk.position.y = 1.2
+			trunk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			tree_root.add_child(trunk)
+			var foliage_material := _material(leaf_colors[deco_rng.randi_range(0, leaf_colors.size() - 1)], 0.94)
+			for layer in range(3):
+				var foliage := MeshInstance3D.new()
+				var foliage_mesh := CylinderMesh.new()
+				foliage_mesh.top_radius = 0.05
+				foliage_mesh.bottom_radius = 1.60 - float(layer) * 0.22
+				foliage_mesh.height = 2.8 - float(layer) * 0.14
+				foliage_mesh.radial_segments = 6
+				foliage.mesh = foliage_mesh
+				foliage.material_override = foliage_material
+				foliage.position.y = 2.15 + float(layer) * 0.95
+				foliage.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				tree_root.add_child(foliage)
+			map_root.add_child(tree_root)
+
+	# Scattered stone outcrops add silhouette variation and make navigation easier.
+	for rock_index in range(32):
+		var position := _random_world_decoration_position(deco_rng, 220.0)
+		var rock := MeshInstance3D.new()
+		rock.name = "WorldMapOutcrop_%02d" % rock_index
+		var rock_mesh := SphereMesh.new()
+		rock_mesh.radial_segments = 7
+		rock_mesh.rings = 4
+		rock.mesh = rock_mesh
+		var scale_x := deco_rng.randf_range(8.0, 19.0)
+		var scale_y := deco_rng.randf_range(4.0, 10.0)
+		rock.scale = Vector3(scale_x, scale_y, deco_rng.randf_range(7.0, 17.0))
+		rock.position = Vector3(position.x, -0.30 + scale_y * 0.25, position.y)
+		rock.rotation.y = deco_rng.randf_range(0.0, TAU)
+		rock.material_override = _material(rock_colors[deco_rng.randi_range(0, rock_colors.size() - 1)], 0.98)
+		rock.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		map_root.add_child(rock)
+
+
+func _random_world_decoration_position(deco_rng: RandomNumberGenerator, keepout: float) -> Vector2:
+	for attempt in range(80):
+		var candidate := Vector2(deco_rng.randf_range(-2200.0, 2200.0), deco_rng.randf_range(-2200.0, 2200.0))
+		var blocked := false
+		for site_value in state.get("mine_sites", []):
+			if not site_value is Dictionary:
+				continue
+			var site: Dictionary = site_value
+			var existing := Vector2(float(site.get("x", 0.0)), float(site.get("z", 0.0)))
+			if candidate.distance_to(existing) < keepout:
+				blocked = true
+				break
+		if not blocked:
+			return candidate
+	return Vector2(deco_rng.randf_range(600.0, 1800.0), deco_rng.randf_range(-1800.0, 1800.0))
+
+
+func _site_economy_rates(site: Dictionary) -> Dictionary:
+	var levels: Dictionary = site.get("site_buildings", {})
+	var geology := _mine_geology_data(str(site.get("geology", "balanced")))
+	var depth := float(maxi(0, int(site.get("max_depth", 0))))
+	var richness := clampf(float(site.get("richness", 1.0)), 0.75, 1.5)
+	var refinery_level := int(levels.get("refinery", 0))
+	var shared_coin_mult := (1.0 + 0.5 * float(state.get("rebirths", 0))) * _relic_bonus("coin")
+	shared_coin_mult *= 1.0 + 0.15 * float(_skill_level("geo"))
+	shared_coin_mult *= 1.0 + 0.10 * float(_skill_level("luck"))
+	shared_coin_mult *= 1.0 + 0.12 * float(_skill_level("rich"))
+	shared_coin_mult *= 1.0 + 0.08 * float(_base_level("warehouse"))
+	if _is_fever():
+		shared_coin_mult *= 3.0
+	var incident_id := str(site.get("incident_id", ""))
+	var incident_ore_mult := 0.62 if incident_id == "flood" else 1.0
+	var ore_rate := float(levels.get("extractor", 0)) * (2.0 + depth * 0.035) * richness * float(geology.get("ore_mult", 1.0)) * incident_ore_mult
+	var smelt_rate := float(levels.get("smelter", 0)) * (1.6 + depth * 0.020)
+	var sell_rate := float(levels.get("trade_route", 0)) * (1.4 + depth * 0.014)
+	var capacity := 80 + int(levels.get("warehouse", 0)) * 180
+	return {
+		"ore_per_min": ore_rate,
+		"smelt_per_min": smelt_rate,
+		"sell_per_min": sell_rate,
+		"capacity": capacity,
+		"price": (6.0 + depth * 0.09) * richness * float(geology.get("coin_mult", 1.0)) * (1.0 + 0.07 * float(refinery_level)) * shared_coin_mult
+	}
+
+
+func _trade_network_bonus() -> float:
+	var linked_sites := 0
+	for site_value in state.get("mine_sites", []):
+		if not site_value is Dictionary:
+			continue
+		var levels: Dictionary = (site_value as Dictionary).get("site_buildings", {})
+		if int(levels.get("trade_route", 0)) > 0:
+			linked_sites += 1
+	return 1.0 + minf(0.70, float(maxi(0, linked_sites - 1)) * 0.08)
+
+
+func _tick_site_economy(site: Dictionary, elapsed: float) -> int:
+	if elapsed <= 0.0:
+		return 0
+	var rates := _site_economy_rates(site)
+	var capacity := float(rates["capacity"])
+	var ore_stock := clampf(float(site.get("ore_stock", 0.0)), 0.0, capacity)
+	var ingot_stock := clampf(float(site.get("ingot_stock", 0.0)), 0.0, capacity)
+	ore_stock = minf(capacity, ore_stock + float(rates["ore_per_min"]) * elapsed / 60.0)
+	var refined := minf(ore_stock, float(rates["smelt_per_min"]) * elapsed / 60.0)
+	refined = minf(refined, maxf(0.0, capacity - ingot_stock))
+	ore_stock -= refined
+	ingot_stock += refined
+	var sold := minf(ingot_stock, float(rates["sell_per_min"]) * elapsed / 60.0)
+	ingot_stock -= sold
+	var contract_completed := false
+	contract_completed = _progress_site_contract_on_site(site, "smelt", refined) or contract_completed
+	contract_completed = _progress_site_contract_on_site(site, "sell", sold) or contract_completed
+	var market_value := float(rates["price"]) * _trade_network_bonus()
+	var boost_time := maxf(0.0, float(site.get("market_boost_time_left", 0.0)))
+	if boost_time > 0.0:
+		var boosted_seconds := minf(elapsed, boost_time)
+		var boost_mult := clampf(float(site.get("market_boost_mult", 1.0)), 1.0, 2.5)
+		var boosted_fraction := boosted_seconds / elapsed
+		market_value *= lerpf(1.0, boost_mult, boosted_fraction)
+	var remainder := clampf(float(site.get("economy_coin_remainder", 0.0)), 0.0, 0.999999)
+	var raw_coins := sold * market_value + remainder
+	var earned := maxi(0, int(floor(raw_coins)))
+	site["economy_coin_remainder"] = raw_coins - float(earned)
+	site["ore_stock"] = ore_stock
+	site["ingot_stock"] = ingot_stock
+	site["economy_total_coins"] = maxi(0, int(site.get("economy_total_coins", 0))) + earned
+	if contract_completed and str(site.get("id", "")) == str(state.get("active_mine_id", "")):
+		_notify_site_contract_completed(site)
+	elif str(site.get("id", "")) == str(state.get("active_mine_id", "")):
+		_refresh_site_contract_ui()
+	return earned
+
+
+func _update_mine_economy(delta: float) -> void:
+	economy_tick_timer += delta
+	if economy_tick_timer < 1.0:
+		return
+	var elapsed := minf(economy_tick_timer, 4.0)
+	economy_tick_timer = maxf(0.0, economy_tick_timer - elapsed)
+	var sites: Array = state.get("mine_sites", [])
+	var earned_total := 0
+	var now := Time.get_unix_time_from_system()
+	for index in range(sites.size()):
+		if not sites[index] is Dictionary:
+			continue
+		var site: Dictionary = sites[index]
+		earned_total += _tick_site_economy(site, elapsed)
+		site["economy_last_unix"] = now
+		sites[index] = site
+	state["mine_sites"] = sites
+	if earned_total > 0:
+		state["coins"] = int(state.get("coins", 0)) + earned_total
+		if status_timer <= 0.0 and earned_total >= 25:
+			status_label.text = "🚚 Торговая сеть принесла %s монет." % _format_number(earned_total)
+			status_timer = 1.6
+
+
+func _apply_offline_site_economy() -> void:
+	var sites: Array = state.get("mine_sites", [])
+	var now := Time.get_unix_time_from_system()
+	var earned_total := 0
+	for index in range(sites.size()):
+		if not sites[index] is Dictionary:
+			continue
+		var site: Dictionary = sites[index]
+		var last_tick := float(site.get("economy_last_unix", now))
+		var elapsed := clampf(now - last_tick, 0.0, 4.0 * 60.0 * 60.0)
+		if not str(site.get("incident_id", "")).is_empty():
+			site["incident_time_left"] = maxf(0.0, float(site.get("incident_time_left", 0.0)) - elapsed)
+			if float(site["incident_time_left"]) <= 0.0:
+				_clear_site_incident_data(site)
+				site["incident_cooldown"] = rng.randf_range(115.0, 175.0)
+		else:
+			site["incident_cooldown"] = maxf(0.0, float(site.get("incident_cooldown", 130.0)) - elapsed)
+		if elapsed > 1.0:
+			earned_total += _tick_site_economy(site, elapsed)
+		site["economy_last_unix"] = now
+		site["market_boost_time_left"] = maxf(0.0, float(site.get("market_boost_time_left", 0.0)) - elapsed)
+		site["gem_boost_time_left"] = maxf(0.0, float(site.get("gem_boost_time_left", 0.0)) - elapsed)
+		site["event_enemy_boost_time_left"] = maxf(0.0, float(site.get("event_enemy_boost_time_left", 0.0)) - elapsed)
+		if not str(site.get("active_event_id", "")).is_empty():
+			site["event_time_left"] = maxf(0.0, float(site.get("event_time_left", 0.0)) - elapsed)
+			if float(site["event_time_left"]) <= 0.0:
+				site["active_event_id"] = ""
+				site["event_cooldown"] = 95.0
+		else:
+			site["event_cooldown"] = maxf(0.0, float(site.get("event_cooldown", 90.0)) - elapsed)
+		sites[index] = site
+	state["mine_sites"] = sites
+	if earned_total > 0:
+		state["coins"] = int(state.get("coins", 0)) + earned_total
+	state["offline_economy_reward"] = earned_total
+	state["global_max_depth"] = maxi(int(state.get("global_max_depth", 0)), int(state.get("max_depth", 0)))
+
+
+func _add_site_ore_from_block(block_hp: float, depth: int) -> float:
+	var index := _find_mine_site_index(str(state.get("active_mine_id", "mine_1")))
+	if index < 0:
+		return 0.0
+	var sites: Array = state.get("mine_sites", [])
+	var site: Dictionary = sites[index]
+	var rates := _site_economy_rates(site)
+	var extractor_level := int((site.get("site_buildings", {}) as Dictionary).get("extractor", 0))
+	var geology := _mine_geology_data(str(site.get("geology", "balanced")))
+	var richness := clampf(float(site.get("richness", 1.0)), 0.75, 1.5)
+	var gained := (0.35 + block_hp * 0.008 + float(depth) * 0.006) * richness
+	gained *= (1.0 + 0.15 * float(extractor_level)) * float(geology.get("ore_mult", 1.0))
+	var capacity := float(rates["capacity"])
+	var old_stock := clampf(float(site.get("ore_stock", 0.0)), 0.0, capacity)
+	var stored := minf(gained, maxf(0.0, capacity - old_stock))
+	site["ore_stock"] = old_stock + stored
+	sites[index] = site
+	state["mine_sites"] = sites
+	return stored
+
+
+func _sell_site_ingots(manual: bool = false) -> int:
+	var index := _find_mine_site_index(str(state.get("active_mine_id", "mine_1")))
+	if index < 0:
+		return 0
+	var sites: Array = state.get("mine_sites", [])
+	var site: Dictionary = sites[index]
+	var amount := maxf(0.0, float(site.get("ingot_stock", 0.0)))
+	if amount < 0.01:
+		return 0
+	var rates := _site_economy_rates(site)
+	var multiplier := _trade_network_bonus()
+	if float(site.get("market_boost_time_left", 0.0)) > 0.0:
+		multiplier *= clampf(float(site.get("market_boost_mult", 1.0)), 1.0, 2.5)
+	if manual:
+		multiplier *= 1.12
+	var raw := amount * float(rates["price"]) * multiplier + float(site.get("economy_coin_remainder", 0.0))
+	var earned := maxi(1, int(floor(raw)))
+	site["ingot_stock"] = 0.0
+	site["economy_coin_remainder"] = raw - float(earned)
+	site["economy_total_coins"] = maxi(0, int(site.get("economy_total_coins", 0))) + earned
+	var contract_completed := _progress_site_contract_on_site(site, "sell", amount) if manual else false
+	sites[index] = site
+	state["mine_sites"] = sites
+	state["coins"] = int(state.get("coins", 0)) + earned
+	if contract_completed:
+		_notify_site_contract_completed(site)
+	if manual:
+		_play_sfx("economy_trade")
+		_spawn_floater(player.position + Vector3(0.0, 2.4, 0.0), "+%s 💰" % _format_number(earned), Color("#ffe08a"))
+		_trigger_camera_shake(0.045, 0.16)
+		status_label.text = "Торговый маршрут продал слитки за %s монет." % _format_number(earned)
+		status_timer = 2.4
+	_refresh_ui()
+	_save_game()
+	return earned
+
+
+func _site_event_spec(geology_id: String) -> Dictionary:
+	return (GEOLOGY_EVENTS.get(geology_id, GEOLOGY_EVENTS["balanced"]) as Dictionary).duplicate(true)
+
+
+func _trigger_geology_event(site_id: String = "") -> bool:
+	var target_id := site_id if not site_id.is_empty() else str(state.get("active_mine_id", "mine_1"))
+	var index := _find_mine_site_index(target_id)
+	if index < 0:
+		return false
+	var sites: Array = state.get("mine_sites", [])
+	var site: Dictionary = sites[index]
+	if not str(site.get("active_event_id", "")).is_empty():
+		return false
+	var geology_id := str(site.get("geology", "balanced"))
+	var spec := _site_event_spec(geology_id)
+	var depth := maxi(0, int(site.get("max_depth", 0)))
+	var coins := 400 + depth * 22
+	var gems := 0
+	var blueprints := 0
+	match geology_id:
+		"gold":
+			coins = 700 + depth * 34
+		"crystal":
+			coins = 220 + depth * 12
+			gems = 2 + int(depth / 120)
+		"ancient":
+			coins = 600 + depth * 27
+			gems = 1
+			blueprints = 1
+		"abyss":
+			coins = 950 + depth * 40
+			gems = 2 + int(depth / 100)
+	site["active_event_id"] = str(spec["id"])
+	site["event_time_left"] = 90.0
+	site["event_reward_coins"] = coins
+	site["event_reward_gems"] = gems
+	site["event_reward_blueprints"] = blueprints
+	sites[index] = site
+	state["mine_sites"] = sites
+	if target_id == str(state.get("active_mine_id", "mine_1")):
+		status_label.text = "%s %s! Событие продлится 90 секунд." % [str(spec["icon"]), str(spec["title"])]
+		status_timer = 3.5
+		_play_sfx("event_sting")
+		_trigger_camera_shake(0.055, 0.30)
+		_spawn_floater(player.position + Vector3(0.0, 2.8, 0.0), str(spec["title"]), Color("#ffe08a"))
+	_refresh_mine_event_ui()
+	_save_game()
+	return true
+
+
+func _update_mine_events(delta: float) -> void:
+	mine_event_tick_timer += delta
+	if mine_event_tick_timer < 0.5:
+		return
+	var elapsed := minf(mine_event_tick_timer, 2.0)
+	mine_event_tick_timer = maxf(0.0, mine_event_tick_timer - elapsed)
+	var sites: Array = state.get("mine_sites", [])
+	var active_changed := false
+	for index in range(sites.size()):
+		if not sites[index] is Dictionary:
+			continue
+		var site: Dictionary = sites[index]
+		var event_id := str(site.get("active_event_id", ""))
+		if not event_id.is_empty():
+			var time_left := maxf(0.0, float(site.get("event_time_left", 0.0)) - elapsed)
+			site["event_time_left"] = time_left
+			if time_left <= 0.0:
+				site["active_event_id"] = ""
+				site["event_cooldown"] = rng.randf_range(95.0, 145.0)
+				if str(site.get("id", "")) == str(state.get("active_mine_id", "")):
+					active_changed = true
+		else:
+			site["event_cooldown"] = maxf(0.0, float(site.get("event_cooldown", 90.0)) - elapsed)
+			if float(site["event_cooldown"]) <= 0.0 and int(site.get("max_depth", 0)) >= 12:
+				var geology_id := str(site.get("geology", "balanced"))
+				var spec := _site_event_spec(geology_id)
+				var depth := int(site.get("max_depth", 0))
+				var coins := 400 + depth * 22
+				var gems := 0
+				var blueprints := 0
+				match geology_id:
+					"gold":
+						coins = 700 + depth * 34
+					"crystal":
+						coins = 220 + depth * 12
+						gems = 2 + int(depth / 120)
+					"ancient":
+						coins = 600 + depth * 27
+						gems = 1
+						blueprints = 1
+					"abyss":
+						coins = 950 + depth * 40
+						gems = 2 + int(depth / 100)
+				site["active_event_id"] = str(spec["id"])
+				site["event_time_left"] = 90.0
+				site["event_reward_coins"] = coins
+				site["event_reward_gems"] = gems
+				site["event_reward_blueprints"] = blueprints
+				if str(site.get("id", "")) == str(state.get("active_mine_id", "")):
+					active_changed = true
+		site["market_boost_time_left"] = maxf(0.0, float(site.get("market_boost_time_left", 0.0)) - elapsed)
+		site["gem_boost_time_left"] = maxf(0.0, float(site.get("gem_boost_time_left", 0.0)) - elapsed)
+		site["event_enemy_boost_time_left"] = maxf(0.0, float(site.get("event_enemy_boost_time_left", 0.0)) - elapsed)
+		sites[index] = site
+	state["mine_sites"] = sites
+	if active_changed:
+		_refresh_mine_event_ui()
+		_save_game()
+
+
+func _claim_current_mine_event() -> void:
+	var index := _find_mine_site_index(str(state.get("active_mine_id", "mine_1")))
+	if index < 0:
+		return
+	var sites: Array = state.get("mine_sites", [])
+	var site: Dictionary = sites[index]
+	var event_id := str(site.get("active_event_id", ""))
+	if event_id.is_empty() or float(site.get("event_time_left", 0.0)) <= 0.0:
+		return
+	var coins := maxi(0, int(site.get("event_reward_coins", 0)))
+	var gems := maxi(0, int(site.get("event_reward_gems", 0)))
+	var blueprints := maxi(0, int(site.get("event_reward_blueprints", 0)))
+	site["active_event_id"] = ""
+	site["event_time_left"] = 0.0
+	site["event_cooldown"] = rng.randf_range(95.0, 145.0)
+	match event_id:
+		"caravan":
+			site["market_boost_time_left"] = 24.0
+			site["market_boost_mult"] = 1.25
+		"gold_rush":
+			site["market_boost_time_left"] = 38.0
+			site["market_boost_mult"] = 1.75
+		"crystal_resonance":
+			site["gem_boost_time_left"] = 35.0
+		"rift_surge":
+			site["market_boost_time_left"] = 28.0
+			site["market_boost_mult"] = 1.45
+			site["event_enemy_boost_time_left"] = 25.0
+	sites[index] = site
+	state["mine_sites"] = sites
+	state["coins"] = int(state.get("coins", 0)) + coins
+	state["gems"] = int(state.get("gems", 0)) + gems
+	state["forge_blueprints"] = int(state.get("forge_blueprints", 0)) + blueprints
+	var spec := _site_event_spec(str(site.get("geology", "balanced")))
+	status_label.text = "%s %s: +%s монет, +%d 💎, +%d 📜" % [
+		str(spec["icon"]), str(spec["title"]), _format_number(coins), gems, blueprints
+	]
+	status_timer = 4.0
+	_play_sfx("event_sting")
+	_trigger_camera_shake(0.08, 0.24)
+	_spawn_coin_pickup_burst(player.position + Vector3(0.0, 1.0, 0.0), false, 3)
+	_refresh_mine_event_ui()
+	_refresh_ui()
+	_save_game()
+
+
+func _refresh_mine_event_ui() -> void:
+	if event_panel == null:
+		return
+	var site := _get_active_mine()
+	var event_id := str(site.get("active_event_id", ""))
+	if event_id.is_empty() or float(site.get("event_time_left", 0.0)) <= 0.0:
+		event_panel.visible = false
+		return
+	var spec := _site_event_spec(str(site.get("geology", "balanced")))
+	event_panel.visible = true
+	event_title_label.text = "%s %s" % [str(spec["icon"]), str(spec["title"])]
+	event_detail_label.text = "%s\nНаграда: %s 💰 · %d 💎 · %d 📜 · %.0f сек." % [
+		str(spec["description"]),
+		_format_number(int(site.get("event_reward_coins", 0))),
+		int(site.get("event_reward_gems", 0)),
+		int(site.get("event_reward_blueprints", 0)),
+		float(site.get("event_time_left", 0.0))
+	]
+	event_claim_button.text = "ЗАБРАТЬ НАГРАДУ"
+	event_claim_button.disabled = false
+
+
+func _site_incident_spec(incident_id: String) -> Dictionary:
+	var specs := {
+		"gold_vein": {"title": "Золотая жила", "description": "В породе обнаружен богатый золотой пласт. Пробури блоки, пока жила не истощилась.", "icon": "✨"},
+		"cave_in": {"title": "Обвал штрека", "description": "Камни завалили проход. Работа замедлена: расчисти завал или дождись, пока он осыплется.", "icon": "🪨"},
+		"flood": {"title": "Подземный паводок", "description": "Вода затопила нижние выработки. Экстрактор работает медленнее, пока насосы не откачают воду.", "icon": "💧"},
+		"ancient_cache": {"title": "Древний тайник", "description": "За осыпавшейся стеной найден запечатанный тайник старых геологов. Забери содержимое, пока след не исчез.", "icon": "🏺"}
+	}
+	return (specs.get(incident_id, {}) as Dictionary).duplicate(true)
+
+
+func _clear_site_incident_data(site: Dictionary) -> void:
+	site["incident_id"] = ""
+	site["incident_time_left"] = 0.0
+	site["incident_progress"] = 0.0
+	site["incident_target"] = 0.0
+	site["incident_reward_coins"] = 0
+	site["incident_reward_gems"] = 0
+	site["incident_reward_blueprints"] = 0
+	site["incident_clear_cost"] = 0
+
+
+func _ensure_site_incident(site: Dictionary) -> void:
+	var incident_id := str(site.get("incident_id", ""))
+	var valid_ids := ["gold_vein", "cave_in", "flood", "ancient_cache"]
+	if not incident_id.is_empty() and not valid_ids.has(incident_id):
+		_clear_site_incident_data(site)
+		incident_id = ""
+	site["incident_id"] = incident_id
+	site["incident_time_left"] = clampf(float(site.get("incident_time_left", 0.0)), 0.0, 120.0)
+	site["incident_cooldown"] = clampf(float(site.get("incident_cooldown", 130.0)), 0.0, 3600.0)
+	site["incident_progress"] = maxf(0.0, float(site.get("incident_progress", 0.0)))
+	site["incident_target"] = clampf(float(site.get("incident_target", 0.0)), 0.0, 100.0)
+	site["incident_reward_coins"] = maxi(0, int(site.get("incident_reward_coins", 0)))
+	site["incident_reward_gems"] = clampi(int(site.get("incident_reward_gems", 0)), 0, 20)
+	site["incident_reward_blueprints"] = clampi(int(site.get("incident_reward_blueprints", 0)), 0, 5)
+	site["incident_clear_cost"] = maxi(0, int(site.get("incident_clear_cost", 0)))
+	if incident_id.is_empty():
+		_clear_site_incident_data(site)
+
+
+func _setup_site_incident(site: Dictionary, incident_id: String) -> void:
+	var depth := maxi(0, int(site.get("max_depth", 0)))
+	_clear_site_incident_data(site)
+	site["incident_id"] = incident_id
+	match incident_id:
+		"gold_vein":
+			site["incident_time_left"] = 58.0
+			site["incident_target"] = float(6 + mini(6, int(depth / 100)))
+			site["incident_reward_coins"] = 1400 + depth * 95
+			site["incident_reward_gems"] = 1 if depth >= 100 else 0
+		"cave_in":
+			site["incident_time_left"] = 48.0
+			site["incident_clear_cost"] = 900 + depth * 36
+		"flood":
+			site["incident_time_left"] = 58.0
+			site["incident_clear_cost"] = 750 + depth * 29
+		"ancient_cache":
+			site["incident_time_left"] = 68.0
+			site["incident_reward_coins"] = 1900 + depth * 115
+			site["incident_reward_gems"] = 1 + int(depth / 180)
+			site["incident_reward_blueprints"] = 1 if depth >= 140 else 0
+	site["incident_cooldown"] = 0.0
+
+
+func _trigger_mine_incident(site_id: String = "", forced_id: String = "") -> bool:
+	var target_id := site_id if not site_id.is_empty() else str(state.get("active_mine_id", "mine_1"))
+	var index := _find_mine_site_index(target_id)
+	if index < 0:
+		return false
+	var sites: Array = state.get("mine_sites", [])
+	var site: Dictionary = sites[index]
+	if not str(site.get("incident_id", "")).is_empty() or int(site.get("max_depth", 0)) < 20:
+		return false
+	var incident_id := forced_id
+	var valid_ids := ["gold_vein", "cave_in", "flood", "ancient_cache"]
+	if not valid_ids.has(incident_id):
+		var roll := rng.randf()
+		incident_id = "gold_vein" if roll < 0.34 else ("cave_in" if roll < 0.62 else ("flood" if roll < 0.84 else "ancient_cache"))
+	_setup_site_incident(site, incident_id)
+	sites[index] = site
+	state["mine_sites"] = sites
+	if target_id == str(state.get("active_mine_id", "")):
+		var spec := _site_incident_spec(incident_id)
+		status_label.text = "%s %s!" % [str(spec.get("icon", "⚠️")), str(spec.get("title", "Происшествие"))]
+		status_timer = 3.0
+		_play_sfx("event_sting")
+		_trigger_camera_shake(0.05, 0.24)
+		_refresh_mine_incident_ui()
+	_save_game()
+	return true
+
+
+func _update_mine_incidents(delta: float) -> void:
+	mine_incident_tick_timer += delta
+	if mine_incident_tick_timer < 0.5:
+		return
+	var elapsed := minf(mine_incident_tick_timer, 2.0)
+	mine_incident_tick_timer = maxf(0.0, mine_incident_tick_timer - elapsed)
+	var sites: Array = state.get("mine_sites", [])
+	var active_changed := false
+	var active_started := false
+	for index in range(sites.size()):
+		if not sites[index] is Dictionary:
+			continue
+		var site: Dictionary = sites[index]
+		var incident_id := str(site.get("incident_id", ""))
+		if not incident_id.is_empty():
+			site["incident_time_left"] = maxf(0.0, float(site.get("incident_time_left", 0.0)) - elapsed)
+			if float(site["incident_time_left"]) <= 0.0:
+				_clear_site_incident_data(site)
+				site["incident_cooldown"] = rng.randf_range(115.0, 175.0)
+				if str(site.get("id", "")) == str(state.get("active_mine_id", "")):
+					active_changed = true
+		else:
+			site["incident_cooldown"] = maxf(0.0, float(site.get("incident_cooldown", 130.0)) - elapsed)
+			if float(site["incident_cooldown"]) <= 0.0 and int(site.get("max_depth", 0)) >= 20:
+				var roll := rng.randf()
+				var next_id := "gold_vein" if roll < 0.34 else ("cave_in" if roll < 0.62 else ("flood" if roll < 0.84 else "ancient_cache"))
+				_setup_site_incident(site, next_id)
+				if str(site.get("id", "")) == str(state.get("active_mine_id", "")):
+					active_changed = true
+					active_started = true
+		sites[index] = site
+	state["mine_sites"] = sites
+	if active_changed:
+		if active_started:
+			var active_site := _get_active_mine()
+			var spec := _site_incident_spec(str(active_site.get("incident_id", "")))
+			status_label.text = "%s %s!" % [str(spec.get("icon", "⚠️")), str(spec.get("title", "Происшествие"))]
+			status_timer = 3.0
+			_play_sfx("event_sting")
+			_trigger_camera_shake(0.05, 0.24)
+			_spawn_floater(player.position + Vector3(0.0, 2.3, 0.0), str(spec.get("title", "Происшествие")), Color("#ffe1a2"))
+		_refresh_mine_incident_ui()
+		_refresh_ui()
+		_save_game()
+	elif is_instance_valid(incident_panel) and incident_panel.visible:
+		_refresh_mine_incident_ui()
+
+
+func _progress_mine_incident_from_block() -> void:
+	var index := _find_mine_site_index(str(state.get("active_mine_id", "mine_1")))
+	if index < 0:
+		return
+	var sites: Array = state.get("mine_sites", [])
+	var site: Dictionary = sites[index]
+	if str(site.get("incident_id", "")) != "gold_vein":
+		return
+	var before := float(site.get("incident_progress", 0.0))
+	var target := maxf(1.0, float(site.get("incident_target", 1.0)))
+	var after := minf(target, before + 1.0)
+	site["incident_progress"] = after
+	sites[index] = site
+	state["mine_sites"] = sites
+	if before < target and after >= target:
+		status_label.text = "✨ Золотая жила вскрыта! Забери добычу в панели происшествия."
+		status_timer = 3.5
+		_play_sfx("coin_combo")
+		_spawn_floater(player.position + Vector3(0.0, 2.4, 0.0), "ЖИЛА ОБНАРУЖЕНА!", Color("#ffe08a"))
+		_trigger_camera_shake(0.065, 0.2)
+	_refresh_mine_incident_ui()
+
+
+func _refresh_mine_incident_ui() -> void:
+	if not is_instance_valid(incident_panel):
+		return
+	var site := _get_active_mine()
+	var incident_id := str(site.get("incident_id", ""))
+	if incident_id.is_empty():
+		incident_panel.visible = false
+		return
+	var spec := _site_incident_spec(incident_id)
+	incident_panel.visible = true
+	incident_title_label.text = "%s %s" % [str(spec.get("icon", "⚠️")), str(spec.get("title", "Происшествие"))]
+	var time_left := float(site.get("incident_time_left", 0.0))
+	match incident_id:
+		"gold_vein":
+			incident_detail_label.text = "%s\nБлоки: %.0f / %.0f · Осталось %.0f сек.\nБлоки дают +75%% монет." % [
+				str(spec.get("description", "")), float(site.get("incident_progress", 0.0)),
+				float(site.get("incident_target", 0.0)), time_left
+			]
+			var ready := float(site.get("incident_progress", 0.0)) >= float(site.get("incident_target", 1.0))
+			incident_action_button.text = "СОБРАТЬ ЖИЛУ" if ready else "ДОБЫЧА НЕ ЗАВЕРШЕНА"
+			incident_action_button.disabled = not ready
+		"cave_in":
+			var cost := int(site.get("incident_clear_cost", 0))
+			incident_detail_label.text = "%s\nРабочая скорость −28%% · Осталось %.0f сек.\nРасчистка: %s монет." % [str(spec.get("description", "")), time_left, _format_number(cost)]
+			incident_action_button.text = "РАСЧИСТИТЬ · %s 💰" % _format_number(cost)
+			incident_action_button.disabled = int(state.get("coins", 0)) < cost
+		"flood":
+			var cost := int(site.get("incident_clear_cost", 0))
+			incident_detail_label.text = "%s\nДобыча экстрактора −38%% · Осталось %.0f сек.\nОткачка: %s монет." % [str(spec.get("description", "")), time_left, _format_number(cost)]
+			incident_action_button.text = "ОТКАЧАТЬ · %s 💰" % _format_number(cost)
+			incident_action_button.disabled = int(state.get("coins", 0)) < cost
+		"ancient_cache":
+			incident_detail_label.text = "%s\nНаграда: %s 💰 · %d 💎 · %d 📜\nТайник исчезнет через %.0f сек." % [
+				str(spec.get("description", "")), _format_number(int(site.get("incident_reward_coins", 0))),
+				int(site.get("incident_reward_gems", 0)), int(site.get("incident_reward_blueprints", 0)), time_left
+			]
+			incident_action_button.text = "ОТКРЫТЬ ТАЙНИК"
+			incident_action_button.disabled = false
+
+
+func _resolve_mine_incident() -> void:
+	var index := _find_mine_site_index(str(state.get("active_mine_id", "mine_1")))
+	if index < 0:
+		return
+	var sites: Array = state.get("mine_sites", [])
+	var site: Dictionary = sites[index]
+	var incident_id := str(site.get("incident_id", ""))
+	if incident_id.is_empty() or float(site.get("incident_time_left", 0.0)) <= 0.0:
+		return
+	var coins := maxi(0, int(site.get("incident_reward_coins", 0)))
+	var gems := maxi(0, int(site.get("incident_reward_gems", 0)))
+	var blueprints := maxi(0, int(site.get("incident_reward_blueprints", 0)))
+	match incident_id:
+		"gold_vein":
+			if float(site.get("incident_progress", 0.0)) + 0.001 < float(site.get("incident_target", 1.0)):
+				return
+			state["coins"] = int(state.get("coins", 0)) + coins
+			state["gems"] = int(state.get("gems", 0)) + gems
+			status_label.text = "✨ Жила исчерпана: +%s монет, +%d 💎" % [_format_number(coins), gems]
+		"ancient_cache":
+			state["coins"] = int(state.get("coins", 0)) + coins
+			state["gems"] = int(state.get("gems", 0)) + gems
+			state["forge_blueprints"] = int(state.get("forge_blueprints", 0)) + blueprints
+			status_label.text = "🏺 Тайник открыт: +%s монет, +%d 💎, +%d 📜" % [_format_number(coins), gems, blueprints]
+		"cave_in", "flood":
+			var clear_cost := maxi(0, int(site.get("incident_clear_cost", 0)))
+			if int(state.get("coins", 0)) < clear_cost:
+				return
+			state["coins"] = int(state.get("coins", 0)) - clear_cost
+			status_label.text = "🛠 Проход восстановлен. Бригада снова работает в полную силу."
+	_clear_site_incident_data(site)
+	site["incident_cooldown"] = rng.randf_range(115.0, 175.0)
+	sites[index] = site
+	state["mine_sites"] = sites
+	status_timer = 4.0
+	_play_sfx("event_sting")
+	_trigger_camera_shake(0.075, 0.24)
+	if is_instance_valid(player) and (incident_id == "gold_vein" or incident_id == "ancient_cache"):
+		_spawn_coin_pickup_burst(player.position + Vector3(0.0, 1.0, 0.0), gems > 0, 4)
+		_spawn_floater(player.position + Vector3(0.0, 2.2, 0.0), "+%s 💰" % _format_number(coins), Color("#ffe08a"))
+	_refresh_mine_incident_ui()
+	_refresh_ui()
+	_save_game()
+
+
+func _site_contract_description(kind: String, target: int) -> String:
+	match kind:
+		"excavate":
+			return "Пробури ещё %d блоков на этой площадке." % target
+		"smelt":
+			return "Переплавь %d единиц руды в слитки." % target
+		"sell":
+			return "Отправь торговцам %d слитков с этой шахты." % target
+		"collect":
+			return "Собери кликом %d монетных или кристальных находок." % target
+	return "Выполни задачу шахты."
+
+
+func _roll_site_contract(site: Dictionary, previous_kind: String = "") -> void:
+	var kinds: Array[String] = ["excavate", "smelt", "sell", "collect"]
+	var pick_index := rng.randi_range(0, kinds.size() - 1)
+	if kinds.size() > 1 and kinds[pick_index] == previous_kind:
+		pick_index = (pick_index + 1 + rng.randi_range(0, kinds.size() - 2)) % kinds.size()
+	var kind := kinds[pick_index]
+	var depth := maxi(0, int(site.get("max_depth", 0)))
+	var cycle := maxi(0, int(site.get("contract_cycle", 0)))
+	var streak := maxi(0, int(site.get("contract_streak", 0)))
+	var target := 0
+	match kind:
+		"excavate":
+			target = 18 + mini(32, int(depth / 20.0)) + mini(12, cycle)
+		"smelt":
+			target = 12 + mini(24, int(depth / 30.0)) + mini(10, cycle)
+		"sell":
+			target = 10 + mini(20, int(depth / 35.0)) + mini(10, cycle)
+		"collect":
+			target = 8 + mini(18, int(depth / 40.0)) + mini(10, cycle)
+	var base_reward := 500 + depth * 24 + target * (70 + depth * 0.9)
+	var streak_multiplier := 1.0 + float(mini(streak, 8)) * 0.04
+	site["contract_kind"] = kind
+	site["contract_progress"] = 0.0
+	site["contract_target"] = float(target)
+	site["contract_reward_coins"] = maxi(100, int(round(float(base_reward) * streak_multiplier)))
+	site["contract_reward_gems"] = 1 if depth >= 80 and cycle % 3 == 2 else 0
+	site["contract_complete"] = false
+	site["contract_cycle"] = cycle
+	site["contract_streak"] = streak
+
+
+func _ensure_site_contract(site: Dictionary) -> void:
+	var kind := str(site.get("contract_kind", ""))
+	var kinds: Array[String] = ["excavate", "smelt", "sell", "collect"]
+	if not kinds.has(kind) or float(site.get("contract_target", 0.0)) <= 0.0:
+		site["contract_cycle"] = maxi(0, int(site.get("contract_cycle", 0)))
+		site["contract_streak"] = maxi(0, int(site.get("contract_streak", 0)))
+		_roll_site_contract(site, kind)
+		return
+	var target := clampf(float(site.get("contract_target", 1.0)), 1.0, 1000.0)
+	var progress := clampf(float(site.get("contract_progress", 0.0)), 0.0, target)
+	site["contract_target"] = target
+	site["contract_progress"] = progress
+	site["contract_reward_coins"] = maxi(0, int(site.get("contract_reward_coins", 0)))
+	site["contract_reward_gems"] = clampi(int(site.get("contract_reward_gems", 0)), 0, 10)
+	site["contract_complete"] = bool(site.get("contract_complete", false)) or progress >= target
+	site["contract_cycle"] = maxi(0, int(site.get("contract_cycle", 0)))
+	site["contract_streak"] = maxi(0, int(site.get("contract_streak", 0)))
+
+
+func _progress_site_contract_on_site(site: Dictionary, kind: String, amount: float) -> bool:
+	if amount <= 0.0 or str(site.get("contract_kind", "")) != kind or bool(site.get("contract_complete", false)):
+		return false
+	var target := maxf(1.0, float(site.get("contract_target", 1.0)))
+	var before := maxf(0.0, float(site.get("contract_progress", 0.0)))
+	var after := minf(target, before + amount)
+	site["contract_progress"] = after
+	if after + 0.0001 >= target:
+		site["contract_complete"] = true
+		return true
+	return false
+
+
+func _progress_active_site_contract(kind: String, amount: float) -> void:
+	var index := _find_mine_site_index(str(state.get("active_mine_id", "mine_1")))
+	if index < 0:
+		return
+	var sites: Array = state.get("mine_sites", [])
+	var site: Dictionary = sites[index]
+	var completed := _progress_site_contract_on_site(site, kind, amount)
+	sites[index] = site
+	state["mine_sites"] = sites
+	if completed:
+		_notify_site_contract_completed(site)
+	else:
+		_refresh_site_contract_ui()
+
+
+func _notify_site_contract_completed(site: Dictionary) -> void:
+	if str(site.get("id", "")) != str(state.get("active_mine_id", "")):
+		return
+	if is_instance_valid(status_label):
+		status_label.text = "📜 Контракт выполнен! Забери награду в разделе «ШАХТА»."
+		status_timer = 3.6
+	if is_instance_valid(player):
+		_spawn_floater(player.position + Vector3(0.0, 2.5, 0.0), "КОНТРАКТ ГОТОВ!", Color("#ffe08a"))
+	_play_sfx("event_sting")
+	_trigger_camera_shake(0.055, 0.22)
+	_refresh_site_contract_ui()
+	_save_game()
+
+
+func _refresh_site_contract_ui() -> void:
+	if not is_instance_valid(site_contract_label) or not is_instance_valid(site_contract_button):
+		return
+	var site := _get_active_mine()
+	if site.is_empty():
+		site_contract_label.text = "Площадка не выбрана."
+		site_contract_button.disabled = true
+		return
+	_ensure_site_contract(site)
+	var kind := str(site.get("contract_kind", "excavate"))
+	var target := maxi(1, int(round(float(site.get("contract_target", 1.0)))))
+	var progress := minf(float(target), maxf(0.0, float(site.get("contract_progress", 0.0))))
+	var complete := bool(site.get("contract_complete", false))
+	var gems := maxi(0, int(site.get("contract_reward_gems", 0)))
+	site_contract_label.text = "%s\nПрогресс: %.0f / %d\nНаграда: %s 💰%s\nСерия контрактов: %d · бонус к награде +%d%%" % [
+		_site_contract_description(kind, target),
+		progress,
+		target,
+		_format_number(int(site.get("contract_reward_coins", 0))),
+		(" · %d 💎" % gems) if gems > 0 else "",
+		int(site.get("contract_streak", 0)),
+		mini(32, int(site.get("contract_streak", 0)) * 4)
+	]
+	site_contract_button.text = "ЗАБРАТЬ НАГРАДУ" if complete else "КОНТРАКТ В РАБОТЕ"
+	site_contract_button.disabled = not complete
+
+
+func _claim_site_contract() -> void:
+	var index := _find_mine_site_index(str(state.get("active_mine_id", "mine_1")))
+	if index < 0:
+		return
+	var sites: Array = state.get("mine_sites", [])
+	var site: Dictionary = sites[index]
+	_ensure_site_contract(site)
+	var target := maxf(1.0, float(site.get("contract_target", 1.0)))
+	if not bool(site.get("contract_complete", false)) or float(site.get("contract_progress", 0.0)) + 0.0001 < target:
+		return
+	var old_kind := str(site.get("contract_kind", ""))
+	var coins := maxi(0, int(site.get("contract_reward_coins", 0)))
+	var gems := maxi(0, int(site.get("contract_reward_gems", 0)))
+	state["coins"] = int(state.get("coins", 0)) + coins
+	state["gems"] = int(state.get("gems", 0)) + gems
+	site["contract_cycle"] = maxi(0, int(site.get("contract_cycle", 0))) + 1
+	site["contract_streak"] = mini(999, int(site.get("contract_streak", 0)) + 1)
+	_roll_site_contract(site, old_kind)
+	sites[index] = site
+	state["mine_sites"] = sites
+	if is_instance_valid(status_label):
+		status_label.text = "📜 Контракт закрыт: +%s монет, +%d 💎. Следующая задача уже готова." % [_format_number(coins), gems]
+		status_timer = 4.0
+	_play_sfx("event_sting")
+	_trigger_camera_shake(0.075, 0.25)
+	if is_instance_valid(player):
+		_spawn_coin_pickup_burst(player.position + Vector3(0.0, 1.0, 0.0), gems > 0, 4)
+		_spawn_floater(player.position + Vector3(0.0, 2.2, 0.0), "+%s 💰" % _format_number(coins), Color("#ffe08a"))
+	_refresh_ui()
+	_refresh_site_contract_ui()
+	_save_game()
+
+
+func _make_mine_site(site_id: String, site_name: String, world_x: float, world_z: float, columns: Array, depth: int) -> Dictionary:
+	var safe_columns := columns.duplicate()
+	while safe_columns.size() < GRID_SIZE * GRID_SIZE:
+		safe_columns.append(0)
+	var site := {
+		"id": site_id,
+		"name": site_name,
+		"x": world_x,
+		"z": world_z,
+		"richness": 1.0,
+		"geology": "balanced",
+		"site_buildings": {},
+		"ore_stock": 0.0,
+		"ingot_stock": 0.0,
+		"economy_total_coins": 0,
+		"economy_coin_remainder": 0.0,
+		"economy_timer": 0.0,
+		"economy_last_unix": Time.get_unix_time_from_system(),
+		"active_event_id": "",
+		"event_time_left": 0.0,
+		"event_cooldown": rng.randf_range(70.0, 110.0),
+		"event_reward_coins": 0,
+		"event_reward_gems": 0,
+		"event_reward_blueprints": 0,
+		"market_boost_time_left": 0.0,
+		"market_boost_mult": 1.0,
+		"gem_boost_time_left": 0.0,
+	"event_enemy_boost_time_left": 0.0,
+	"incident_id": "",
+	"incident_time_left": 0.0,
+	"incident_cooldown": rng.randf_range(115.0, 175.0),
+	"incident_progress": 0.0,
+	"incident_target": 0.0,
+	"incident_reward_coins": 0,
+	"incident_reward_gems": 0,
+	"incident_reward_blueprints": 0,
+	"incident_clear_cost": 0,
+	"column_depths": safe_columns.slice(0, GRID_SIZE * GRID_SIZE),
+		"max_depth": clampi(depth, 0, MAX_DEPTH),
+		"goal_index": 0,
+		"secret_room_next_depth": 30,
+		"secret_room_pending": [],
+		"secret_rooms_opened": 0
+	}
+	_roll_site_contract(site)
+	return site
+
+
+func _mine_geology_data(geology_id: String) -> Dictionary:
+	for geology in MINE_GEOLOGIES:
+		if str(geology["id"]) == geology_id:
+			return geology
+	return MINE_GEOLOGIES[0]
+
+
+func _find_mine_site_index(site_id: String) -> int:
+	var sites: Array = state.get("mine_sites", [])
+	for index in range(sites.size()):
+		if sites[index] is Dictionary and str((sites[index] as Dictionary).get("id", "")) == site_id:
+			return index
+	return -1
+
+
+func _get_active_mine() -> Dictionary:
+	var index := _find_mine_site_index(str(state.get("active_mine_id", "mine_1")))
+	if index < 0:
+		return {}
+	return (state["mine_sites"][index] as Dictionary).duplicate(true)
+
+
+func _apply_active_mine_transform() -> void:
+	if not is_instance_valid(world_root):
+		return
+	var site := _get_active_mine()
+	if site.is_empty():
+		world_root.position = Vector3.ZERO
+		return
+	world_root.position = Vector3(float(site.get("x", 0.0)), 0.0, float(site.get("z", 0.0)))
+
+
+func _store_active_mine() -> void:
+	if not state.has("mine_sites") or not state["mine_sites"] is Array:
+		return
+	var sites: Array = state["mine_sites"]
+	var index := _find_mine_site_index(str(state.get("active_mine_id", "mine_1")))
+	if index < 0:
+		return
+	var site: Dictionary = sites[index]
+	var local_depth := maxi(int(site.get("max_depth", 0)), _deepest_column())
+	site["column_depths"] = column_depths.duplicate()
+	site["max_depth"] = clampi(local_depth, 0, MAX_DEPTH)
+	site["goal_index"] = int(state.get("goal_index", 0))
+	site["secret_room_next_depth"] = int(state.get("secret_room_next_depth", 30))
+	site["secret_room_pending"] = (state.get("secret_room_pending", []) as Array).duplicate(true)
+	site["secret_rooms_opened"] = int(state.get("secret_rooms_opened", 0))
+	sites[index] = site
+	state["mine_sites"] = sites
+	state["max_depth"] = int(site["max_depth"])
+	state["global_max_depth"] = maxi(int(state.get("global_max_depth", 0)), int(site["max_depth"]))
+
+
+func _global_max_depth() -> int:
+	return maxi(int(state.get("global_max_depth", 0)), int(state.get("max_depth", 0)))
+
+
+func _refresh_mine_map_markers() -> void:
+	if not is_instance_valid(map_root):
+		return
+	for child in map_root.get_children():
+		if child.name.begins_with("MineMarker_"):
+			child.queue_free()
+	var sites: Array = state.get("mine_sites", [])
+	for site_value in sites:
+		if not site_value is Dictionary:
+			continue
+		var site: Dictionary = site_value
+		if str(site.get("id", "")) == str(state.get("active_mine_id", "")):
+			continue
+		var marker := Area3D.new()
+		marker.name = "MineMarker_%s" % str(site.get("id", "unknown"))
+		marker.position = Vector3(float(site.get("x", 0.0)), 0.0, float(site.get("z", 0.0)))
+		marker.collision_layer = 4
+		marker.collision_mask = 0
+		marker.input_ray_pickable = true
+		marker.set_meta("mine_site_id", str(site.get("id", "")))
+		var marker_shape := CollisionShape3D.new()
+		var marker_box := BoxShape3D.new()
+		marker_box.size = Vector3(20.0, 5.5, 20.0)
+		marker_shape.shape = marker_box
+		marker_shape.position.y = 2.4
+		marker.add_child(marker_shape)
+		var platform := MeshInstance3D.new()
+		var platform_mesh := CylinderMesh.new()
+		platform_mesh.top_radius = 8.8
+		platform_mesh.bottom_radius = 9.6
+		platform_mesh.height = 0.42
+		platform_mesh.radial_segments = 12
+		platform.mesh = platform_mesh
+		platform.position.y = 0.12
+		platform.material_override = _material(Color("#526f45"), 0.92)
+		marker.add_child(platform)
+		var center_marker := MeshInstance3D.new()
+		var center_mesh := CylinderMesh.new()
+		center_mesh.top_radius = 2.3
+		center_mesh.bottom_radius = 2.8
+		center_mesh.height = 0.38
+		center_mesh.radial_segments = 8
+		center_marker.mesh = center_mesh
+		center_marker.position.y = 0.46
+		center_marker.material_override = _material(Color("#3b304a"), 0.68, 0.1)
+		marker.add_child(center_marker)
+		var post_material := _material(Color("#c99d55"), 0.56, 0.12)
+		var wood_material := _material(Color("#68442c"), 0.92)
+		for side in [-1.0, 1.0]:
+			_capybara_box(marker, "MarkerPost", Vector3(0.38, 2.8, 0.38), Vector3(side * 6.5, 1.4, 6.6), post_material)
+		_capybara_box(marker, "MarkerBeam", Vector3(2.4, 0.28, 0.32), Vector3(0.0, 2.75, 6.6), wood_material)
+		var label := Label3D.new()
+		var geology_data := _mine_geology_data(str(site.get("geology", "balanced")))
+		label.text = "%s\n%s\n%d м · ×%.2f" % [
+			str(site.get("name", "Шахта")),
+			str(geology_data["name"]),
+			int(site.get("max_depth", 0)),
+			float(site.get("richness", 1.0)) * float(geology_data["coin_mult"])
+		]
+		label.font_size = 30
+		label.pixel_size = 0.012
+		label.outline_size = 7
+		label.outline_modulate = Color("#171b20")
+		label.modulate = Color("#fff0c4")
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.no_depth_test = true
+		label.position.y = 4.2
+		marker.add_child(label)
+		map_root.add_child(marker)
+
+
+func _load_mine_site(site_id: String) -> void:
+	if site_id == str(state.get("active_mine_id", "mine_1")):
+		camera_focus_world = Vector2.ZERO
+		_update_camera(0.4)
+		return
+	var site_index := _find_mine_site_index(site_id)
+	if site_index < 0:
+		return
+	_store_active_mine()
+	for enemy in enemies:
+		var enemy_node := enemy.get("node") as Node3D
+		if is_instance_valid(enemy_node):
+			enemy_node.queue_free()
+	enemies.clear()
+	for drop in drops:
+		var drop_node := drop.get("node") as Node3D
+		if is_instance_valid(drop_node):
+			drop_node.queue_free()
+	drops.clear()
+	for room_node in secret_room_nodes.values():
+		if is_instance_valid(room_node):
+			(room_node as Node3D).queue_free()
+	secret_room_nodes.clear()
+	for block_value in blocks.values():
+		var old_block_node := (block_value as Dictionary).get("node") as Node3D
+		if is_instance_valid(old_block_node):
+			old_block_node.queue_free()
+	blocks.clear()
+	generated_layers.clear()
+	var sites: Array = state.get("mine_sites", [])
+	var site: Dictionary = sites[site_index]
+	state["active_mine_id"] = site_id
+	var saved_columns: Array = site.get("column_depths", [])
+	for column_index in range(column_depths.size()):
+		column_depths[column_index] = clampi(int(saved_columns[column_index]) if column_index < saved_columns.size() else 0, 0, MAX_DEPTH)
+	state["max_depth"] = maxi(int(site.get("max_depth", 0)), _deepest_column())
+	state["goal_index"] = maxi(0, int(site.get("goal_index", 0)))
+	state["secret_room_next_depth"] = maxi(30, int(site.get("secret_room_next_depth", 30)))
+	state["secret_room_pending"] = (site.get("secret_room_pending", []) as Array).duplicate(true)
+	state["secret_rooms_opened"] = int(site.get("secret_rooms_opened", 0))
+	state["global_max_depth"] = maxi(int(state.get("global_max_depth", 0)), int(state["max_depth"]))
+	world_root.position = Vector3(float(site.get("x", 0.0)), 0.0, float(site.get("z", 0.0)))
+	_refresh_base_building_nodes()
+	_refresh_site_building_nodes()
+	for worker in workers:
+		var worker_node := worker.get("node") as Node3D
+		if is_instance_valid(worker_node):
+			var cell := _shallow_column()
+			worker["target"] = cell
+			worker_node.position = _floor_position(cell.x, cell.y)
+			worker["timer"] = rng.randf_range(0.0, 0.4)
+	player.position = _floor_position(4, 4)
+	player_target = player.position
+	target_cell = Vector2i(4, 4)
+	is_player_mining = false
+	is_player_moving = false
+	enemy_timer = 0.0
+	enemy_ambush_cooldown = 4.0
+	_rebuild_mine_from_save()
+	_restore_secret_rooms()
+	camera_focus_world = Vector2.ZERO
+	camera_auto_follow = camera_view_mode == "underground"
+	camera_auto_zoom = camera_view_mode == "underground"
+	camera_last_cutaway_edge = -1
+	_refresh_cutaway_visibility()
+	_refresh_mine_map_markers()
+	_refresh_average_depth()
+	_update_camera(0.5)
+	_play_sfx("site_switch")
+	var geology_data := _mine_geology_data(str(site.get("geology", "balanced")))
+	status_label.text = "%s · %s · глубина %d м" % [str(site.get("name", "Шахта")), str(geology_data["name"]), int(state["max_depth"])]
+	status_timer = 3.0
+	_refresh_ui()
+	_save_game()
+
+
+func _cycle_mine_site(direction: int) -> void:
+	var sites: Array = state.get("mine_sites", [])
+	if sites.size() <= 1:
+		return
+	var current_index := _find_mine_site_index(str(state.get("active_mine_id", "mine_1")))
+	if current_index < 0:
+		current_index = 0
+	var next_index := posmod(current_index + direction, sites.size())
+	_load_mine_site(str((sites[next_index] as Dictionary).get("id", "")))
+
+
+func _mine_site_cost() -> int:
+	var site_count := (state.get("mine_sites", []) as Array).size()
+	return int(round(2500.0 * pow(1.62, float(maxi(0, site_count - 1)))))
+
+
+func _world_site_position_valid(position_3d: Vector3) -> bool:
+	if absf(position_3d.x) > 2250.0 or absf(position_3d.z) > 2250.0:
+		return false
+	var candidate := Vector2(position_3d.x, position_3d.z)
+	for site_value in state.get("mine_sites", []):
+		if not site_value is Dictionary:
+			continue
+		var site: Dictionary = site_value
+		var existing := Vector2(float(site.get("x", 0.0)), float(site.get("z", 0.0)))
+		if candidate.distance_to(existing) < 135.0:
+			return false
+	return true
+
+
+func _start_new_mine_placement() -> void:
+	var cost := _mine_site_cost()
+	if (state.get("mine_sites", []) as Array).size() >= 24:
+		status_label.text = "Достигнут лимит площадок на карте: 24."
+		status_timer = 2.5
+		return
+	if int(state["coins"]) < cost:
+		status_label.text = "Для новой шахты нужно %s монет." % _format_number(cost)
+		status_timer = 2.5
+		return
+	if mine_placement_mode:
+		mine_placement_mode = false
+		status_label.text = "Размещение новой шахты отменено."
+	else:
+		if camera_view_mode != "surface":
+			_toggle_camera_view()
+		mine_placement_mode = true
+		status_label.text = "РЕЖИМ РАЗМЕЩЕНИЯ: кликни по свободной земле на карте. Стоимость: %s монет." % _format_number(cost)
+	status_timer = 4.0
+	_refresh_mine_controls()
+
+
+func _create_new_mine_at(world_position: Vector3) -> void:
+	var snapped_position := Vector3(roundf(world_position.x / 4.0) * 4.0, 0.0, roundf(world_position.z / 4.0) * 4.0)
+	if not _world_site_position_valid(snapped_position):
+		status_label.text = "Место занято или слишком близко к другой шахте. Перетащи карту в сторону и попробуй снова."
+		status_timer = 3.0
+		return
+	var cost := _mine_site_cost()
+	if int(state["coins"]) < cost:
+		mine_placement_mode = false
+		status_label.text = "Не хватает монет для новой шахты."
+		_refresh_mine_controls()
+		return
+	var site_index := (state.get("mine_sites", []) as Array).size() + 1
+	var site_id := "mine_%d_%d" % [site_index, Time.get_ticks_msec()]
+	var site_name := "Шахта №%d" % site_index
+	var columns: Array = []
+	columns.resize(GRID_SIZE * GRID_SIZE)
+	for index in range(columns.size()):
+		columns[index] = 0
+	var new_site := _make_mine_site(site_id, site_name, snapped_position.x, snapped_position.z, columns, 0)
+	new_site["richness"] = rng.randf_range(0.92, 1.28)
+	var geology_pick: Dictionary = MINE_GEOLOGIES[rng.randi_range(1, MINE_GEOLOGIES.size() - 1)]
+	new_site["geology"] = str(geology_pick["id"])
+	var sites: Array = state.get("mine_sites", [])
+	sites.append(new_site)
+	state["mine_sites"] = sites
+	state["coins"] = int(state["coins"]) - cost
+	mine_placement_mode = false
+	_load_mine_site(site_id)
+	status_label.text = "Открыта %s: %s · добыча ×%.2f" % [str(geology_pick["name"]), site_name, float(new_site["richness"]) * float(geology_pick["coin_mult"])]
+	status_timer = 4.0
+	_play_sfx("site_create")
+	_refresh_ui()
+	_save_game()
+
+
+func _refresh_mine_controls() -> void:
+	if camera_view_button != null:
+		camera_view_button.text = "⬇ ПОД ЗЕМЛЮ" if camera_view_mode == "surface" else "⬆ ПОВЕРХНОСТЬ"
+	var sites: Array = state.get("mine_sites", [])
+	var index := _find_mine_site_index(str(state.get("active_mine_id", "mine_1")))
+	if mine_prev_button != null:
+		mine_prev_button.disabled = sites.size() <= 1
+		mine_prev_button.text = "◀ %d/%d" % [index + 1, sites.size()] if sites.size() > 1 else "◀ ШАХТА"
+	if mine_next_button != null:
+		mine_next_button.disabled = sites.size() <= 1
+		mine_next_button.text = "%d/%d ▶" % [index + 1, sites.size()] if sites.size() > 1 else "ШАХТА ▶"
+	if mine_new_button != null:
+		mine_new_button.text = "КЛИКНИ ПО КАРТЕ" if mine_placement_mode else "+ ЯМА · %s" % _format_number(_mine_site_cost())
+		mine_new_button.tooltip_text = "Создать отдельную шахту на свободной площадке"
+
+
+func _toggle_camera_view() -> void:
+	mine_placement_mode = false
+	camera_dragging = false
+	camera_pan_dragging = false
+	camera_left_pan_dragging = false
+	camera_left_pan_moved = false
+	if camera_view_mode == "surface":
+		camera_view_mode = "underground"
+		camera_pitch = 0.62
+		camera_auto_follow = true
+		camera_auto_zoom = true
+		camera_cutaway_enabled = true
+		camera_focus_world = Vector2.ZERO
+		camera_distance = maxf(26.0, float(_visual_depth_units(_deepest_column())) * 1.02 + 15.0)
+		status_label.text = "Камера опущена к капибарам."
+	else:
+		camera_view_mode = "surface"
+		camera_pitch = 0.88
+		camera_focus_depth = 0.0
+		camera_auto_follow = false
+		camera_auto_zoom = false
+		camera_cutaway_enabled = false
+		camera_distance = 72.0
+		camera_focus_world = Vector2.ZERO
+		status_label.text = "Обзор поверхности: видны шахта и постройки площадки."
+	camera_last_cutaway_edge = -1
+	_refresh_cutaway_visibility()
+	_refresh_mine_controls()
+	_play_sfx("surface_whoosh")
+	status_timer = 2.4
+
+
+func _pan_camera_by_keys(keycode: int) -> void:
+	camera_auto_follow = false
+	var move := Vector2.ZERO
+	if keycode in [KEY_W, KEY_UP]:
+		move.y -= 1.0
+	elif keycode in [KEY_S, KEY_DOWN]:
+		move.y += 1.0
+	elif keycode in [KEY_A, KEY_LEFT]:
+		move.x -= 1.0
+	elif keycode in [KEY_D, KEY_RIGHT]:
+		move.x += 1.0
+	if move == Vector2.ZERO:
+		return
+	move = move.normalized() * maxf(1.2, camera_distance * 0.075)
+	var camera_right := Vector2(cos(camera_angle), -sin(camera_angle))
+	var camera_forward := Vector2(sin(camera_angle), cos(camera_angle))
+	camera_focus_world += camera_right * move.x + camera_forward * move.y
+	camera_focus_world.x = clampf(camera_focus_world.x, -4500.0, 4500.0)
+	camera_focus_world.y = clampf(camera_focus_world.y, -4500.0, 4500.0)
+
+
 func _create_camera() -> void:
 	camera = Camera3D.new()
 	camera.name = "MineCamera"
@@ -1073,6 +2508,13 @@ func _worker_damage_multiplier() -> float:
 func _speed_multiplier() -> float:
 	var multiplier := 1.0 + 0.10 * float(_skill_level("spd"))
 	multiplier *= 1.0 + 0.08 * float(_skill_level("team"))
+	multiplier *= 1.0 + 0.05 * float(_site_building_level("lift"))
+	var active_site := _get_active_mine()
+	match str(active_site.get("incident_id", "")):
+		"cave_in":
+			multiplier *= 0.72
+		"flood":
+			multiplier *= 0.82
 	return multiplier * _relic_bonus("speed")
 
 
@@ -1082,6 +2524,10 @@ func _coin_multiplier() -> float:
 	multiplier *= 1.0 + 0.10 * float(_skill_level("luck"))
 	multiplier *= 1.0 + 0.12 * float(_skill_level("rich"))
 	multiplier *= 1.0 + 0.08 * float(_base_level("warehouse"))
+	multiplier *= 1.0 + 0.07 * float(_site_building_level("refinery"))
+	var active_site := _get_active_mine()
+	if float(active_site.get("market_boost_time_left", 0.0)) > 0.0:
+		multiplier *= clampf(float(active_site.get("market_boost_mult", 1.0)), 1.0, 2.5)
 	if _is_fever():
 		multiplier *= 3.0
 	return multiplier
@@ -1092,6 +2538,12 @@ func _gem_chance() -> float:
 	chance += 0.02 * float(_skill_level("treasure"))
 	chance += 0.01 * float(_base_level("laboratory"))
 	chance += 0.015 * float(_forge_level("lucky_compass"))
+	var active_site := _get_active_mine()
+	var geology := _mine_geology_data(str(active_site.get("geology", "balanced")))
+	chance += float(geology.get("gem_bonus", 0.0))
+	chance += 0.008 * float(_site_building_level("survey"))
+	if float(active_site.get("gem_boost_time_left", 0.0)) > 0.0:
+		chance += 0.12
 	return minf(0.75, chance * _relic_bonus("luck"))
 
 func _is_giant() -> bool:
@@ -1524,10 +2976,18 @@ func _make_sfx(frequency: float, duration: float, noise_amount: float) -> AudioS
 		var t := float(i) / float(sample_rate)
 		var progress := t / duration
 		var envelope := pow(maxf(0.0, 1.0 - progress), 2.5)
-		var glide := frequency * (1.0 + 0.12 * sin(PI * progress))
-		var tone := sin(TAU * glide * t) + 0.22 * sin(TAU * glide * 2.02 * t)
+		var pitch_curve := lerpf(1.38, 0.58, progress) if noise_amount > 0.35 else (1.0 + 0.10 * sin(PI * progress))
+		var glide := frequency * pitch_curve
+		var tone := sin(TAU * glide * t)
+		var harmonic := sin(TAU * glide * 2.015 * t + 0.12) * 0.24
+		var upper_harmonic := sin(TAU * glide * 3.97 * t) * 0.075
+		var detuned := sin(TAU * glide * 1.007 * t) * 0.08
 		var soft_noise := sin(TAU * 1193.0 * t) * sin(TAU * 1739.0 * t)
-		var value := (tone * (1.0 - noise_amount * 0.32) + soft_noise * noise_amount) * envelope * 0.24
+		var grit := sin(TAU * (frequency * 0.37 + 37.0) * t) * soft_noise
+		var transient := exp(-progress * 75.0) * sin(TAU * glide * 0.5 * t)
+		var value := (tone + harmonic + upper_harmonic + detuned + transient * 0.22) * (1.0 - noise_amount * 0.48)
+		value += (soft_noise * 0.72 + grit * 0.45) * noise_amount
+		value *= envelope * 0.22
 		pcm.encode_s16(i * 2, int(clampf(value, -0.90, 0.90) * 32767.0))
 	var stream := AudioStreamWAV.new()
 	stream.format = AudioStreamWAV.FORMAT_16_BITS
@@ -1544,9 +3004,20 @@ func _create_sfx_library() -> void:
 		"capybara_attack": _make_sfx(720.0, 0.065, 0.04),
 		"block_break": _make_sfx(260.0, 0.15, 0.30),
 		"coin": _make_sfx(1180.0, 0.11, 0.03),
+		"coin_pickup": _make_sfx(1420.0, 0.16, 0.015),
+		"coin_combo": _make_sfx(1760.0, 0.22, 0.025),
+		"economy_smelt": _make_sfx(380.0, 0.18, 0.32),
+		"economy_trade": _make_sfx(920.0, 0.24, 0.16),
+		"event_sting": _make_sfx(980.0, 0.42, 0.20),
 		"explosion": _make_sfx(92.0, 0.30, 0.58),
 		"enemy_hit": _make_sfx(185.0, 0.10, 0.42),
-		"enemy_attack": _make_sfx(118.0, 0.16, 0.55)
+		"enemy_attack": _make_sfx(118.0, 0.16, 0.55),
+		"enemy_down": _make_sfx(78.0, 0.36, 0.72),
+		"capybara_battle": _make_sfx(660.0, 0.12, 0.15),
+		"site_switch": _make_sfx(420.0, 0.20, 0.22),
+		"site_create": _make_sfx(880.0, 0.34, 0.30),
+		"surface_whoosh": _make_sfx(260.0, 0.27, 0.62),
+		"block_shatter": _make_sfx(340.0, 0.20, 0.66)
 	}
 	sfx_players.clear()
 	for index in range(6):
@@ -1642,6 +3113,62 @@ func _create_ui() -> void:
 	canvas_root.add_child(biome_label)
 	ui_labels["biome"] = biome_label
 
+	event_panel = PanelContainer.new()
+	event_panel.name = "GeologyEventPanel"
+	event_panel.position = Vector2(500.0, 126.0)
+	event_panel.size = Vector2(350.0, 112.0)
+	event_panel.custom_minimum_size = Vector2(350.0, 112.0)
+	event_panel.add_theme_stylebox_override("panel", _panel_style(Color("#30294a"), Color("#e1b85e"), 2, 10))
+	canvas_root.add_child(event_panel)
+	var event_margin := MarginContainer.new()
+	for margin_name in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+		event_margin.add_theme_constant_override(margin_name, 9)
+	event_panel.add_child(event_margin)
+	var event_column := VBoxContainer.new()
+	event_column.add_theme_constant_override("separation", 3)
+	event_margin.add_child(event_column)
+	event_title_label = Label.new()
+	event_title_label.add_theme_color_override("font_color", Color("#ffe08a"))
+	event_title_label.add_theme_font_size_override("font_size", 14)
+	event_column.add_child(event_title_label)
+	event_detail_label = Label.new()
+	event_detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	event_detail_label.add_theme_color_override("font_color", Color("#e3ddf5"))
+	event_detail_label.add_theme_font_size_override("font_size", 10)
+	event_column.add_child(event_detail_label)
+	event_claim_button = _make_button("ЗАБРАТЬ НАГРАДУ", true)
+	event_claim_button.pressed.connect(_claim_current_mine_event)
+	event_column.add_child(event_claim_button)
+	event_panel.visible = false
+
+	incident_panel = PanelContainer.new()
+	incident_panel.name = "MineIncidentPanel"
+	incident_panel.position = Vector2(500.0, 246.0)
+	incident_panel.size = Vector2(350.0, 124.0)
+	incident_panel.custom_minimum_size = Vector2(350.0, 124.0)
+	incident_panel.add_theme_stylebox_override("panel", _panel_style(Color("#3a3025"), Color("#d58e52"), 2, 10))
+	canvas_root.add_child(incident_panel)
+	var incident_margin := MarginContainer.new()
+	for margin_name in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+		incident_margin.add_theme_constant_override(margin_name, 9)
+	incident_panel.add_child(incident_margin)
+	var incident_column := VBoxContainer.new()
+	incident_column.add_theme_constant_override("separation", 3)
+	incident_margin.add_child(incident_column)
+	incident_title_label = Label.new()
+	incident_title_label.add_theme_color_override("font_color", Color("#ffe1a2"))
+	incident_title_label.add_theme_font_size_override("font_size", 14)
+	incident_column.add_child(incident_title_label)
+	incident_detail_label = Label.new()
+	incident_detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	incident_detail_label.add_theme_color_override("font_color", Color("#f0dfca"))
+	incident_detail_label.add_theme_font_size_override("font_size", 10)
+	incident_column.add_child(incident_detail_label)
+	incident_action_button = _make_button("ДЕЙСТВИЕ", true)
+	incident_action_button.pressed.connect(_resolve_mine_incident)
+	incident_column.add_child(incident_action_button)
+	incident_panel.visible = false
+
 	var side := PanelContainer.new()
 	side.name = "SidePanel"
 	side.anchor_left = 1.0
@@ -1676,6 +3203,9 @@ func _create_ui() -> void:
 	workers_tab_button = _make_button("КАПИБАРЫ", true)
 	workers_tab_button.pressed.connect(_show_tab.bind("workers"))
 	tab_row.add_child(workers_tab_button)
+	site_tab_button = _make_button("ШАХТА", true)
+	site_tab_button.pressed.connect(_show_tab.bind("site"))
+	tab_row.add_child(site_tab_button)
 	var secondary_tab_row := HBoxContainer.new()
 	secondary_tab_row.add_theme_constant_override("separation", 7)
 	side_column.add_child(secondary_tab_row)
@@ -1730,11 +3260,20 @@ func _create_ui() -> void:
 	base_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	base_page.add_theme_constant_override("separation", 8)
 	base_scroll.add_child(base_page)
+	site_scroll = ScrollContainer.new()
+	site_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	site_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	side_column.add_child(site_scroll)
+	site_page = VBoxContainer.new()
+	site_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	site_page.add_theme_constant_override("separation", 8)
+	site_scroll.add_child(site_page)
 	_build_skill_page()
 	_build_worker_page()
 	_build_forge_page()
 	_build_expedition_page()
 	_build_base_page()
+	_build_site_page()
 	_show_tab("workers")
 
 	var action_panel := PanelContainer.new()
@@ -1772,6 +3311,22 @@ func _create_ui() -> void:
 	reset_button.pressed.connect(_confirm_reset)
 	action_row.add_child(reset_button)
 	ui_buttons["reset"] = reset_button
+	camera_view_button = _make_button("⬆ ПОВЕРХНОСТЬ", true)
+	camera_view_button.pressed.connect(_toggle_camera_view)
+	action_row.add_child(camera_view_button)
+	mine_prev_button = _make_button("◀ ШАХТА", true)
+	mine_prev_button.pressed.connect(_cycle_mine_site.bind(-1))
+	action_row.add_child(mine_prev_button)
+	mine_next_button = _make_button("ШАХТА ▶", true)
+	mine_next_button.pressed.connect(_cycle_mine_site.bind(1))
+	action_row.add_child(mine_next_button)
+	mine_new_button = _make_button("+ НОВАЯ ЯМА", true)
+	mine_new_button.pressed.connect(_start_new_mine_placement)
+	action_row.add_child(mine_new_button)
+	ui_buttons["view"] = camera_view_button
+	ui_buttons["mine_prev"] = mine_prev_button
+	ui_buttons["mine_next"] = mine_next_button
+	ui_buttons["mine_new"] = mine_new_button
 
 	status_label = Label.new()
 	status_label.text = "Кликай по блокам, чтобы отправить капибару добывать!"
@@ -2069,17 +3624,20 @@ func _show_tab(tab: String) -> void:
 	var show_forge := tab == "forge"
 	var show_expeditions := tab == "expeditions"
 	var show_base := tab == "base"
+	var show_site := tab == "site"
 	skill_scroll.visible = show_skills
 	worker_scroll.visible = show_workers
 	forge_scroll.visible = show_forge
 	expedition_scroll.visible = show_expeditions
 	base_scroll.visible = show_base
-	side_title.text = "НАВЫКИ И МАГИЯ" if show_skills else ("БРИГАДА КАПИБАР" if show_workers else ("КУЗНИЦА" if show_forge else ("ЭКСПЕДИЦИИ" if show_expeditions else "ПОСЕЛЕНИЕ КАПИБАР")) )
+	site_scroll.visible = show_site
+	side_title.text = "НАВЫКИ И МАГИЯ" if show_skills else ("БРИГАДА КАПИБАР" if show_workers else ("КУЗНИЦА" if show_forge else ("ЭКСПЕДИЦИИ" if show_expeditions else ("ИНФРАСТРУКТУРА ШАХТЫ" if show_site else "ПОСЕЛЕНИЕ КАПИБАР"))))
 	skills_tab_button.disabled = show_skills
 	workers_tab_button.disabled = show_workers
 	forge_tab_button.disabled = show_forge
 	expedition_tab_button.disabled = show_expeditions
 	base_tab_button.disabled = show_base
+	site_tab_button.disabled = show_site
 	_refresh_ui()
 
 func _skill_cost(skill: Dictionary) -> int:
@@ -2176,14 +3734,18 @@ func _refresh_ui() -> void:
 	if expedition_page != null and expedition_page.has_node("ExpeditionStats"):
 		(expedition_page.get_node("ExpeditionStats") as Label).text = "Завершено экспедиций: %d" % int(state.get("expedition_runs", 0))
 	_refresh_base_building_ui()
+	_refresh_site_building_ui()
 	# _show_tab() может обновить навыки до того, как нижняя панель действий создана.
 	if ui_buttons.has("giant") and ui_buttons.has("fever") and ui_buttons.has("rebirth"):
 		ui_buttons["giant"].disabled = _skill_level("giant") <= 0 or _is_giant() or float(state["giant_cd"]) > 0.0
 		ui_buttons["fever"].disabled = _skill_level("fever") <= 0 or _is_fever() or float(state["fever_cd"]) > 0.0
-		ui_buttons["rebirth"].disabled = int(state["max_depth"]) < REBIRTH_DEPTH or int(state["gems"]) < _rebirth_cost()
+		ui_buttons["rebirth"].disabled = _global_max_depth() < REBIRTH_DEPTH or int(state["gems"]) < _rebirth_cost()
 		ui_buttons["giant"].text = "🦫 %.0f С" % float(state["giant_time"]) if _is_giant() else ("🦫 %.0f С" % float(state["giant_cd"]) if float(state["giant_cd"]) > 0.0 else "🦫 ГИГАНТ")
 		ui_buttons["fever"].text = "🤑 %.0f С" % float(state["fever_time"]) if _is_fever() else ("🤑 %.0f С" % float(state["fever_cd"]) if float(state["fever_cd"]) > 0.0 else "🤑 ЛИХОРАДКА")
 		ui_buttons["rebirth"].text = "♻️ РЕБЁРС · %d 💎" % _rebirth_cost()
+	_refresh_mine_controls()
+	_refresh_mine_event_ui()
+	_refresh_mine_incident_ui()
 
 
 func _format_number(value: int) -> String:
@@ -2242,16 +3804,35 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		elif mouse_event.button_index == MOUSE_BUTTON_WHEEL_UP and mouse_event.pressed:
 			camera_auto_zoom = false
-			camera_distance = clampf(camera_distance - 1.6, 10.0, 55.0)
+			camera_distance = clampf(camera_distance - 1.6, 10.0, 180.0)
 			get_viewport().set_input_as_handled()
 		elif mouse_event.button_index == MOUSE_BUTTON_WHEEL_DOWN and mouse_event.pressed:
 			camera_auto_zoom = false
-			camera_distance = clampf(camera_distance + 1.6, 10.0, 55.0)
+			camera_distance = clampf(camera_distance + 1.6, 10.0, 180.0)
 			get_viewport().set_input_as_handled()
-		elif mouse_event.button_index == MOUSE_BUTTON_LEFT and mouse_event.pressed:
-			if _is_over_ui(mouse_event.position):
-				return
-			_handle_world_click(mouse_event.position)
+		elif mouse_event.button_index == MOUSE_BUTTON_LEFT:
+			if camera_view_mode == "surface":
+				if mouse_event.pressed:
+					if _is_over_ui(mouse_event.position):
+						return
+					camera_left_pan_dragging = true
+					camera_left_pan_moved = false
+					camera_left_pan_start = mouse_event.position
+					last_mouse = mouse_event.position
+					camera_auto_follow = false
+					camera_auto_zoom = false
+				else:
+					if camera_left_pan_dragging:
+						camera_left_pan_dragging = false
+						if not camera_left_pan_moved:
+							_handle_world_click(mouse_event.position)
+						camera_left_pan_moved = false
+				get_viewport().set_input_as_handled()
+			else:
+				if mouse_event.pressed:
+					if _is_over_ui(mouse_event.position):
+						return
+					_handle_world_click(mouse_event.position)
 	elif event is InputEventMouseMotion:
 		var motion := event as InputEventMouseMotion
 		var delta_mouse := motion.position - last_mouse
@@ -2259,13 +3840,23 @@ func _input(event: InputEvent) -> void:
 			camera_angle -= delta_mouse.x * 0.006
 			camera_pitch = clampf(camera_pitch + delta_mouse.y * 0.0035, 0.32, 1.32)
 			last_mouse = motion.position
-		elif camera_pan_dragging:
+		elif camera_pan_dragging or camera_left_pan_dragging:
+			if camera_left_pan_dragging and motion.position.distance_to(camera_left_pan_start) > 4.0:
+				camera_left_pan_moved = true
 			camera_auto_follow = false
-			camera_focus_depth = clampf(
-				camera_focus_depth + delta_mouse.y * camera_distance * 0.0024,
-				-2.0,
-				float(_visual_depth_units(_deepest_column())) + 6.0
-			)
+			var pan_scale := camera_distance * 0.0022
+			var camera_right := Vector3(cos(camera_angle), 0.0, -sin(camera_angle))
+			var camera_forward := Vector3(sin(camera_angle), 0.0, cos(camera_angle))
+			var world_pan := -camera_right * delta_mouse.x * pan_scale + camera_forward * delta_mouse.y * pan_scale
+			camera_focus_world += Vector2(world_pan.x, world_pan.z)
+			camera_focus_world.x = clampf(camera_focus_world.x, -4500.0, 4500.0)
+			camera_focus_world.y = clampf(camera_focus_world.y, -4500.0, 4500.0)
+			if camera_view_mode == "underground":
+				camera_focus_depth = clampf(
+					camera_focus_depth + delta_mouse.y * camera_distance * 0.0024,
+					-2.0,
+					float(_visual_depth_units(_deepest_column())) + 6.0
+				)
 			last_mouse = motion.position
 	elif event is InputEventKey and event.pressed and not event.echo:
 		var key_event := event as InputEventKey
@@ -2281,8 +3872,23 @@ func _input(event: InputEvent) -> void:
 			camera_focus_depth = minf(float(_visual_depth_units(_deepest_column())) + 6.0, camera_focus_depth + 1.5)
 			get_viewport().set_input_as_handled()
 		elif key_event.keycode == KEY_HOME:
+			camera_view_mode = "underground"
+			camera_focus_world = Vector2.ZERO
 			camera_auto_follow = true
 			camera_auto_zoom = true
+			camera_cutaway_enabled = true
+			camera_last_cutaway_edge = -1
+			_refresh_cutaway_visibility()
+			_refresh_mine_controls()
+			get_viewport().set_input_as_handled()
+		elif key_event.keycode == KEY_V:
+			_toggle_camera_view()
+			get_viewport().set_input_as_handled()
+		elif key_event.keycode == KEY_N:
+			_start_new_mine_placement()
+			get_viewport().set_input_as_handled()
+		elif key_event.keycode == KEY_TAB:
+			_cycle_mine_site(1)
 			get_viewport().set_input_as_handled()
 		elif key_event.keycode == KEY_C:
 			camera_cutaway_enabled = not camera_cutaway_enabled
@@ -2292,12 +3898,17 @@ func _input(event: InputEvent) -> void:
 			status_timer = 2.0
 			get_viewport().set_input_as_handled()
 		elif key_event.keycode in [KEY_W, KEY_UP, KEY_S, KEY_DOWN, KEY_A, KEY_LEFT, KEY_D, KEY_RIGHT]:
-			_move_target_by_key(key_event.keycode)
+			if camera_view_mode == "surface" or key_event.shift_pressed:
+				_pan_camera_by_keys(key_event.keycode)
+			else:
+				_move_target_by_key(key_event.keycode)
 			get_viewport().set_input_as_handled()
 
 func _is_over_ui(position: Vector2) -> bool:
 	var viewport_size := get_viewport().get_visible_rect().size
 	if is_instance_valid(mobile_controls_root) and mobile_controls_root.visible and mobile_controls_root.get_global_rect().has_point(position):
+		return true
+	if is_instance_valid(event_panel) and event_panel.visible and event_panel.get_global_rect().has_point(position):
 		return true
 	return position.x > viewport_size.x - 440.0 or position.y > viewport_size.y - 112.0 or (position.y < 112.0 and position.x < 1100.0)
 
@@ -2320,12 +3931,19 @@ func _move_target_by_key(keycode: int) -> void:
 func _handle_world_click(mouse_position: Vector2) -> void:
 	var ray_origin := camera.project_ray_origin(mouse_position)
 	var ray_direction := camera.project_ray_normal(mouse_position)
-	var query := PhysicsRayQueryParameters3D.create(ray_origin, ray_origin + ray_direction * 400.0)
+	var query := PhysicsRayQueryParameters3D.create(ray_origin, ray_origin + ray_direction * 900.0)
 	query.collide_with_areas = true
+	query.collision_mask = 0xFFFFFFFF
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty():
 		return
 	var collider: Object = hit["collider"]
+	if collider is Node and (collider as Node).has_meta("mine_drop_id"):
+		_collect_drop_by_id(int((collider as Node).get_meta("mine_drop_id")), true)
+		return
+	if collider is Node and (collider as Node).has_meta("mine_site_id"):
+		_load_mine_site(str((collider as Node).get_meta("mine_site_id")))
+		return
 	if collider is Node and (collider as Node).has_meta("secret_room_id"):
 		_open_secret_room(int((collider as Node).get_meta("secret_room_id")))
 	elif collider is Node and (collider as Node).has_meta("enemy_id"):
@@ -2335,6 +3953,20 @@ func _handle_world_click(mouse_position: Vector2) -> void:
 		var z := int((collider as Node).get_meta("block_z"))
 		if x >= DIG_MIN and x <= DIG_MAX and z >= DIG_MIN and z <= DIG_MAX:
 			_select_target(x, z, true)
+	elif collider is Node and (collider as Node).has_meta("world_map_ground"):
+		var world_position: Vector3 = hit["position"]
+		if mine_placement_mode:
+			_create_new_mine_at(world_position)
+		else:
+			camera_auto_follow = false
+			camera_auto_zoom = false
+			camera_view_mode = "surface"
+			camera_focus_depth = 0.0
+			camera_focus_world = Vector2(
+				world_position.x - world_root.position.x,
+				world_position.z - world_root.position.z
+			)
+			_refresh_mine_controls()
 
 
 func _mine_random_column() -> void:
@@ -2382,6 +4014,10 @@ func _process(delta: float) -> void:
 	_update_player_health(delta)
 	_update_workers(delta)
 	_update_virtual_workers(delta)
+	_update_mine_economy(delta)
+	_update_mine_events(delta)
+	_update_mine_incidents(delta)
+	_update_coin_combo(delta)
 	_update_drops(delta)
 	_update_enemies(delta)
 	_update_capybara_combat(delta)
@@ -2446,7 +4082,12 @@ func _update_player(delta: float) -> void:
 		var activity := 0.75 if is_player_mining else 0.05
 		player_arm.rotation.z = -0.48 + sin(Time.get_ticks_msec() * 0.014) * activity
 	if is_instance_valid(player_body):
-		player_body.position.y = 0.58 + (0.05 * sin(Time.get_ticks_msec() * 0.01) if is_player_mining else 0.0)
+		var player_time := Time.get_ticks_msec() * 0.001
+		player_body.position.y = 0.58 + (0.05 * sin(player_time * 10.0) if is_player_mining else 0.022 * sin(player_time * 2.1))
+		player_body.rotation.z = -0.08 * sin(player_time * 10.0) if is_player_mining else 0.0
+	for child in player.get_children():
+		if child is MeshInstance3D and str(child.name) == "Leg":
+			(child as MeshInstance3D).rotation.z = sin(Time.get_ticks_msec() * 0.012 + float(child.get_index())) * (0.24 if is_player_moving or is_player_mining else 0.02)
 
 
 func _create_secret_room_node(room: Dictionary) -> void:
@@ -2616,10 +4257,234 @@ func _spawn_block_burst(position_3d: Vector3, tint: Color, strength: float = 1.0
 	burst.mesh = chunk_mesh
 	burst.position = position_3d
 	world_root.add_child(burst)
-	get_tree().create_timer(burst.lifetime + 0.2).timeout.connect(func() -> void:
-		if is_instance_valid(burst):
-			burst.queue_free()
-		block_burst_count = maxi(0, block_burst_count - 1)
+	var cleanup_timer := Timer.new()
+	cleanup_timer.one_shot = true
+	cleanup_timer.wait_time = burst.lifetime + 0.2
+	cleanup_timer.timeout.connect(_cleanup_block_burst.bind(burst))
+	burst.add_child(cleanup_timer)
+	cleanup_timer.start()
+
+
+func _cleanup_block_burst(burst: CPUParticles3D) -> void:
+	if is_instance_valid(burst):
+		burst.queue_free()
+	block_burst_count = maxi(0, block_burst_count - 1)
+
+
+func _cleanup_block_fragment(piece: MeshInstance3D) -> void:
+	if is_instance_valid(piece):
+		piece.queue_free()
+	block_fragment_count = maxi(0, block_fragment_count - 1)
+
+
+func _cleanup_explosion_effect(effect_root: Node3D) -> void:
+	if is_instance_valid(effect_root):
+		effect_root.queue_free()
+	explosion_effect_count = maxi(0, explosion_effect_count - 1)
+
+
+func _cleanup_combat_sparks(sparks: CPUParticles3D) -> void:
+	if is_instance_valid(sparks):
+		sparks.queue_free()
+	combat_spark_count = maxi(0, combat_spark_count - 1)
+
+
+func _spawn_block_fragments(position_3d: Vector3, tint: Color, strength: float = 1.0) -> void:
+	if not is_instance_valid(world_root) or block_fragment_count >= 42:
+		return
+	var fragment_total := mini(6, 42 - block_fragment_count)
+	var fragment_material := _material(tint.lightened(0.06), 0.88)
+	for fragment_index in range(fragment_total):
+		block_fragment_count += 1
+		var piece := MeshInstance3D.new()
+		piece.name = "FlyingVoxelFragment"
+		var piece_mesh := BoxMesh.new()
+		piece_mesh.size = Vector3(
+			rng.randf_range(0.10, 0.23),
+			rng.randf_range(0.10, 0.23),
+			rng.randf_range(0.10, 0.23)
+		)
+		piece.mesh = piece_mesh
+		piece.material_override = fragment_material
+		var direction := Vector3(rng.randf_range(-1.0, 1.0), rng.randf_range(0.45, 1.35), rng.randf_range(-1.0, 1.0)).normalized()
+		piece.position = position_3d + direction * 0.22
+		world_root.add_child(piece)
+		var distance := rng.randf_range(0.55, 1.45) * strength
+		var landing := piece.position + direction * distance + Vector3(0.0, -rng.randf_range(0.12, 0.55), 0.0)
+		var spin := Vector3(rng.randf_range(-5.0, 5.0), rng.randf_range(-7.0, 7.0), rng.randf_range(-5.0, 5.0))
+		var tween := get_tree().create_tween()
+		tween.set_parallel(true)
+		tween.tween_property(piece, "position", landing, 0.46).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.tween_property(piece, "rotation", spin, 0.46).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tween.tween_property(piece, "scale", Vector3.ONE * 0.02, 0.46).set_delay(0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+		var cleanup_timer := Timer.new()
+		cleanup_timer.one_shot = true
+		cleanup_timer.wait_time = 0.72
+		cleanup_timer.timeout.connect(_cleanup_block_fragment.bind(piece))
+		piece.add_child(cleanup_timer)
+		cleanup_timer.start()
+
+
+func _set_effect_material_alpha(alpha: float, target_material: StandardMaterial3D) -> void:
+	var tint := target_material.albedo_color
+	tint.a = clampf(alpha, 0.0, 1.0)
+	target_material.albedo_color = tint
+
+
+func _spawn_explosion_effect(position_3d: Vector3, radius: float = 3.2, tint: Color = Color("#ff9d42")) -> void:
+	_trigger_camera_shake(0.18, 0.24)
+	if not is_instance_valid(world_root) or explosion_effect_count >= 6:
+		return
+	explosion_effect_count += 1
+	var effect_root := Node3D.new()
+	effect_root.name = "DynamiteBlastEffect"
+	effect_root.position = position_3d
+	world_root.add_child(effect_root)
+	var glow_material := StandardMaterial3D.new()
+	glow_material.albedo_color = Color(tint.r, tint.g, tint.b, 0.82)
+	glow_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glow_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glow_material.emission_enabled = true
+	glow_material.emission = tint
+	glow_material.emission_energy_multiplier = 2.4
+	var flash := MeshInstance3D.new()
+	flash.name = "BlastFlash"
+	var flash_mesh := SphereMesh.new()
+	flash_mesh.radius = 0.52
+	flash_mesh.height = 1.04
+	flash_mesh.radial_segments = 12
+	flash_mesh.rings = 6
+	flash.mesh = flash_mesh
+	flash.material_override = glow_material
+	flash.position.y = 0.75
+	effect_root.add_child(flash)
+	var wave_material := StandardMaterial3D.new()
+	wave_material.albedo_color = Color(1.0, 0.78, 0.40, 0.85)
+	wave_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	wave_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	wave_material.emission_enabled = true
+	wave_material.emission = tint.lightened(0.3)
+	wave_material.emission_energy_multiplier = 1.4
+	var wave := MeshInstance3D.new()
+	wave.name = "ShockwaveRing"
+	var wave_mesh := CylinderMesh.new()
+	wave_mesh.top_radius = 0.12
+	wave_mesh.bottom_radius = 0.12
+	wave_mesh.height = 0.075
+	wave_mesh.radial_segments = 24
+	wave.mesh = wave_mesh
+	wave.material_override = wave_material
+	wave.position.y = 0.10
+	effect_root.add_child(wave)
+	var flash_light := OmniLight3D.new()
+	flash_light.position.y = 0.8
+	flash_light.light_color = tint
+	flash_light.light_energy = 3.6
+	flash_light.omni_range = radius * 2.1
+	effect_root.add_child(flash_light)
+	var particles := CPUParticles3D.new()
+	particles.name = "ExplosionSparks"
+	particles.amount = 42
+	particles.lifetime = 0.72
+	particles.one_shot = true
+	particles.explosiveness = 1.0
+	particles.emitting = true
+	particles.direction = Vector3.UP
+	particles.spread = 180.0
+	particles.initial_velocity_min = 2.4
+	particles.initial_velocity_max = 7.2
+	particles.gravity = Vector3(0.0, -10.0, 0.0)
+	particles.damping_min = 0.5
+	particles.damping_max = 1.6
+	particles.scale_amount_min = 0.12
+	particles.scale_amount_max = 0.34
+	var spark_mesh := BoxMesh.new()
+	spark_mesh.size = Vector3(0.10, 0.10, 0.10)
+	var spark_material := StandardMaterial3D.new()
+	spark_material.albedo_color = tint.lightened(0.28)
+	spark_material.emission_enabled = true
+	spark_material.emission = tint
+	spark_material.emission_energy_multiplier = 2.0
+	spark_mesh.material = spark_material
+	particles.mesh = spark_mesh
+	effect_root.add_child(particles)
+	var tween := get_tree().create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(flash, "scale", Vector3.ONE * radius, 0.30).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_method(_set_effect_material_alpha.bind(glow_material), 0.82, 0.0, 0.34)
+	tween.tween_property(wave, "scale", Vector3(radius * 1.55, 1.0, radius * 1.55), 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_method(_set_effect_material_alpha.bind(wave_material), 0.85, 0.0, 0.42)
+	tween.tween_property(flash_light, "light_energy", 0.0, 0.32)
+	var cleanup_timer := Timer.new()
+	cleanup_timer.one_shot = true
+	cleanup_timer.wait_time = 0.96
+	cleanup_timer.timeout.connect(_cleanup_explosion_effect.bind(effect_root))
+	effect_root.add_child(cleanup_timer)
+	cleanup_timer.start()
+
+
+func _spawn_enemy_hit_sparks(position_3d: Vector3, tint: Color = Color("#ffe2ac")) -> void:
+	if not is_instance_valid(world_root) or combat_spark_count >= 10:
+		return
+	combat_spark_count += 1
+	var sparks := CPUParticles3D.new()
+	sparks.name = "CombatHitSparks"
+	sparks.amount = 10
+	sparks.lifetime = 0.28
+	sparks.one_shot = true
+	sparks.explosiveness = 1.0
+	sparks.emitting = true
+	sparks.direction = Vector3.UP
+	sparks.spread = 180.0
+	sparks.initial_velocity_min = 1.0
+	sparks.initial_velocity_max = 3.0
+	sparks.gravity = Vector3(0.0, -6.0, 0.0)
+	sparks.scale_amount_min = 0.05
+	sparks.scale_amount_max = 0.12
+	var spark_mesh := BoxMesh.new()
+	spark_mesh.size = Vector3.ONE * 0.07
+	var spark_material := StandardMaterial3D.new()
+	spark_material.albedo_color = tint
+	spark_material.emission_enabled = true
+	spark_material.emission = tint
+	spark_material.emission_energy_multiplier = 1.6
+	spark_mesh.material = spark_material
+	sparks.mesh = spark_mesh
+	sparks.position = position_3d
+	world_root.add_child(sparks)
+	var cleanup_timer := Timer.new()
+	cleanup_timer.one_shot = true
+	cleanup_timer.wait_time = 0.42
+	cleanup_timer.timeout.connect(_cleanup_combat_sparks.bind(sparks))
+	sparks.add_child(cleanup_timer)
+	cleanup_timer.start()
+
+
+func _animate_enemy_death(enemy: Dictionary) -> void:
+	var node := enemy.get("node") as Node3D
+	var visual := enemy.get("visual") as Node3D
+	if not is_instance_valid(node):
+		return
+	for child in node.get_children():
+		if child is CollisionShape3D:
+			(child as CollisionShape3D).disabled = true
+	node.collision_layer = 0
+	node.collision_mask = 0
+	var side := -1.0 if rng.randf() < 0.5 else 1.0
+	if is_instance_valid(visual):
+		_spawn_enemy_hit_sparks(node.position + Vector3(0.0, 0.8, 0.0), Color("#ffbf7b"))
+	var fall := node.create_tween()
+	fall.set_parallel(true)
+	fall.tween_property(node, "rotation:z", side * rng.randf_range(1.05, 1.42), 0.34).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	fall.tween_property(node, "position:y", node.position.y - 0.62, 0.40).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	if is_instance_valid(visual):
+		fall.tween_property(visual, "scale", (enemy.get("base_scale", visual.scale) as Vector3) * 0.82, 0.34).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	fall.set_parallel(false)
+	fall.tween_interval(0.12)
+	fall.tween_property(node, "scale", Vector3.ONE * 0.06, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	fall.tween_callback(func() -> void:
+		if is_instance_valid(node):
+			node.queue_free()
 	)
 
 
@@ -2627,7 +4492,8 @@ func _break_block(key: Vector3i, block: Dictionary) -> void:
 	var node: Node3D = block["node"]
 	var break_position := Vector3(_grid_to_world(key.x), -_visual_depth_units(key.y) * LAYER_HEIGHT, _grid_to_world(key.z))
 	_spawn_block_burst(break_position, _block_color(block), 1.0)
-	_play_sfx("block_break")
+	_spawn_block_fragments(break_position, _block_color(block), 1.0)
+	_play_sfx("block_shatter")
 	if is_instance_valid(node):
 		node.queue_free()
 	blocks.erase(key)
@@ -2639,7 +4505,15 @@ func _break_block(key: Vector3i, block: Dictionary) -> void:
 		_refresh_block_node(key + direction)
 	var new_key := Vector3i(key.x, new_depth, key.z)
 	_refresh_block_node(new_key)
-	var reward := int(ceil(float(block["max_hp"]) * 0.28 * _coin_multiplier()))
+	var active_site := _get_active_mine()
+	var site_richness := clampf(float(active_site.get("richness", 1.0)), 0.75, 1.5)
+	var geology_data := _mine_geology_data(str(active_site.get("geology", "balanced")))
+	var reward := int(ceil(float(block["max_hp"]) * 0.28 * site_richness * float(geology_data.get("coin_mult", 1.0))))
+	if str(active_site.get("incident_id", "")) == "gold_vein":
+		reward = int(ceil(float(reward) * 1.75))
+	_add_site_ore_from_block(float(block["max_hp"]), int(key.y))
+	_progress_active_site_contract("excavate", 1.0)
+	_progress_mine_incident_from_block()
 	var coin_count := 1 + int(rng.randf() < 0.4) + int(rng.randf() < 0.2)
 	for i in range(coin_count):
 		_spawn_drop(Vector3(_grid_to_world(key.x), -_visual_depth_units(key.y) * LAYER_HEIGHT, _grid_to_world(key.z)), max(1, int(round(float(reward) / float(coin_count)))), false)
@@ -2656,6 +4530,7 @@ func _break_block(key: Vector3i, block: Dictionary) -> void:
 	if new_depth > int(state["max_depth"]):
 		var old_biome := _biome_index(int(state["max_depth"]))
 		state["max_depth"] = new_depth
+		state["global_max_depth"] = maxi(int(state.get("global_max_depth", 0)), new_depth)
 		var next_secret_depth := int(state.get("secret_room_next_depth", 30))
 		var spawned_secret_room := false
 		while new_depth >= next_secret_depth:
@@ -2697,43 +4572,210 @@ func _spawn_drop(position_3d: Vector3, value: int, is_gem: bool) -> void:
 		else:
 			state["coins"] = int(state["coins"]) + int(round(float(value) * _coin_multiplier()))
 		return
-	var item := MeshInstance3D.new()
+	var item := Area3D.new()
+	var drop_id := next_drop_id
+	next_drop_id += 1
+	item.name = "ClickableGemDrop_%d" % drop_id if is_gem else "ClickableCoinDrop_%d" % drop_id
+	item.collision_layer = 2
+	item.collision_mask = 0
+	item.input_ray_pickable = true
+	item.set_meta("mine_drop_id", drop_id)
+	var hit_shape := CollisionShape3D.new()
+	hit_shape.name = "DropHitShape"
+	var sphere := SphereShape3D.new()
+	sphere.radius = 0.48 if is_gem else 0.43
+	hit_shape.shape = sphere
+	item.add_child(hit_shape)
+	var mesh_node := MeshInstance3D.new()
+	mesh_node.name = "LootVisual"
 	if is_gem:
 		var mesh := SphereMesh.new()
 		mesh.radius = 0.22
 		mesh.height = 0.48
 		mesh.radial_segments = 6
 		mesh.rings = 3
-		item.mesh = mesh
-		item.material_override = drop_material_gem
-		item.scale = Vector3.ONE * 0.9
+		mesh_node.mesh = mesh
+		mesh_node.material_override = drop_material_gem
+		mesh_node.scale = Vector3.ONE * 0.9
 	else:
 		var mesh := CylinderMesh.new()
 		mesh.top_radius = 0.2
 		mesh.bottom_radius = 0.2
 		mesh.height = 0.075
 		mesh.radial_segments = 14
-		item.mesh = mesh
-		item.material_override = drop_material_coin
-		item.rotation_degrees.x = 90.0
+		mesh_node.mesh = mesh
+		mesh_node.material_override = drop_material_coin
+		mesh_node.rotation_degrees.x = 90.0
+	item.add_child(mesh_node)
 	world_root.add_child(item)
 	item.position = position_3d + Vector3(rng.randf_range(-0.25, 0.25), 0.65, rng.randf_range(-0.25, 0.25))
+	var spawn_tween := get_tree().create_tween()
+	spawn_tween.tween_property(item, "scale", Vector3.ONE * 1.16, 0.09).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	spawn_tween.tween_property(item, "scale", Vector3.ONE, 0.10).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	drops.append({
+		"id": drop_id,
 		"node": item,
 		"velocity": Vector3(rng.randf_range(-2.2, 2.2), rng.randf_range(3.0, 6.0), rng.randf_range(-2.2, 2.2)),
 		"value": value, "age": 0.0, "gem": is_gem
 	})
 
 
+func _collect_drop_by_id(drop_id: int, manual: bool = false) -> bool:
+	for index in range(drops.size() - 1, -1, -1):
+		var drop: Dictionary = drops[index]
+		if int(drop.get("id", -1)) != drop_id:
+			continue
+		var node := drop.get("node") as Area3D
+		if not is_instance_valid(node):
+			drops.remove_at(index)
+			return false
+		var gem := bool(drop.get("gem", false))
+		var base_value := maxi(1, int(drop.get("value", 1)))
+		var awarded := base_value
+		if gem:
+			state["gems"] = int(state.get("gems", 0)) + awarded
+		else:
+			var combo_multiplier := 1.0
+			if manual:
+				coin_combo_count = mini(20, coin_combo_count + 1)
+				coin_combo_timer = 2.6
+				combo_multiplier = 1.12 + float(coin_combo_count) * 0.018
+			awarded = maxi(1, int(round(float(base_value) * _coin_multiplier() * combo_multiplier)))
+			state["coins"] = int(state.get("coins", 0)) + awarded
+		if manual:
+			_progress_active_site_contract("collect", 1.0)
+			_spawn_coin_pickup_burst(node.position, gem, coin_combo_count if not gem else 0)
+			_spawn_floater(node.position + Vector3(0.0, 0.9, 0.0), "+%s %s" % [_format_number(awarded), "💎" if gem else "💰"], Color("#8ff5ff") if gem else Color("#ffe28a"))
+			if not gem and coin_combo_count >= 3:
+				_spawn_floater(node.position + Vector3(0.0, 1.5, 0.0), "КОМБО ×%d" % coin_combo_count, Color("#fff0a0"))
+			_play_sfx("coin_combo" if not gem and coin_combo_count >= 5 else "coin_pickup")
+			_trigger_camera_shake(0.018 + minf(0.055, float(coin_combo_count) * 0.002), 0.11)
+			_pulse_currency_counter(gem)
+		else:
+			_play_sfx("coin")
+		if is_instance_valid(node):
+			var collider := node.get_node_or_null("DropHitShape") as CollisionShape3D
+			if collider != null:
+				collider.disabled = true
+			node.collision_layer = 0
+			node.monitoring = false
+			var destination := player.position + Vector3(0.0, 0.9, 0.0) if is_instance_valid(player) else node.position + Vector3(0.0, 1.0, 0.0)
+			var tween := get_tree().create_tween()
+			tween.set_parallel(true)
+			tween.tween_property(node, "position", destination, 0.24 if manual else 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+			tween.tween_property(node, "scale", Vector3.ONE * 0.05, 0.24 if manual else 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+			tween.set_parallel(false)
+			tween.tween_callback(node.queue_free)
+		drops.remove_at(index)
+		_refresh_ui()
+		return true
+	return false
+
+
+func _pulse_currency_counter(gem: bool) -> void:
+	var label := ui_labels.get("gems" if gem else "coins") as Control
+	if not is_instance_valid(label):
+		return
+	var tween := create_tween()
+	tween.tween_property(label, "scale", Vector2.ONE * 1.30, 0.075).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(label, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
+func _spawn_coin_pickup_burst(position_3d: Vector3, gem: bool = false, combo: int = 0) -> void:
+	if not is_instance_valid(world_root) or pickup_effect_count >= 12:
+		return
+	pickup_effect_count += 1
+	var root := Node3D.new()
+	root.name = "LootPickupCinematic"
+	root.position = position_3d
+	world_root.add_child(root)
+	var tint := Color("#66eaff") if gem else (Color("#fff1a0") if combo >= 5 else Color("#ffc84c"))
+	var sparkle := CPUParticles3D.new()
+	sparkle.name = "CoinSparkleBurst"
+	sparkle.amount = clampi(14 + combo, 14, 30)
+	sparkle.lifetime = 0.48
+	sparkle.one_shot = true
+	sparkle.explosiveness = 0.96
+	sparkle.emitting = true
+	sparkle.direction = Vector3.UP
+	sparkle.spread = 180.0
+	sparkle.initial_velocity_min = 1.4
+	sparkle.initial_velocity_max = 3.9 + float(combo) * 0.06
+	sparkle.gravity = Vector3(0.0, -5.0, 0.0)
+	sparkle.damping_min = 0.45
+	sparkle.damping_max = 1.2
+	sparkle.scale_amount_min = 0.10
+	sparkle.scale_amount_max = 0.27
+	var sparkle_mesh := BoxMesh.new()
+	sparkle_mesh.size = Vector3.ONE * 0.11
+	var sparkle_material := StandardMaterial3D.new()
+	sparkle_material.albedo_color = tint
+	sparkle_material.emission_enabled = true
+	sparkle_material.emission = tint
+	sparkle_material.emission_energy_multiplier = 1.8
+	sparkle_mesh.material = sparkle_material
+	sparkle.mesh = sparkle_mesh
+	root.add_child(sparkle)
+	var ring := MeshInstance3D.new()
+	ring.name = "PickupShockRing"
+	var ring_mesh := TorusMesh.new()
+	ring_mesh.inner_radius = 0.38
+	ring_mesh.outer_radius = 0.52
+	ring_mesh.rings = 5
+	ring_mesh.ring_segments = 18
+	ring.mesh = ring_mesh
+	var ring_material := StandardMaterial3D.new()
+	ring_material.albedo_color = Color(tint.r, tint.g, tint.b, 0.78)
+	ring_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ring_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring_material.emission_enabled = true
+	ring_material.emission = tint
+	ring_material.emission_energy_multiplier = 1.6
+	ring.material_override = ring_material
+	ring.position.y = 0.08
+	root.add_child(ring)
+	var light := OmniLight3D.new()
+	light.light_color = tint
+	light.light_energy = 1.45 if combo < 5 else 2.4
+	light.omni_range = 3.8 + float(combo) * 0.08
+	light.position.y = 0.55
+	root.add_child(light)
+	var tween := get_tree().create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(ring, "scale", Vector3.ONE * (2.0 + float(combo) * 0.04), 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(ring_material, "albedo_color:a", 0.0, 0.34)
+	tween.tween_property(light, "light_energy", 0.0, 0.40).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	var cleanup := Timer.new()
+	cleanup.one_shot = true
+	cleanup.wait_time = 0.68
+	cleanup.timeout.connect(_cleanup_pickup_effect.bind(root))
+	root.add_child(cleanup)
+	cleanup.start()
+
+
+func _cleanup_pickup_effect(root: Node3D) -> void:
+	if is_instance_valid(root):
+		root.queue_free()
+	pickup_effect_count = maxi(0, pickup_effect_count - 1)
+
+
+func _update_coin_combo(delta: float) -> void:
+	if coin_combo_timer <= 0.0:
+		return
+	coin_combo_timer = maxf(0.0, coin_combo_timer - delta)
+	if coin_combo_timer <= 0.0:
+		coin_combo_count = 0
+
+
 func _update_drops(delta: float) -> void:
 	for index in range(drops.size() - 1, -1, -1):
 		var drop: Dictionary = drops[index]
-		var node: Node3D = drop["node"]
+		var node := drop.get("node") as Area3D
 		if not is_instance_valid(node):
 			drops.remove_at(index)
 			continue
-		var velocity: Vector3 = drop["velocity"]
-		var age := float(drop["age"]) + delta
+		var velocity: Vector3 = drop.get("velocity", Vector3.ZERO)
+		var age := float(drop.get("age", 0.0)) + delta
 		velocity.y -= 15.0 * delta
 		node.position += velocity * delta
 		var ground_y := _floor_y_from_position(node.position.x, node.position.z) + 0.22
@@ -2742,32 +4784,32 @@ func _update_drops(delta: float) -> void:
 			velocity.y = absf(velocity.y) * 0.38 if absf(velocity.y) > 1.0 else 0.0
 			velocity.x *= 0.91
 			velocity.z *= 0.91
-		var nearest := player.position + Vector3(0, 0.6, 0)
+		var nearest := player.position + Vector3(0.0, 0.6, 0.0)
 		var nearest_distance := node.position.distance_to(nearest)
 		for worker in workers:
-			var worker_node: Node3D = worker["node"]
+			var worker_node := worker.get("node") as Node3D
 			if is_instance_valid(worker_node):
-				var candidate := node.position.distance_to(worker_node.position + Vector3(0, 0.5, 0))
+				var candidate := node.position.distance_to(worker_node.position + Vector3(0.0, 0.5, 0.0))
 				if candidate < nearest_distance:
 					nearest_distance = candidate
-					nearest = worker_node.position + Vector3(0, 0.5, 0)
+					nearest = worker_node.position + Vector3(0.0, 0.5, 0.0)
 		var magnet_radius := 3.2 + 0.45 * float(_skill_level("magnet"))
 		if age > 0.55 and nearest_distance < magnet_radius:
 			var direction := (nearest - node.position).normalized()
 			velocity += direction * 28.0 * delta
 		node.position.x = clampf(node.position.x, -GRID_CENTER * CELL_SIZE - 0.5, GRID_CENTER * CELL_SIZE + 0.5)
 		node.position.z = clampf(node.position.z, -GRID_CENTER * CELL_SIZE - 0.5, GRID_CENTER * CELL_SIZE + 0.5)
-		node.rotation.y += delta * 4.0
+		node.rotation.y += delta * (5.5 if not bool(drop.get("gem", false)) else 3.2)
+		var pulse := 1.0 + 0.055 * sin(age * 6.5 + float(int(drop.get("id", 0))))
+		node.scale = Vector3.ONE * pulse
 		drop["velocity"] = velocity
 		drop["age"] = age
-		if nearest_distance < 0.85 + 0.08 * float(_skill_level("magnet")) or age > 6.0:
-			_play_sfx("coin")
-			if bool(drop["gem"]):
-				state["gems"] = int(state["gems"]) + int(drop["value"])
-			else:
-				state["coins"] = int(state["coins"]) + int(round(float(drop["value"]) * _coin_multiplier()))
-			node.queue_free()
-			drops.remove_at(index)
+		drops[index] = drop
+		var gem := bool(drop.get("gem", false))
+		var collect_distance := 0.82 + 0.08 * float(_skill_level("magnet"))
+		var automatic_delay := 1.25 if gem else 2.6
+		if (age >= automatic_delay and nearest_distance < collect_distance) or age > 12.0:
+			_collect_drop_by_id(int(drop.get("id", -1)), false)
 
 
 func _floor_y_from_position(x: float, z: float) -> float:
@@ -2868,8 +4910,11 @@ func _update_workers(delta: float) -> void:
 		var trait_damage := float(worker_traits.get("damage_mult", 1.0))
 		var arm: Node3D = worker["arm"]
 		worker["phase"] = float(worker["phase"]) + delta * (float(worker_type["rate"]) * trait_rate * 8.0 if is_working else 4.0)
+		worker["attack_anim"] = maxf(0.0, float(worker.get("attack_anim", 0.0)) - delta)
 		if is_instance_valid(arm):
-			arm.rotation.z = -0.45 + sin(float(worker["phase"])) * (0.7 if is_working else 0.06)
+			var swing := sin(float(worker["phase"])) * (0.7 if is_working else 0.06)
+			var attack_weight := clampf(float(worker["attack_anim"]) / 0.28, 0.0, 1.0)
+			arm.rotation.z = -0.45 + swing - attack_weight * 0.95
 		if is_working:
 			worker["timer"] = float(worker["timer"]) + delta * _speed_multiplier() * float(worker_type["rate"]) * trait_rate
 			var interval := maxf(0.18, 0.92 / _speed_multiplier())
@@ -2931,6 +4976,8 @@ func _area_damage(cx: int, cz: int, damage: float) -> void:
 				_damage_block(Vector3i(x, int(block["depth"]), z), damage, true)
 	var blast_position := Vector3(_grid_to_world(cx), _floor_y(cx, cz) + 0.24, _grid_to_world(cz))
 	_spawn_block_burst(blast_position, Color("#f2b070"), 1.45)
+	_spawn_block_fragments(blast_position, Color("#d38b53"), 1.3)
+	_spawn_explosion_effect(blast_position, 3.2 + 0.15 * float(_skill_level("blast")), Color("#ff9a44"))
 	_play_sfx("explosion")
 
 
@@ -3296,11 +5343,29 @@ func _update_animations() -> void:
 	var time := Time.get_ticks_msec() * 0.001
 	for worker in workers:
 		var node: Node3D = worker["node"]
-		if is_instance_valid(node):
-			var moving := Vector2(node.position.x, node.position.z).distance_to(Vector2(_grid_to_world(int(worker["target"].x)) if int(worker["target"].x) >= 0 else node.position.x, _grid_to_world(int(worker["target"].y)) if int(worker["target"].y) >= 0 else node.position.z)) > 0.2
-			var body: MeshInstance3D = node.get_meta("body") as MeshInstance3D
-			if is_instance_valid(body):
-				body.position.y = 0.58 + 0.035 * sin(time * (7.0 if moving else 2.2) + float(worker["phase"]))
+		if not is_instance_valid(node):
+			continue
+		var downed := float(worker.get("downed_timer", 0.0)) > 0.0
+		var target_cell_value: Vector2i = worker.get("target", Vector2i(-1, -1))
+		var moving := false
+		if target_cell_value.x >= DIG_MIN and target_cell_value.x <= DIG_MAX and target_cell_value.y >= DIG_MIN and target_cell_value.y <= DIG_MAX:
+			var target_pos := _floor_position(target_cell_value.x, target_cell_value.y)
+			moving = Vector2(node.position.x, node.position.z).distance_to(Vector2(target_pos.x, target_pos.z)) > 0.2
+		var body: MeshInstance3D = node.get_meta("body") as MeshInstance3D
+		var phase := float(worker.get("phase", 0.0))
+		var attack_weight := clampf(float(worker.get("attack_anim", 0.0)) / 0.28, 0.0, 1.0)
+		if is_instance_valid(body) and not downed:
+			body.position.y = 0.58 + 0.035 * sin(time * (7.0 if moving else 2.2) + phase) + attack_weight * 0.05
+			body.rotation.z = sin(time * (8.0 if moving else 2.4) + phase) * (0.035 if moving else 0.012) - attack_weight * 0.12
+		var leg_index := 0
+		for child in node.get_children():
+			if child is MeshInstance3D and str(child.name) == "Leg":
+				var leg := child as MeshInstance3D
+				if downed:
+					leg.rotation.z = 0.0
+				else:
+					leg.rotation.z = sin(time * 10.0 + phase + float(leg_index % 2) * PI) * (0.34 if moving else (0.12 if attack_weight > 0.0 else 0.025))
+				leg_index += 1
 
 
 func _update_spawning(delta: float) -> void:
@@ -3405,7 +5470,8 @@ func _spawn_enemy(force_boss: bool = false, spawn_cell: Vector2i = Vector2i(-1, 
 	)
 	body.position = spawn_position
 
-	var max_hp := int(spec["hp"]) + int(depth * float(spec["hp_depth"]))
+	var active_geology := _mine_geology_data(str(_get_active_mine().get("geology", "balanced")))
+	var max_hp := int(round((int(spec["hp"]) + int(depth * float(spec["hp_depth"]))) * float(active_geology.get("enemy_hp_mult", 1.0))))
 	var nameplate := Label3D.new()
 	nameplate.name = "EnemyNameplate"
 	nameplate.text = "%s  ·  %d / %d HP" % [str(spec["name"]), max_hp, max_hp]
@@ -3439,6 +5505,8 @@ func _spawn_enemy(force_boss: bool = false, spawn_cell: Vector2i = Vector2i(-1, 
 		"damage_scale": float(spec["damage_scale"]),
 		"boss": is_boss,
 		"phase": rng.randf_range(0.0, TAU),
+		"hit_timer": 0.0,
+		"attack_anim": 0.0,
 		"charge_time": 0.0,
 		"charge_cd": rng.randf_range(1.5, 4.5),
 		"collision_radius": hit_shape.radius,
@@ -3508,6 +5576,8 @@ func _update_enemies(delta: float) -> void:
 			node.position.x = clampf(next.x, -pit_limit, pit_limit)
 			node.position.z = clampf(next.y, -pit_limit, pit_limit)
 
+		enemy["hit_timer"] = maxf(0.0, float(enemy.get("hit_timer", 0.0)) - delta)
+		enemy["attack_anim"] = maxf(0.0, float(enemy.get("attack_anim", 0.0)) - delta)
 		var phase_time := Time.get_ticks_msec() * 0.006 + float(enemy["phase"])
 		var bob := 0.045 * sin(phase_time)
 		var floor_y := _floor_y_from_position(node.position.x, node.position.z)
@@ -3521,19 +5591,22 @@ func _update_enemies(delta: float) -> void:
 		var visual := enemy.get("visual") as Node3D
 		var base_scale: Vector3 = enemy["base_scale"]
 		if is_instance_valid(visual):
+			var hit_weight := clampf(float(enemy["hit_timer"]) / 0.22, 0.0, 1.0)
+			var attack_weight := clampf(float(enemy["attack_anim"]) / 0.42, 0.0, 1.0)
 			if str(enemy["type"]).begins_with("slime"):
 				var squash := 0.045 * sin(phase_time * 1.7)
-				visual.scale = Vector3(base_scale.x * (1.0 + squash * 0.45), base_scale.y * (1.0 - squash), base_scale.z * (1.0 + squash * 0.45))
+				visual.scale = Vector3(base_scale.x * (1.0 + squash * 0.45 + hit_weight * 0.18), base_scale.y * (1.0 - squash - hit_weight * 0.22), base_scale.z * (1.0 + squash * 0.45 + hit_weight * 0.18))
 			elif float(enemy["float"]) > 0.2:
-				visual.scale = base_scale
-				visual.rotation.z = 0.035 * sin(phase_time * 0.75)
+				visual.scale = base_scale * (1.0 + attack_weight * 0.08 - hit_weight * 0.08)
+				visual.rotation.z = 0.035 * sin(phase_time * 0.75) + hit_weight * 0.12
 			else:
-				visual.scale = base_scale
-				visual.rotation.z = 0.0
+				visual.scale = base_scale * Vector3(1.0 + attack_weight * 0.12 - hit_weight * 0.10, 1.0 - attack_weight * 0.12 + hit_weight * 0.16, 1.0 + attack_weight * 0.12 - hit_weight * 0.10)
+				visual.rotation.z = -attack_weight * 0.16 + hit_weight * 0.14
 
 		enemy["attack_timer"] = maxf(0.0, float(enemy.get("attack_timer", 0.8)) - delta)
 		var remaining := Vector2(node.position.x, node.position.z).distance_to(destination)
 		if remaining <= attack_range + 0.15 and float(enemy["attack_timer"]) <= 0.0:
+			enemy["attack_anim"] = 0.42
 			_resolve_enemy_attack(enemy, target_info)
 			enemy["attack_timer"] = 0.90 if bool(enemy["boss"]) else (1.45 if attack_type == "ranged" else 1.10)
 		enemies[index] = enemy
@@ -3577,13 +5650,23 @@ func _resolve_enemy_attack(enemy: Dictionary, target_info: Dictionary = {}) -> v
 		_:
 			status_label.text = "%s атакует капибару!" % enemy_name
 
-	damage *= maxf(0.35, 1.0 - 0.07 * float(_base_level("wall")))
+	damage *= _enemy_damage_multiplier()
 	var worker_index := int(target_info.get("worker_index", -1))
 	if worker_index >= 0:
 		_damage_worker(worker_index, damage, enemy_name)
 	else:
 		_damage_player(damage, enemy_name)
 	status_timer = 3.2 if bool(enemy["boss"]) else 2.4
+
+
+func _enemy_damage_multiplier() -> float:
+	var capital_reduction := 0.07 * float(_base_level("wall"))
+	var local_reduction := 0.05 * float(_site_building_level("guard"))
+	var result := maxf(0.35, 1.0 - capital_reduction - local_reduction)
+	var active_site := _get_active_mine()
+	if float(active_site.get("event_enemy_boost_time_left", 0.0)) > 0.0:
+		result *= 1.20
+	return result
 
 
 func _damage_worker(worker_index: int, amount: float, source_name: String = "Враг") -> void:
@@ -3602,6 +5685,11 @@ func _damage_worker(worker_index: int, amount: float, source_name: String = "В�
 	if hp <= 0.0:
 		var infirmary_level := _base_level("infirmary")
 		worker["downed_timer"] = maxf(5.0, 12.0 - float(infirmary_level) * 0.55)
+		var worker_node := worker.get("node") as Node3D
+		if is_instance_valid(worker_node):
+			var tumble := get_tree().create_tween()
+			tumble.tween_property(worker_node, "rotation:z", -1.18 if rng.randf() < 0.5 else 1.18, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			worker_node.position += Vector3(rng.randf_range(-0.22, 0.22), 0.0, rng.randf_range(-0.22, 0.22))
 		worker["target"] = Vector2i(-1, -1)
 		if is_instance_valid(hp_label):
 			hp_label.text = "ОГЛУШЁН"
@@ -3676,9 +5764,11 @@ func _update_capybara_combat(delta: float) -> void:
 				"bomber", "dyn":
 					damage *= 1.25
 			_damage_enemy(nearest_id, maxi(1, int(round(damage))))
+			worker["attack_anim"] = 0.28
 			var arm := worker.get("arm") as Node3D
 			if is_instance_valid(arm):
-				arm.rotation.z = -1.2
+				arm.rotation.z = -1.5
+			_play_sfx("capybara_battle")
 			combat_timer = maxf(0.55, 1.20 / maxf(0.5, float(worker_type["rate"])))
 		worker["combat_timer"] = combat_timer
 		workers[worker_index] = worker
@@ -3692,22 +5782,26 @@ func _damage_enemy(enemy_id: int, damage: int) -> void:
 		var scaled_damage := maxi(1, int(round(float(damage) * float(enemy["damage_scale"]))))
 		_play_sfx("enemy_hit")
 		enemy["hp"] = int(enemy["hp"]) - scaled_damage
+		enemy["hit_timer"] = 0.22
+		var hit_node := enemy.get("node") as Node3D
+		if is_instance_valid(hit_node):
+			_spawn_enemy_hit_sparks(hit_node.position + Vector3(0.0, 0.75, 0.0), Color("#ffe3a6"))
 		var label: Label3D = enemy["label"]
 		if is_instance_valid(label):
 			label.text = "%s  ·  %d / %d HP" % [str(enemy["name"]), maxi(0, int(enemy["hp"])), int(enemy["max_hp"])]
 		if int(enemy["hp"]) <= 0:
-			var node: Node3D = enemy["node"]
 			var reward := int(enemy["reward"])
-			if is_instance_valid(node):
-				node.queue_free()
+			_animate_enemy_death(enemy)
 			state["coins"] = int(state["coins"]) + reward
+			_play_sfx("enemy_down")
 			if bool(enemy["boss"]):
 				state["gems"] = int(state["gems"]) + 2
 				status_label.text = "БОСС %s повержен! +%s монет и 2 самоцвета!" % [str(enemy["name"]), _format_number(reward)]
 			else:
-				status_label.text = "%s побеждён! +%s монет" % [str(enemy["name"]), _format_number(reward)]
+				status_label.text = "%s повержен! +%s монет" % [str(enemy["name"]), _format_number(reward)]
 			enemies.remove_at(index)
 		else:
+			enemies[index] = enemy
 			status_label.text = "%s получает %d урона! Осталось %d / %d HP" % [
 				str(enemy["name"]), scaled_damage, int(enemy["hp"]), int(enemy["max_hp"])
 			]
@@ -3751,22 +5845,33 @@ func _refresh_cutaway_visibility() -> void:
 				(child as CollisionShape3D).disabled = hidden
 
 
+func _trigger_camera_shake(strength: float = 0.16, duration: float = 0.24) -> void:
+	camera_shake_strength = maxf(camera_shake_strength, strength)
+	camera_shake_time = maxf(camera_shake_time, duration)
+
+
 func _update_camera(delta: float) -> void:
 	if not is_instance_valid(camera):
 		return
 	var deepest_visual := _visual_depth_units(_deepest_column())
 	var maximum_focus := float(deepest_visual) + 6.0
-	if camera_auto_follow:
-		var ideal_focus := float(deepest_visual) * 0.49
-		camera_focus_depth = lerpf(camera_focus_depth, ideal_focus, clampf(delta * 2.6, 0.0, 1.0))
-	camera_focus_depth = clampf(camera_focus_depth, -2.0, maximum_focus)
-	if camera_auto_zoom:
-		var fit_distance := maxf(24.0, float(deepest_visual) * 1.02 + 15.0)
-		camera_distance = lerpf(camera_distance, fit_distance, clampf(delta * 1.5, 0.0, 1.0))
+	if camera_view_mode == "surface":
+		camera_focus_depth = lerpf(camera_focus_depth, 0.0, clampf(delta * 6.0, 0.0, 1.0))
+		camera_distance = clampf(camera_distance, 18.0, 180.0)
+	else:
+		if camera_auto_follow:
+			var ideal_focus := float(deepest_visual) * 0.49
+			camera_focus_depth = lerpf(camera_focus_depth, ideal_focus, clampf(delta * 2.6, 0.0, 1.0))
+		camera_focus_depth = clampf(camera_focus_depth, -2.0, maximum_focus)
+		if camera_auto_zoom:
+			var fit_distance := maxf(24.0, float(deepest_visual) * 1.02 + 15.0)
+			camera_distance = lerpf(camera_distance, fit_distance, clampf(delta * 1.5, 0.0, 1.0))
 
-	# Фокус проходит по вертикальной оси шахты. Пользователь может вручную
-	# сдвигать его средней кнопкой мыши или клавишами PageUp / PageDown.
-	var target := Vector3(0.0, -camera_focus_depth * LAYER_HEIGHT, 0.0)
+	var target := Vector3(
+		world_root.position.x + camera_focus_world.x,
+		-camera_focus_depth * LAYER_HEIGHT,
+		world_root.position.z + camera_focus_world.y
+	)
 	var horizontal := sin(camera_pitch) * camera_distance
 	var vertical := cos(camera_pitch) * camera_distance
 	var offset := Vector3(
@@ -3775,6 +5880,17 @@ func _update_camera(delta: float) -> void:
 		cos(camera_angle) * horizontal
 	)
 	var desired := target + offset
+	camera_shake_time = maxf(0.0, camera_shake_time - delta)
+	var shake_weight := clampf(camera_shake_time / 0.24, 0.0, 1.0)
+	if shake_weight > 0.0:
+		var shake_phase := Time.get_ticks_msec() * 0.075
+		desired += Vector3(
+			sin(shake_phase) * camera_shake_strength * shake_weight,
+			cos(shake_phase * 1.31) * camera_shake_strength * 0.42 * shake_weight,
+			sin(shake_phase * 0.83) * camera_shake_strength * shake_weight
+		)
+	else:
+		camera_shake_strength = 0.0
 	var blend := clampf(1.0 - exp(-delta * 5.0), 0.0, 1.0)
 	camera.position = camera.position.lerp(desired, blend)
 	camera.look_at(target, Vector3.UP)
@@ -3788,8 +5904,38 @@ func _rebirth_cost() -> int:
 	return 30 * (int(state["rebirths"]) + 1)
 
 
+func _reset_all_mine_progress() -> void:
+	var sites: Array = state.get("mine_sites", [])
+	for site_index in range(sites.size()):
+		if not sites[site_index] is Dictionary:
+			continue
+		var site: Dictionary = sites[site_index]
+		var empty_columns: Array = []
+		empty_columns.resize(GRID_SIZE * GRID_SIZE)
+		for column_index in range(empty_columns.size()):
+			empty_columns[column_index] = 0
+		site["column_depths"] = empty_columns
+		site["max_depth"] = 0
+		site["goal_index"] = 0
+		site["secret_room_next_depth"] = 30
+		site["secret_room_pending"] = []
+		site["secret_rooms_opened"] = 0
+		_clear_site_incident_data(site)
+		site["incident_cooldown"] = rng.randf_range(115.0, 175.0)
+		sites[site_index] = site
+	state["mine_sites"] = sites
+	state["global_max_depth"] = 0
+	state["max_depth"] = 0
+	state["goal_index"] = 0
+	state["secret_room_next_depth"] = 30
+	state["secret_room_pending"] = []
+	state["secret_rooms_opened"] = 0
+	for column_index in range(column_depths.size()):
+		column_depths[column_index] = 0
+
+
 func _do_rebirth() -> void:
-	if int(state["max_depth"]) < REBIRTH_DEPTH or int(state["gems"]) < _rebirth_cost():
+	if _global_max_depth() < REBIRTH_DEPTH or int(state["gems"]) < _rebirth_cost():
 		return
 	state["gems"] = int(state["gems"]) - _rebirth_cost()
 	state["rebirths"] = int(state["rebirths"]) + 1
@@ -3809,8 +5955,12 @@ func _do_rebirth() -> void:
 	state["fever_time"] = 0.0
 	state["giant_cd"] = 0.0
 	state["fever_cd"] = 0.0
+	_reset_all_mine_progress()
 	_reset_mine_world()
-	status_label.text = "♻️ Перерождение! Доход теперь ×%.1f" % (1.0 + 0.5 * float(state["rebirths"]))
+	_refresh_mine_map_markers()
+	_refresh_base_building_nodes()
+	_refresh_site_building_nodes()
+	status_label.text = "♻️ Перерождение! Все шахты очищены, инфраструктура сохранена. Доход теперь ×%.1f" % (1.0 + 0.5 * float(state["rebirths"]))
 	status_timer = 3.0
 	_refresh_ui()
 	_save_game()
@@ -3830,6 +5980,7 @@ func _reset_pit() -> void:
 	state["worker_counts"] = {}
 	state["worker_levels"] = {}
 	state["worker_traits"] = {}
+	state["base_buildings"] = {}
 	state["forge_levels"] = {}
 	state["forge_blueprints"] = 0
 	state["secret_room_next_depth"] = 30
@@ -3840,11 +5991,32 @@ func _reset_pit() -> void:
 	state["expedition_power"] = 0
 	state["expedition_runs"] = 0
 	state["relics"] = [false, false, false, false, false, false, false, false]
+	state["mine_sites"] = []
+	state["active_mine_id"] = "mine_1"
+	state["global_max_depth"] = 0
+	state["offline_economy_reward"] = 0
+	camera_focus_world = Vector2.ZERO
+	camera_view_mode = "underground"
+	mine_placement_mode = false
 	state["giant_time"] = 0.0
 	state["fever_time"] = 0.0
 	state["giant_cd"] = 0.0
 	state["fever_cd"] = 0.0
 	_reset_mine_world()
+	var empty_columns: Array = []
+	empty_columns.resize(GRID_SIZE * GRID_SIZE)
+	for column_index in range(empty_columns.size()):
+		empty_columns[column_index] = 0
+	state["mine_sites"] = [_make_mine_site("mine_1", "Главная шахта", 0.0, 0.0, empty_columns, 0)]
+	state["active_mine_id"] = "mine_1"
+	state["global_max_depth"] = 0
+	world_root.position = Vector3.ZERO
+	camera_focus_world = Vector2.ZERO
+	camera_view_mode = "underground"
+	mine_placement_mode = false
+	_refresh_mine_map_markers()
+	_refresh_base_building_nodes()
+	_refresh_site_building_nodes()
 	status_label.text = "Новая шахта готова. Удачной добычи!"
 	status_timer = 2.5
 	_refresh_ui()
@@ -3915,13 +6087,19 @@ func _state_defaults() -> Dictionary:
 		"expedition_runs": 0,
 		"relics": [false, false, false, false, false, false, false, false],
 		"column_depths": columns,
+		"mine_sites": [], "active_mine_id": "mine_1", "global_max_depth": 0,
+		"camera_view_mode": "underground", "camera_focus_world_x": 0.0, "camera_focus_world_z": 0.0,
 		"giant_time": 0.0, "fever_time": 0.0, "giant_cd": 0.0, "fever_cd": 0.0
 	}
 
 
 func _save_game() -> void:
+	_store_active_mine()
 	state["column_depths"] = column_depths.duplicate()
 	state["camera_section_version"] = 2
+	state["camera_view_mode"] = camera_view_mode
+	state["camera_focus_world_x"] = camera_focus_world.x
+	state["camera_focus_world_z"] = camera_focus_world.y
 	state["camera_angle"] = camera_angle
 	state["camera_pitch"] = camera_pitch
 	state["camera_distance"] = camera_distance
@@ -3929,25 +6107,85 @@ func _save_game() -> void:
 	state["camera_auto_follow"] = camera_auto_follow
 	state["camera_auto_zoom"] = camera_auto_zoom
 	state["camera_cutaway_enabled"] = camera_cutaway_enabled
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if file == null:
-		push_warning("Не удалось открыть файл сохранения: %s" % SAVE_PATH)
+	var serialized := JSON.stringify(state, "\t")
+	var temp_file := FileAccess.open(TEMP_SAVE_PATH, FileAccess.WRITE)
+	if temp_file == null:
+		push_warning("Не удалось открыть временный файл сохранения: %s" % TEMP_SAVE_PATH)
 		return
-	file.store_string(JSON.stringify(state, "\t"))
-	file.close()
+	temp_file.store_string(serialized)
+	temp_file.flush()
+	temp_file.close()
+
+	# Проверяем записанный JSON до того, как заменять последнее рабочее сохранение.
+	var verify_file := FileAccess.open(TEMP_SAVE_PATH, FileAccess.READ)
+	if verify_file == null:
+		push_warning("Не удалось проверить временное сохранение.")
+		return
+	var verify_parser := JSON.new()
+	var verify_error := verify_parser.parse(verify_file.get_as_text())
+	verify_file.close()
+	if verify_error != OK or not verify_parser.data is Dictionary:
+		push_warning("Временное сохранение не прошло проверку JSON; прежний файл оставлен без изменений.")
+		return
+
+	var save_absolute := ProjectSettings.globalize_path(SAVE_PATH)
+	var backup_absolute := ProjectSettings.globalize_path(BACKUP_SAVE_PATH)
+	var temp_absolute := ProjectSettings.globalize_path(TEMP_SAVE_PATH)
+	var had_previous := FileAccess.file_exists(SAVE_PATH)
+	if had_previous:
+		if FileAccess.file_exists(BACKUP_SAVE_PATH):
+			DirAccess.remove_absolute(backup_absolute)
+		var backup_error := DirAccess.rename_absolute(save_absolute, backup_absolute)
+		if backup_error != OK:
+			push_warning("Не удалось создать резервную копию сохранения: %s" % error_string(backup_error))
+			return
+	var commit_error := DirAccess.rename_absolute(temp_absolute, save_absolute)
+	if commit_error != OK:
+		push_warning("Не удалось завершить запись сохранения: %s" % error_string(commit_error))
+		if had_previous and FileAccess.file_exists(BACKUP_SAVE_PATH):
+			DirAccess.rename_absolute(backup_absolute, save_absolute)
+		return
 
 func _load_game() -> void:
 	state = _state_defaults()
+	var parsed_save: Variant = null
 	if FileAccess.file_exists(SAVE_PATH):
 		var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
 		if file != null:
-			var parsed: Variant = JSON.parse_string(file.get_as_text())
+			var primary_parser := JSON.new()
+			var primary_error := primary_parser.parse(file.get_as_text())
+			if primary_error == OK:
+				parsed_save = primary_parser.data
 			file.close()
-			if parsed is Dictionary:
-				for key in state.keys():
-					if parsed.has(key):
-						state[key] = parsed[key]
-	elif FileAccess.file_exists(LEGACY_SAVE_PATH):
+	if not parsed_save is Dictionary and FileAccess.file_exists(BACKUP_SAVE_PATH):
+		var backup_file := FileAccess.open(BACKUP_SAVE_PATH, FileAccess.READ)
+		if backup_file != null:
+			var backup_text := backup_file.get_as_text()
+			backup_file.close()
+			var backup_parser := JSON.new()
+			var backup_error := backup_parser.parse(backup_text)
+			if backup_error == OK and backup_parser.data is Dictionary:
+				parsed_save = backup_parser.data
+				# Не позволяем следующему автосохранению заменить рабочую резервную копию
+				# повреждённым основным файлом, из которого только что восстановились.
+				var restore_file := FileAccess.open(TEMP_SAVE_PATH, FileAccess.WRITE)
+				if restore_file != null:
+					restore_file.store_string(backup_text)
+					restore_file.flush()
+					restore_file.close()
+					var save_absolute := ProjectSettings.globalize_path(SAVE_PATH)
+					var temp_absolute := ProjectSettings.globalize_path(TEMP_SAVE_PATH)
+					var backup_absolute := ProjectSettings.globalize_path(BACKUP_SAVE_PATH)
+					DirAccess.remove_absolute(save_absolute)
+					var restore_error := DirAccess.rename_absolute(temp_absolute, save_absolute)
+					if restore_error != OK:
+						push_warning("Не удалось восстановить основной файл; резервная копия сохранена: %s" % error_string(restore_error))
+				push_warning("Основное сохранение повреждено. Загружена резервная копия.")
+	if parsed_save is Dictionary:
+		for key in state.keys():
+			if parsed_save.has(key):
+				state[key] = parsed_save[key]
+	elif not FileAccess.file_exists(SAVE_PATH) and FileAccess.file_exists(LEGACY_SAVE_PATH):
 		var legacy := ConfigFile.new()
 		if legacy.load(LEGACY_SAVE_PATH) == OK:
 			state["coins"] = int(legacy.get_value("game", "coins", 30))
@@ -4000,12 +6238,94 @@ func _load_game() -> void:
 			for x in range(DIG_MIN, DIG_MAX + 1):
 				column_depths[_column_index(x, z)] = int(state["max_depth"])
 	state["max_depth"] = maxi(int(state["max_depth"]), _deepest_column())
+	if not state.get("mine_sites", []) is Array:
+		state["mine_sites"] = []
+	var loaded_sites: Array = state.get("mine_sites", [])
+	if loaded_sites.is_empty():
+		loaded_sites.append(_make_mine_site("mine_1", "Главная шахта", 0.0, 0.0, column_depths.duplicate(), int(state["max_depth"])))
+		state["active_mine_id"] = "mine_1"
+	else:
+		for site_index in range(loaded_sites.size()):
+			if not loaded_sites[site_index] is Dictionary:
+				continue
+			var site_data: Dictionary = loaded_sites[site_index]
+			var site_columns: Array = site_data.get("column_depths", [])
+			while site_columns.size() < GRID_SIZE * GRID_SIZE:
+				site_columns.append(0)
+			site_data["column_depths"] = site_columns.slice(0, GRID_SIZE * GRID_SIZE)
+			site_data["max_depth"] = clampi(int(site_data.get("max_depth", 0)), 0, MAX_DEPTH)
+			site_data["goal_index"] = maxi(0, int(site_data.get("goal_index", 0)))
+			site_data["secret_room_next_depth"] = maxi(30, int(site_data.get("secret_room_next_depth", 30)))
+			site_data["secret_room_pending"] = site_data.get("secret_room_pending", [])
+			site_data["secret_rooms_opened"] = maxi(0, int(site_data.get("secret_rooms_opened", 0)))
+			site_data["richness"] = clampf(float(site_data.get("richness", 1.0)), 0.75, 1.5)
+			site_data["site_buildings"] = site_data.get("site_buildings", {})
+			if not site_data["site_buildings"] is Dictionary:
+				site_data["site_buildings"] = {}
+			for site_building in SITE_BUILDINGS:
+				var site_building_id := str(site_building["id"])
+				site_data["site_buildings"][site_building_id] = clampi(int(site_data["site_buildings"].get(site_building_id, 0)), 0, int(site_building["max"]))
+			site_data["ore_stock"] = maxf(0.0, float(site_data.get("ore_stock", 0.0)))
+			site_data["ingot_stock"] = maxf(0.0, float(site_data.get("ingot_stock", 0.0)))
+			site_data["economy_total_coins"] = maxi(0, int(site_data.get("economy_total_coins", 0)))
+			site_data["economy_coin_remainder"] = clampf(float(site_data.get("economy_coin_remainder", 0.0)), 0.0, 0.999999)
+			site_data["economy_timer"] = clampf(float(site_data.get("economy_timer", 0.0)), 0.0, 1.0)
+			site_data["economy_last_unix"] = float(site_data.get("economy_last_unix", Time.get_unix_time_from_system()))
+			site_data["active_event_id"] = str(site_data.get("active_event_id", ""))
+			site_data["event_time_left"] = maxf(0.0, float(site_data.get("event_time_left", 0.0)))
+			site_data["event_cooldown"] = maxf(0.0, float(site_data.get("event_cooldown", 90.0)))
+			site_data["event_reward_coins"] = maxi(0, int(site_data.get("event_reward_coins", 0)))
+			site_data["event_reward_gems"] = maxi(0, int(site_data.get("event_reward_gems", 0)))
+			site_data["event_reward_blueprints"] = maxi(0, int(site_data.get("event_reward_blueprints", 0)))
+			site_data["market_boost_time_left"] = maxf(0.0, float(site_data.get("market_boost_time_left", 0.0)))
+			site_data["market_boost_mult"] = clampf(float(site_data.get("market_boost_mult", 1.0)), 1.0, 2.5)
+			site_data["gem_boost_time_left"] = maxf(0.0, float(site_data.get("gem_boost_time_left", 0.0)))
+			site_data["event_enemy_boost_time_left"] = maxf(0.0, float(site_data.get("event_enemy_boost_time_left", 0.0)))
+			site_data["geology"] = str(site_data.get("geology", "balanced"))
+			if str(_mine_geology_data(str(site_data["geology"]))["id"]) != str(site_data["geology"]):
+				site_data["geology"] = "balanced"
+			_ensure_site_contract(site_data)
+			_ensure_site_incident(site_data)
+			loaded_sites[site_index] = site_data
+	var active_site_index := -1
+	for site_index in range(loaded_sites.size()):
+		if str((loaded_sites[site_index] as Dictionary).get("id", "")) == str(state.get("active_mine_id", "mine_1")):
+			active_site_index = site_index
+			break
+	if active_site_index < 0:
+		active_site_index = 0
+	var active_site: Dictionary = loaded_sites[active_site_index]
+	state["active_mine_id"] = str(active_site.get("id", "mine_1"))
+	var active_columns: Array = active_site.get("column_depths", column_depths)
+	for column_index in range(column_depths.size()):
+		column_depths[column_index] = clampi(int(active_columns[column_index]) if column_index < active_columns.size() else 0, 0, MAX_DEPTH)
+	active_site["column_depths"] = column_depths.duplicate()
+	active_site["max_depth"] = maxi(int(active_site.get("max_depth", 0)), _deepest_column())
+	state["max_depth"] = int(active_site["max_depth"])
+	state["goal_index"] = maxi(0, int(active_site.get("goal_index", state["goal_index"])))
+	state["secret_room_next_depth"] = maxi(30, int(active_site.get("secret_room_next_depth", state["secret_room_next_depth"])))
+	state["secret_room_pending"] = active_site.get("secret_room_pending", state["secret_room_pending"])
+	state["secret_rooms_opened"] = maxi(0, int(active_site.get("secret_rooms_opened", state["secret_rooms_opened"])))
+	loaded_sites[active_site_index] = active_site
+	state["mine_sites"] = loaded_sites
+	_apply_offline_site_economy()
+	var global_depth := maxi(int(state.get("global_max_depth", state["max_depth"])), int(state["max_depth"]))
+	for site_value in loaded_sites:
+		if site_value is Dictionary:
+			global_depth = maxi(global_depth, int((site_value as Dictionary).get("max_depth", 0)))
+	state["global_max_depth"] = global_depth
+	camera_view_mode = str(state.get("camera_view_mode", "underground"))
+	if camera_view_mode not in ["surface", "underground"]:
+		camera_view_mode = "underground"
+	camera_focus_world = Vector2(float(state.get("camera_focus_world_x", 0.0)), float(state.get("camera_focus_world_z", 0.0)))
 	if int(state.get("camera_section_version", 0)) < 2:
 		# Одноразовый переход на боковой вертикальный разрез, чтобы ось обзора не уходила вдоль поверхности.
 		camera_angle = 0.0
 		camera_pitch = 0.62
 		camera_distance = 26.0
 		camera_focus_depth = _visual_depth_units(int(state["max_depth"])) * 0.49
+		camera_focus_world = Vector2.ZERO
+		camera_view_mode = "underground"
 		camera_auto_follow = true
 		camera_auto_zoom = true
 		camera_cutaway_enabled = true
@@ -4013,7 +6333,7 @@ func _load_game() -> void:
 	else:
 		camera_angle = float(state.get("camera_angle", 0.0))
 		camera_pitch = clampf(float(state.get("camera_pitch", 0.62)), 0.32, 1.32)
-		camera_distance = clampf(float(state.get("camera_distance", 26.0)), 10.0, 55.0)
+		camera_distance = clampf(float(state.get("camera_distance", 26.0)), 10.0, 180.0)
 		camera_focus_depth = maxf(0.0, float(state.get("camera_focus_depth", _visual_depth_units(int(state["max_depth"])) * 0.49)))
 		camera_auto_follow = bool(state.get("camera_auto_follow", true))
 		camera_auto_zoom = bool(state.get("camera_auto_zoom", true))
@@ -4074,6 +6394,337 @@ func _build_base_page() -> void:
 	_refresh_base_building_ui()
 
 
+func _build_site_page() -> void:
+	for child in site_page.get_children():
+		child.queue_free()
+	site_building_buttons.clear()
+	var intro := Label.new()
+	intro.text = "Каждая шахта развивает собственную инфраструктуру. Улучшения действуют только на выбранной площадке и остаются после переключения."
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	intro.add_theme_color_override("font_color", Color("#b8c3e2"))
+	site_page.add_child(intro)
+	var summary := Label.new()
+	summary.name = "SiteSummary"
+	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	summary.add_theme_color_override("font_color", Color("#ffe08a"))
+	summary.add_theme_font_size_override("font_size", 12)
+	site_page.add_child(summary)
+	var economy_summary := Label.new()
+	economy_summary.name = "SiteEconomySummary"
+	economy_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	economy_summary.add_theme_color_override("font_color", Color("#bce8ef"))
+	economy_summary.add_theme_font_size_override("font_size", 12)
+	site_page.add_child(economy_summary)
+	var contract_header := Label.new()
+	contract_header.text = "📜 КОНТРАКТ ШАХТЫ"
+	contract_header.add_theme_color_override("font_color", Color("#ffe08a"))
+	contract_header.add_theme_font_size_override("font_size", 14)
+	site_page.add_child(contract_header)
+	site_contract_label = Label.new()
+	site_contract_label.name = "SiteContractSummary"
+	site_contract_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	site_contract_label.add_theme_color_override("font_color", Color("#d7e8ff"))
+	site_contract_label.add_theme_font_size_override("font_size", 12)
+	site_page.add_child(site_contract_label)
+	site_contract_button = _make_button("КОНТРАКТ В РАБОТЕ", false)
+	site_contract_button.pressed.connect(_claim_site_contract)
+	site_page.add_child(site_contract_button)
+	site_economy_sell_button = _make_button("ПРОДАТЬ ВСЕ СЛИТКИ", false)
+	site_economy_sell_button.pressed.connect(_sell_site_ingots.bind(true))
+	site_page.add_child(site_economy_sell_button)
+	for building in SITE_BUILDINGS:
+		var id := str(building["id"])
+		var row := _make_card(site_page, "%s %s" % [str(building["icon"]), str(building["name"])], str(building["desc"]))
+		var right := VBoxContainer.new()
+		right.custom_minimum_size.x = 112
+		row.add_child(right)
+		var level_label := Label.new()
+		level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		level_label.add_theme_color_override("font_color", Color("#d6e0f1"))
+		level_label.add_theme_font_size_override("font_size", 10)
+		right.add_child(level_label)
+		var cost_label := Label.new()
+		cost_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cost_label.add_theme_color_override("font_color", Color("#b8c3e2"))
+		cost_label.add_theme_font_size_override("font_size", 9)
+		right.add_child(cost_label)
+		var button := _make_button("ПОСТРОИТЬ", true)
+		button.custom_minimum_size.x = 108
+		button.pressed.connect(_upgrade_site_building.bind(id))
+		right.add_child(button)
+		site_building_buttons[id] = {"button": button, "level": level_label, "cost": cost_label}
+
+
+func _site_building_level(building_id: String) -> int:
+	var site := _get_active_mine()
+	var values: Dictionary = site.get("site_buildings", {})
+	return clampi(int(values.get(building_id, 0)), 0, 8)
+
+
+func _site_building_cost(building: Dictionary) -> int:
+	var level := _site_building_level(str(building["id"]))
+	return int(ceil(float(building["base"]) * pow(float(building["growth"]), float(level))))
+
+
+func _refresh_site_building_ui() -> void:
+	if site_page == null:
+		return
+	var site := _get_active_mine()
+	var total_levels := 0
+	for building in SITE_BUILDINGS:
+		var id := str(building["id"])
+		var level := _site_building_level(id)
+		total_levels += level
+		var widgets: Dictionary = site_building_buttons.get(id, {})
+		if widgets.is_empty():
+			continue
+		var max_level := int(building["max"])
+		var cost := _site_building_cost(building)
+		(widgets["level"] as Label).text = "УР. %d / %d" % [level, max_level]
+		(widgets["cost"] as Label).text = "💰 %s" % _format_number(cost)
+		var button: Button = widgets["button"]
+		button.text = "МАКС" if level >= max_level else ("УЛУЧШИТЬ" if level > 0 else "ПОСТРОИТЬ")
+		button.disabled = level >= max_level or int(state["coins"]) < cost
+	if site_page.has_node("SiteSummary"):
+		var geology := _mine_geology_data(str(site.get("geology", "balanced")))
+		(site_page.get_node("SiteSummary") as Label).text = "%s · %s\nГлубина: %d м · Построек: %d / %d" % [
+			str(site.get("name", "Шахта")),
+			str(geology["name"]),
+			int(site.get("max_depth", 0)),
+			total_levels,
+			SITE_BUILDINGS.size() * 8
+		]
+	if site_page.has_node("SiteEconomySummary"):
+		var rates := _site_economy_rates(site)
+		(site_page.get_node("SiteEconomySummary") as Label).text = "⛏ Руда: %.1f / %d\n🔥 Слитки: %.1f / %d\nПроизводство: +%.1f руды/мин · Переплавка: %.1f/мин · Продажа: %.1f/мин\nДоход шахт сети: %s монет" % [
+			float(site.get("ore_stock", 0.0)), int(rates["capacity"]),
+			float(site.get("ingot_stock", 0.0)), int(rates["capacity"]),
+			rates["ore_per_min"], rates["smelt_per_min"], rates["sell_per_min"],
+			_format_number(int(site.get("economy_total_coins", 0)))
+		]
+	if site_economy_sell_button != null:
+		site_economy_sell_button.disabled = float(site.get("ingot_stock", 0.0)) < 0.01
+		site_economy_sell_button.text = "ПРОДАТЬ СЛИТКИ · %.1f" % float(site.get("ingot_stock", 0.0))
+	_refresh_site_contract_ui()
+
+
+func _upgrade_site_building(building_id: String) -> void:
+	var building: Dictionary = {}
+	for item in SITE_BUILDINGS:
+		if str(item["id"]) == building_id:
+			building = item
+			break
+	if building.is_empty():
+		return
+	var index := _find_mine_site_index(str(state.get("active_mine_id", "mine_1")))
+	if index < 0:
+		return
+	var sites: Array = state.get("mine_sites", [])
+	var site: Dictionary = sites[index]
+	var levels: Dictionary = site.get("site_buildings", {})
+	var level := clampi(int(levels.get(building_id, 0)), 0, int(building["max"]))
+	if level >= int(building["max"]):
+		return
+	var cost := int(ceil(float(building["base"]) * pow(float(building["growth"]), float(level))))
+	if int(state["coins"]) < cost:
+		status_label.text = "Не хватает монет для улучшения: %s" % str(building["name"])
+		status_timer = 2.0
+		return
+	state["coins"] = int(state["coins"]) - cost
+	levels[building_id] = level + 1
+	site["site_buildings"] = levels
+	sites[index] = site
+	state["mine_sites"] = sites
+	_refresh_site_building_nodes()
+	_refresh_ui()
+	_save_game()
+	status_label.text = "%s улучшен на площадке «%s» до уровня %d." % [
+		str(building["name"]), str(site.get("name", "Шахта")), level + 1
+	]
+	status_timer = 2.8
+
+
+func _refresh_site_building_nodes() -> void:
+	for node_value in site_building_nodes.values():
+		var old_node := node_value as Node3D
+		if is_instance_valid(old_node):
+			old_node.queue_free()
+	site_building_nodes.clear()
+	if not is_instance_valid(world_root):
+		return
+	var site := _get_active_mine()
+	var levels: Dictionary = site.get("site_buildings", {})
+	var positions := {
+		"lift": Vector3(-22.0, 0.0, -17.0),
+		"refinery": Vector3(22.0, 0.0, -17.0),
+		"survey": Vector3(-22.0, 0.0, -25.0),
+		"guard": Vector3(22.0, 0.0, -25.0),
+		"extractor": Vector3(-30.0, 0.0, -35.0),
+		"smelter": Vector3(-10.0, 0.0, -35.0),
+		"warehouse": Vector3(10.0, 0.0, -35.0),
+		"trade_route": Vector3(30.0, 0.0, -35.0)
+	}
+	for building in SITE_BUILDINGS:
+		var id := str(building["id"])
+		var level := clampi(int(levels.get(id, 0)), 0, int(building["max"]))
+		if level <= 0:
+			continue
+		var root := Node3D.new()
+		root.name = "SiteBuilding_%s" % id
+		root.position = positions[id]
+		root.scale = Vector3.ONE * (1.0 + minf(0.20, float(level - 1) * 0.025))
+		world_root.add_child(root)
+		_create_site_building_visual(root, id, level)
+		site_building_nodes[id] = root
+
+
+func _create_site_building_visual(root: Node3D, id: String, level: int) -> void:
+	var wood := _material(Color("#80502f"), 0.94)
+	var dark_wood := _material(Color("#4d3023"), 0.96)
+	var stone := _material(Color("#777b82"), 0.94)
+	var metal := _material(Color("#788b9b"), 0.42, 0.48)
+	var trim := _material(Color("#d8ad55"), 0.42, 0.18)
+	var glow := _material(Color("#57c9dd"), 0.24, 0.12)
+	glow.emission_enabled = true
+	glow.emission = Color("#40cce6")
+	glow.emission_energy_multiplier = 1.3
+	_capybara_box(root, "SiteFoundation", Vector3(4.8, 0.26, 4.0), Vector3(0.0, 0.13, 0.0), stone)
+	match id:
+		"lift":
+			for x_side in [-1.55, 1.55]:
+				for z_side in [-1.25, 1.25]:
+					_capybara_box(root, "LiftPost", Vector3(0.25, 4.7, 0.25), Vector3(x_side, 2.45, z_side), wood)
+			_capybara_box(root, "LiftBeam", Vector3(3.7, 0.32, 0.34), Vector3(0.0, 4.7, -1.25), dark_wood)
+			_capybara_box(root, "LiftCabin", Vector3(2.0, 1.35, 1.8), Vector3(0.0, 1.65, 0.0), wood)
+			_capybara_box(root, "LiftRoof", Vector3(2.25, 0.22, 2.0), Vector3(0.0, 2.45, 0.0), trim)
+			_capybara_box(root, "LiftDoor", Vector3(0.78, 1.0, 0.08), Vector3(0.0, 1.45, 0.95), dark_wood)
+			var wheel := MeshInstance3D.new()
+			var wheel_mesh := TorusMesh.new()
+			wheel_mesh.inner_radius = 0.48
+			wheel_mesh.outer_radius = 0.68
+			wheel.mesh = wheel_mesh
+			wheel.position = Vector3(0.0, 4.12, -1.05)
+			wheel.material_override = metal
+			root.add_child(wheel)
+			for i in range(mini(level, 6)):
+				_capybara_box(root, "LiftMark_%d" % i, Vector3(0.22, 0.22, 0.22), Vector3(-1.1 + float(i) * 0.44, 0.31, 1.85), trim)
+		"refinery":
+			_capybara_box(root, "RefineryBody", Vector3(3.8, 2.1, 3.1), Vector3(0.0, 1.25, 0.0), wood)
+			_capybara_box(root, "RefineryRoof", Vector3(4.1, 0.28, 3.45), Vector3(0.0, 2.45, 0.0), dark_wood)
+			_capybara_box(root, "RefineryHatch", Vector3(1.35, 0.85, 0.15), Vector3(0.0, 0.9, 1.58), metal)
+			_capybara_box(root, "RefineryPipe", Vector3(0.42, 2.5, 0.42), Vector3(1.1, 3.55, -0.65), metal)
+			_capybara_box(root, "RefineryVent", Vector3(1.35, 0.18, 0.6), Vector3(1.1, 4.8, -0.65), trim)
+			var tank := MeshInstance3D.new()
+			var tank_mesh := CylinderMesh.new()
+			tank_mesh.top_radius = 0.68
+			tank_mesh.bottom_radius = 0.78
+			tank_mesh.height = 1.4 + float(level) * 0.08
+			tank.mesh = tank_mesh
+			tank.position = Vector3(-1.0, 3.0, -0.35)
+			tank.material_override = metal
+			root.add_child(tank)
+		"survey":
+			_capybara_box(root, "SurveyBase", Vector3(3.1, 0.85, 2.7), Vector3(0.0, 0.55, 0.0), dark_wood)
+			var mast := MeshInstance3D.new()
+			var mast_mesh := CylinderMesh.new()
+			mast_mesh.top_radius = 0.12
+			mast_mesh.bottom_radius = 0.20
+			mast_mesh.height = 4.7
+			mast.mesh = mast_mesh
+			mast.position.y = 3.0
+			mast.material_override = metal
+			root.add_child(mast)
+			for crystal_index in range(3):
+				var crystal := MeshInstance3D.new()
+				var crystal_mesh := PrismMesh.new()
+				crystal_mesh.size = Vector3(0.48, 1.35 + float(level) * 0.06, 0.48)
+				crystal.mesh = crystal_mesh
+				crystal.position = Vector3(-0.9 + float(crystal_index) * 0.9, 4.0 + float(crystal_index % 2) * 0.35, 0.0)
+				crystal.material_override = glow
+				root.add_child(crystal)
+			var beacon := OmniLight3D.new()
+			beacon.position = Vector3(0.0, 5.5, 0.0)
+			beacon.light_color = Color("#4fe3ff")
+			beacon.light_energy = 0.5 + float(level) * 0.08
+			beacon.omni_range = 5.0 + float(level) * 0.25
+			root.add_child(beacon)
+		"extractor":
+			_capybara_box(root, "ExtractorFrame", Vector3(3.7, 0.34, 3.1), Vector3(0.0, 0.35, 0.0), dark_wood)
+			for x_side in [-1.2, 1.2]:
+				_capybara_box(root, "ExtractorLeg", Vector3(0.30, 2.3, 0.30), Vector3(x_side, 1.35, 0.0), metal)
+			var drill := MeshInstance3D.new()
+			var drill_mesh := CylinderMesh.new()
+			drill_mesh.top_radius = 0.10
+			drill_mesh.bottom_radius = 0.65
+			drill_mesh.height = 2.4 + float(level) * 0.16
+			drill.mesh = drill_mesh
+			drill.position = Vector3(0.0, 2.0, 0.0)
+			drill.material_override = trim
+			root.add_child(drill)
+			_capybara_box(root, "ExtractorMast", Vector3(0.42, 3.6, 0.42), Vector3(0.0, 2.4, -1.15), wood)
+		"smelter":
+			_capybara_box(root, "SmelterBody", Vector3(3.7, 2.0, 3.1), Vector3(0.0, 1.15, 0.0), stone)
+			_capybara_box(root, "SmelterFurnace", Vector3(1.5, 1.25, 0.55), Vector3(0.0, 0.9, 1.55), dark_wood)
+			_capybara_box(root, "SmelterFire", Vector3(0.9, 0.62, 0.10), Vector3(0.0, 0.9, 1.87), glow)
+			_capybara_box(root, "SmelterChimney", Vector3(0.7, 2.3, 0.7), Vector3(1.1, 3.2, -0.7), metal)
+			var ingot := MeshInstance3D.new()
+			var ingot_mesh := BoxMesh.new()
+			ingot_mesh.size = Vector3(0.9, 0.23, 0.52)
+			ingot.mesh = ingot_mesh
+			ingot.position = Vector3(-0.95, 2.55, 1.25)
+			ingot.material_override = trim
+			root.add_child(ingot)
+		"warehouse":
+			_capybara_box(root, "WarehouseBody", Vector3(3.8, 2.2, 3.1), Vector3(0.0, 1.25, 0.0), wood)
+			_capybara_box(root, "WarehouseRoof", Vector3(4.2, 0.28, 3.45), Vector3(0.0, 2.48, 0.0), dark_wood)
+			for crate_index in range(mini(8, level + 2)):
+				var crate := _capybara_box(root, "SupplyCrate_%d" % crate_index, Vector3(0.72, 0.68, 0.72), Vector3(-1.1 + float(crate_index % 3) * 1.1, 0.65 + float(int(crate_index / 3)) * 0.72, 1.5 if crate_index % 2 == 0 else -1.5), dark_wood)
+				_capybara_box(root, "SupplyMark_%d" % crate_index, Vector3(0.76, 0.08, 0.76), crate.position + Vector3(0.0, 0.08, 0.0), trim)
+		"trade_route":
+			_capybara_box(root, "TradeStation", Vector3(3.7, 1.8, 3.0), Vector3(0.0, 1.1, 0.0), wood)
+			_capybara_box(root, "TradeRoof", Vector3(4.1, 0.25, 3.4), Vector3(0.0, 2.2, 0.0), trim)
+			for cart_x in [-1.0, 1.0]:
+				var cart := _capybara_box(root, "TradeCart", Vector3(1.25, 0.7, 1.0), Vector3(cart_x, 0.55, 1.6), dark_wood)
+				for wheel_x in [-0.48, 0.48]:
+					var cart_wheel := MeshInstance3D.new()
+					var cart_wheel_mesh := CylinderMesh.new()
+					cart_wheel_mesh.top_radius = 0.22
+					cart_wheel_mesh.bottom_radius = 0.22
+					cart_wheel_mesh.height = 0.15
+					cart_wheel_mesh.radial_segments = 10
+					cart_wheel.mesh = cart_wheel_mesh
+					cart_wheel.rotation.z = PI * 0.5
+					cart_wheel.position = cart.position + Vector3(wheel_x, -0.25, 0.52)
+					cart_wheel.material_override = metal
+					root.add_child(cart_wheel)
+		"guard":
+			for x_side in [-1.45, 1.45]:
+				for z_side in [-1.2, 1.2]:
+					_capybara_box(root, "GuardPost", Vector3(0.34, 3.0, 0.34), Vector3(x_side, 1.65, z_side), wood)
+			_capybara_box(root, "GuardPlatform", Vector3(3.5, 0.28, 3.0), Vector3(0.0, 3.1, 0.0), dark_wood)
+			_capybara_box(root, "GuardCover", Vector3(3.8, 0.22, 3.25), Vector3(0.0, 4.2, 0.0), trim)
+			_capybara_box(root, "GuardBanner", Vector3(0.12, 1.6, 0.12), Vector3(0.0, 5.05, -1.45), metal)
+			_capybara_box(root, "GuardFlag", Vector3(1.0, 0.65, 0.10), Vector3(0.52, 5.32, -1.45), glow)
+	var label := Label3D.new()
+	label.text = "%s · ур. %d" % [str(_site_building_name(id)), level]
+	label.font_size = 24
+	label.pixel_size = 0.012
+	label.outline_size = 6
+	label.outline_modulate = Color("#171b20")
+	label.modulate = Color("#ffe8b5")
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.position.y = 6.0
+	root.add_child(label)
+
+
+func _site_building_name(building_id: String) -> String:
+	for building in SITE_BUILDINGS:
+		if str(building["id"]) == building_id:
+			return str(building["name"])
+	return building_id
+
+
 func _refresh_base_building_ui() -> void:
 	if base_page == null:
 		return
@@ -4129,6 +6780,9 @@ func _refresh_base_building_nodes() -> void:
 			old_node.queue_free()
 	base_building_nodes.clear()
 	if not is_instance_valid(world_root):
+		return
+	# Старое поселение остаётся столицей первой шахты; новые площадки строят собственные объекты.
+	if str(state.get("active_mine_id", "mine_1")) != "mine_1":
 		return
 	# Компактная деревня располагается за шахтным входом и видна в стандартном ракурсе камеры.
 	var positions := {
@@ -4301,7 +6955,9 @@ func _apply_graphics_quality(rebuild_world: bool) -> void:
 		var environment := world_environment.environment
 		if environment != null:
 			environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC if graphics_quality != "low" else Environment.TONE_MAPPER_LINEAR
-			environment.glow_enabled = graphics_quality == "realistic"
+			environment.glow_enabled = graphics_quality != "low"
+			environment.glow_intensity = 0.48 if graphics_quality == "medium" else 0.72
+			environment.glow_bloom = 0.10 if graphics_quality != "low" else 0.0
 			environment.ssao_enabled = graphics_quality == "realistic"
 			environment.fog_enabled = graphics_quality != "low"
 			environment.fog_density = 0.00115 if graphics_quality != "low" else 0.00055
@@ -4381,10 +7037,19 @@ func _new_game_from_launcher() -> void:
 	_apply_saved_display_settings()
 	for i in range(column_depths.size()):
 		column_depths[i] = 0
+	var clean_columns: Array = []
+	clean_columns.resize(GRID_SIZE * GRID_SIZE)
+	for column_index in range(clean_columns.size()):
+		clean_columns[column_index] = 0
+	state["mine_sites"] = [_make_mine_site("mine_1", "Главная шахта", 0.0, 0.0, clean_columns, 0)]
+	state["active_mine_id"] = "mine_1"
+	world_root.position = Vector3.ZERO
 	_reset_mine_world()
+	_refresh_mine_map_markers()
 	_restore_secret_rooms()
 	_restore_workers()
 	_refresh_base_building_nodes()
+	_refresh_site_building_nodes()
 	_refresh_average_depth()
 	_update_camera(1.0)
 	_refresh_ui()

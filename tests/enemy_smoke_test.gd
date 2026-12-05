@@ -79,6 +79,9 @@ func _run_enemy_smoke_test() -> void:
 		game.queue_free()
 		quit(12)
 		return
+	# Hiring a worker can refresh the active mine state; pin the test depth again before spawning.
+	state = game.get("state")
+	state["max_depth"] = 58
 	game.call("_spawn_enemy", false, Vector2i(4, 4))
 	var pit_enemies: Array = game.get("enemies")
 	if pit_enemies.is_empty():
