@@ -29,7 +29,7 @@ func _run() -> void:
 	test_game.call("_save_game")
 	state = test_game.get("state")
 	state["coins"] = 654321
-	game.call("_save_game")
+	test_game.call("_save_game")
 
 	var primary := _read_text(MAIN_SAVE)
 	var backup := _read_text(BACKUP_SAVE)
