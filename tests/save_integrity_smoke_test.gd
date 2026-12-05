@@ -5,6 +5,7 @@ const BACKUP_SAVE := "user://capybara_mines_v3.json.bak"
 const TEMP_SAVE := "user://capybara_mines_v3.json.tmp"
 
 var original_files: Dictionary = {}
+var test_game: Node
 
 
 func _initialize() -> void:
@@ -19,14 +20,14 @@ func _run() -> void:
 	if packed == null:
 		_fail("Main.tscn missing")
 		return
-	var game := packed.instantiate()
-	root.add_child(game)
+	test_game = packed.instantiate()
+	root.add_child(test_game)
 	await process_frame
 
-	var state: Dictionary = game.get("state")
+	var state: Dictionary = test_game.get("state")
 	state["coins"] = 123456
-	game.call("_save_game")
-	state = game.get("state")
+	test_game.call("_save_game")
+	state = test_game.get("state")
 	state["coins"] = 654321
 	game.call("_save_game")
 
@@ -51,14 +52,26 @@ func _run() -> void:
 	corrupt.store_string("{ definitely not valid JSON")
 	corrupt.close()
 
-	game.call("_load_game")
-	state = game.get("state")
+	test_game.call("_load_game")
+	state = test_game.get("state")
 	if int(state.get("coins", -1)) != 123456:
 		_fail("corrupted primary save did not recover previous valid backup")
 		return
 
-	print("SAVE_ATOMIC_COMMIT_AND_BACKUP_RECOVERY_OK")
-	game.queue_free()
+	# Следующая запись не должна переносить повреждённый primary поверх рабочей backup.
+	state["coins"] = 777777
+	test_game.call("_save_game")
+	primary_data = JSON.parse_string(_read_text(MAIN_SAVE))
+	backup_data = JSON.parse_string(_read_text(BACKUP_SAVE))
+	if not primary_data is Dictionary or int(primary_data.get("coins", -1)) != 777777:
+		_fail("new save after recovery was not committed")
+		return
+	if not backup_data is Dictionary or int(backup_data.get("coins", -1)) != 123456:
+		_fail("valid backup was overwritten after recovery")
+		return
+
+	print("SAVE_ATOMIC_COMMIT_BACKUP_RECOVERY_AND_NEXT_SAVE_OK")
+	test_game.queue_free()
 	await process_frame
 	_restore_files()
 	quit(0)
@@ -89,6 +102,8 @@ func _restore_files() -> void:
 
 
 func _fail(message: String) -> void:
+	if is_instance_valid(test_game):
+		test_game.free()
 	push_error("SAVE_INTEGRITY_TEST_FAIL: " + message)
 	_restore_files()
 	quit(1)
