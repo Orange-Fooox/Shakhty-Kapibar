@@ -6121,9 +6121,10 @@ func _save_game() -> void:
 	if verify_file == null:
 		push_warning("Не удалось проверить временное сохранение.")
 		return
-	var verified: Variant = JSON.parse_string(verify_file.get_as_text())
+	var verify_parser := JSON.new()
+	var verify_error := verify_parser.parse(verify_file.get_as_text())
 	verify_file.close()
-	if not verified is Dictionary:
+	if verify_error != OK or not verify_parser.data is Dictionary:
 		push_warning("Временное сохранение не прошло проверку JSON; прежний файл оставлен без изменений.")
 		return
 
@@ -6151,14 +6152,34 @@ func _load_game() -> void:
 	if FileAccess.file_exists(SAVE_PATH):
 		var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
 		if file != null:
-			parsed_save = JSON.parse_string(file.get_as_text())
+			var primary_parser := JSON.new()
+			var primary_error := primary_parser.parse(file.get_as_text())
+			if primary_error == OK:
+				parsed_save = primary_parser.data
 			file.close()
 	if not parsed_save is Dictionary and FileAccess.file_exists(BACKUP_SAVE_PATH):
 		var backup_file := FileAccess.open(BACKUP_SAVE_PATH, FileAccess.READ)
 		if backup_file != null:
-			parsed_save = JSON.parse_string(backup_file.get_as_text())
+			var backup_text := backup_file.get_as_text()
 			backup_file.close()
-			if parsed_save is Dictionary:
+			var backup_parser := JSON.new()
+			var backup_error := backup_parser.parse(backup_text)
+			if backup_error == OK and backup_parser.data is Dictionary:
+				parsed_save = backup_parser.data
+				# Не позволяем следующему автосохранению заменить рабочую резервную копию
+				# повреждённым основным файлом, из которого только что восстановились.
+				var restore_file := FileAccess.open(TEMP_SAVE_PATH, FileAccess.WRITE)
+				if restore_file != null:
+					restore_file.store_string(backup_text)
+					restore_file.flush()
+					restore_file.close()
+					var save_absolute := ProjectSettings.globalize_path(SAVE_PATH)
+					var temp_absolute := ProjectSettings.globalize_path(TEMP_SAVE_PATH)
+					var backup_absolute := ProjectSettings.globalize_path(BACKUP_SAVE_PATH)
+					DirAccess.remove_absolute(save_absolute)
+					var restore_error := DirAccess.rename_absolute(temp_absolute, save_absolute)
+					if restore_error != OK:
+						push_warning("Не удалось восстановить основной файл; резервная копия сохранена: %s" % error_string(restore_error))
 				push_warning("Основное сохранение повреждено. Загружена резервная копия.")
 	if parsed_save is Dictionary:
 		for key in state.keys():
