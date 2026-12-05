@@ -44,7 +44,7 @@ jobs:
             tests/camera_and_pit_placement_input_test.gd \
             tests/site_contracts_smoke_test.gd \
             tests/mine_incidents_smoke_test.gd \
-            tests/save_integrity_smoke_test.gd
+            tests/save_integrity_smoke_test.gd \
             tests/launcher_smoke_test.gd
           do
             echo "::group::${test}"
